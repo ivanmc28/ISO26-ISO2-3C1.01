@@ -1,4 +1,4 @@
-﻿name: Build con Maven
+name: Build con Maven
 
 on:
   push:
