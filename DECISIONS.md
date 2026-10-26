@@ -27,9 +27,9 @@ Se decide crear el proyecto en Maven siguiendo las instrucciones del PDF, utiliz
 =======
 
 ## D-003 ¿Una viñeta de «consulta y gestión» es un requisito o son dos?
-**Fecha:** 26/10 · It. 0 · Acta: 26/10 ·
-**Contexto:** el enunciado tiene varias funcionalidades que agrupan varias acciones (consultar y gestionar). Debemos indicar si estas acciones se van a representar como un único requisito funcional o como varios.
-**Decisión** vamos a considerar un requisito funcional independiente para cada funcionalidad del usuario, por lo tanto, separamos consulta y gestión. 
-**Alternativas:** mantenerlos como un único requisito funcional, aunque agrupe varias acciones
-**Motivo:** facilitar la identificación de los casos de uso y aplicar la relación 1:1 entre requisitos funcionales y casos de uso
-**Consecuecias:** los requisitos funcionales se identificarán individualmente. Cada requisito funcional se le asociará un caso de uso y una iteración
+**Fecha:** 26/10 · It. 0 · Acta: 26/10 ·  
+**Contexto:** el enunciado tiene varias funcionalidades que agrupan varias acciones (consultar y gestionar). Debemos indicar si estas acciones se van a representar como un único requisito funcional o como varios.  
+**Decisión** vamos a considerar un requisito funcional independiente para cada funcionalidad del usuario, por lo tanto, separamos consulta y gestión.   
+**Alternativas:** mantenerlos como un único requisito funcional, aunque agrupe varias acciones  
+**Motivo:** facilitar la identificación de los casos de uso y aplicar la relación 1:1 entre requisitos funcionales y casos de uso  
+**Consecuecias:** los requisitos funcionales se identificarán individualmente. Cada requisito funcional se le asociará un caso de uso y una iteración  
