@@ -1,6 +1,6 @@
 ---
 name: Caso de uso
-about: Una iteración = un caso de uso
+about: Un caso de uso dentro de una iteración
 title: "CUxx – Nombre (módulo vX.Y.Z)"
 ---
 
