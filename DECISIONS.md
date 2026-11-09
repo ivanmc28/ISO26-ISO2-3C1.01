@@ -63,3 +63,31 @@
 **Motivo:** Es lo que pide el enunciado, y permite versionar y entregar cada componente de forma independiente con SemVer.
 
 **Consecuencias:** Hay que reestructurar los `pom.xml` y fijar el reparto exacto de módulos y sus versiones en el plan de gestión de configuración (pendiente).
+
+## D-006 · Replanificación de las iteraciones
+
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
+
+**Contexto:** La planificación inicial situaba las iteraciones 1 a 13 entre el 02/11 y el 18/11 y la iteración 14 entre el 19/11 y el 20/11. A fecha 09/11 solo se ha completado la iteración 0 (estructura Maven, plantilla de issues, decisiones y plan de configuración), por lo que esas fechas ya no son alcanzables.
+
+**Decisión:** Se mantiene la agrupación de casos de uso por iteración (D-004) y se desplazan las fechas: iteraciones 1 a 13 entre el 16/11 y el 11/12, e iteración 14 (integración, despliegue y manual) hasta el 14/12. La entrega de la práctica es el 15/12.
+
+**Alternativas:** Mantener las fechas originales y documentar la desviación; reducir el alcance eliminando casos de uso de baja prioridad.
+
+**Motivo:** Las fechas originales exigían terminar una iteración por día con todo el equipo a tiempo completo, algo no realista junto al resto de la carga del cuatrimestre. Replanificar permite un seguimiento coherente con los issues y el tablero.
+
+**Consecuencias:** Se actualizan la página Planificación de la wiki y el calendario de versiones del plan de gestión de configuración. La desviación y sus causas se analizan en el documento de teoría. Las iteraciones 1 a 4 (servidor y administración) pasan a ser las primeras de la nueva agenda.
+
+## D-007 · Características de calidad prioritarias (ISO 25010)
+
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
+
+**Contexto:** El sistema gestiona datos clínicos de pacientes y debe integrarse con SSO, HCE, admisión y RIS/PACS mediante estándares sanitarios (DICOM, HL7, FHIR).
+
+**Decisión:** Se priorizan seis de las ocho características de ISO 25010: seguridad, compatibilidad (interoperabilidad), adecuación funcional, mantenibilidad, usabilidad y fiabilidad. Eficiencia de desempeño y portabilidad se consideran secundarias.
+
+**Alternativas:** Aplicar las ocho características con el mismo peso.
+
+**Motivo:** El riesgo principal es la exposición de datos clínicos y el fallo de las integraciones; la mantenibilidad es clave en un desarrollo iterativo con agentes de IA y la usabilidad condiciona a pacientes y personal no técnico.
+
+**Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
