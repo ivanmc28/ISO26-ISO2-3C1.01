@@ -93,30 +93,30 @@
 **Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
 
 
-## D-008 · Reparto de los casos de uso entre el equipo
+## D-008 · Reparto de los casos de uso
 
 **Fecha:** 12/11 · It. 0 · Acta: pendiente
 
-**Contexto:** Hay 41 casos de uso agrupados en 13 iteraciones de desarrollo (D-004). Hay que asignar cada uno a una persona mediante un issue (#9).
+**Contexto:** Hay 41 casos de uso en 13 iteraciones y hay que asignarlos a las 6 personas del equipo con un issue cada uno (#9).
 
-**Decisión:** Se reparten los 41 casos de uso entre las 6 personas del equipo: 7 cada una, salvo el coordinador, que lleva 6 porque se ocupa de las entregas y de los merges a `main`. Cada iteración tiene un responsable de módulo; las iteraciones 8 y 9 se reparten entre dos personas. El detalle está en `docs/reparto-casos-de-uso.md`.
+**Decisión:** Cada persona lleva 7 casos de uso, menos el coordinador, que lleva 6 porque se encarga de las entregas y los merges a `main`. Cada iteración tiene un responsable de módulo; solo las iteraciones 8 y 9 se reparten entre dos personas. El reparto está en `docs/reparto-casos-de-uso.md`.
 
-**Alternativas:** Repartir por rol; repartir iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
+**Alternativas:** Repartir por rol; dar iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
 
-**Motivo:** Que la carga sea pareja y que todos tengan trabajo al principio y al final del calendario, sin depender de que otro termine antes.
+**Motivo:** Que la carga sea parecida y que todos tengan trabajo al principio y al final.
 
-**Consecuencias:** Se crea un issue por caso de uso, asignado a su responsable. En las iteraciones 8 y 9, el responsable de módulo aprueba el módulo completo. El reparto puede cambiar si el equipo lo decide en acta.
+**Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
 
-## D-009 · Orden entre solicitar pruebas (CU11) y asignar citas (CU23)
+## D-009 · CU23 se hace antes que CU11
 
 **Fecha:** 12/11 · It. 0 · Acta: pendiente
 
-**Contexto:** La planificación sitúa la asignación de citas (CU23, iteración 5) antes que la solicitud de pruebas por el médico (CU11, iteración 7), pero asignar una cita necesita una solicitud previa.
+**Contexto:** En la planificación, asignar citas (CU23, iteración 5) va antes que solicitar pruebas (CU11, iteración 7), pero para dar una cita hace falta una solicitud.
 
-**Decisión:** No se cambia el orden de las iteraciones. En la iteración 5 las solicitudes de prueba se simulan con datos de prueba detrás de una interfaz, y se sustituyen por la implementación real en la iteración 7.
+**Decisión:** No se cambia el orden. En la iteración 5 las solicitudes se simulan con datos de prueba y en la 7 se sustituyen por las reales.
 
-**Alternativas:** Adelantar la iteración 7 a antes de la 5.
+**Alternativas:** Adelantar la iteración 7.
 
-**Motivo:** Cambiar el orden obligaría a rehacer fechas, costes y versiones ya aprobados en D-006.
+**Motivo:** Cambiar el orden obligaría a rehacer fechas y costes ya aprobados en D-006.
 
-**Consecuencias:** La iteración 5 define la interfaz de solicitudes y la iteración 7 la implementa. Hay que revisar las pruebas de la iteración 5 al llegar a la 7.
+**Consecuencias:** Al llegar a la iteración 7 hay que revisar las pruebas de la iteración 5.
