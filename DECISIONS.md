@@ -91,3 +91,32 @@
 **Motivo:** El riesgo principal es la exposición de datos clínicos y el fallo de las integraciones; la mantenibilidad es clave en un desarrollo iterativo con agentes de IA y la usabilidad condiciona a pacientes y personal no técnico.
 
 **Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
+
+
+## D-008 · Reparto de los casos de uso entre el equipo
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** Hay 41 casos de uso agrupados en 13 iteraciones de desarrollo (D-004). Hay que asignar cada uno a una persona mediante un issue (#9).
+
+**Decisión:** Se reparten los 41 casos de uso entre las 6 personas del equipo: 7 cada una, salvo el coordinador, que lleva 6 porque se ocupa de las entregas y de los merges a `main`. Cada iteración tiene un responsable de módulo; las iteraciones 8 y 9 se reparten entre dos personas. El detalle está en `docs/reparto-casos-de-uso.md`.
+
+**Alternativas:** Repartir por rol; repartir iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
+
+**Motivo:** Que la carga sea pareja y que todos tengan trabajo al principio y al final del calendario, sin depender de que otro termine antes.
+
+**Consecuencias:** Se crea un issue por caso de uso, asignado a su responsable. En las iteraciones 8 y 9, el responsable de módulo aprueba el módulo completo. El reparto puede cambiar si el equipo lo decide en acta.
+
+## D-009 · Orden entre solicitar pruebas (CU11) y asignar citas (CU23)
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** La planificación sitúa la asignación de citas (CU23, iteración 5) antes que la solicitud de pruebas por el médico (CU11, iteración 7), pero asignar una cita necesita una solicitud previa.
+
+**Decisión:** No se cambia el orden de las iteraciones. En la iteración 5 las solicitudes de prueba se simulan con datos de prueba detrás de una interfaz, y se sustituyen por la implementación real en la iteración 7.
+
+**Alternativas:** Adelantar la iteración 7 a antes de la 5.
+
+**Motivo:** Cambiar el orden obligaría a rehacer fechas, costes y versiones ya aprobados en D-006.
+
+**Consecuencias:** La iteración 5 define la interfaz de solicitudes y la iteración 7 la implementa. Hay que revisar las pruebas de la iteración 5 al llegar a la 7.
