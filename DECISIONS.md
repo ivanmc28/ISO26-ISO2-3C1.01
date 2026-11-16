@@ -91,3 +91,17 @@
 **Motivo:** El riesgo principal es la exposición de datos clínicos y el fallo de las integraciones; la mantenibilidad es clave en un desarrollo iterativo con agentes de IA y la usabilidad condiciona a pacientes y personal no técnico.
 
 **Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
+
+## D-008 · Centralizar los informes de pruebas en el POM principal
+
+**Fecha:** 16/11 · It. pendiente · Acta: pendiente
+
+**Contexto:** La práctica S.04.02 requiere informes HTML de pruebas y cobertura para `cliente` y `servidor`, accesibles desde un sitio local.
+
+**Decisión:** Configurar Surefire, JaCoCo y Maven Site en el POM principal. JaCoCo avisará si un módulo queda por debajo del 75 % de cobertura de líneas.
+
+**Alternativas:** Repetir la configuración en los POM de `cliente` y `servidor`.
+
+**Motivo:** Ambos módulos heredan el POM principal, lo que permite compartir las versiones de los plugins y el umbral de cobertura.
+
+**Consecuencias:** `mvn clean install site site:stage` prepara el sitio local en `target/staging` con los informes de cada módulo.
