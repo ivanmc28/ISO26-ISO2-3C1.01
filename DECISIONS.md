@@ -105,3 +105,17 @@
 **Motivo:** Ambos módulos heredan el POM principal, lo que permite compartir las versiones de los plugins y el umbral de cobertura.
 
 **Consecuencias:** `mvn clean install site site:stage` prepara el sitio local en `target/staging` con los informes de cada módulo.
+
+## D-009 · Formulario web para el alta de pacientes
+
+**Fecha:** 16/11 · It. 1 · Acta: pendiente
+
+**Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
+
+**Decisión:** Implementar el formulario del CU20 en HTML. El navegador enviará los datos al servidor y Java procesará el alta con el servicio `AltaPaciente`.
+
+**Alternativas:** Crear una pantalla de escritorio en Java con Swing o usar un formulario HTML con envío gestionado por JavaScript.
+
+**Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
+
+**Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
