@@ -92,6 +92,34 @@
 
 **Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
 
+
+## D-009 · Reparto de los casos de uso
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** Hay 41 casos de uso en 13 iteraciones y hay que asignarlos a las 6 personas del equipo con un issue cada uno (#9).
+
+**Decisión:** Cada persona lleva 7 casos de uso, menos el coordinador, que lleva 6 porque se encarga de las entregas y los merges a `main`. Cada iteración tiene un responsable de módulo; solo las iteraciones 8 y 9 se reparten entre dos personas. El reparto está en `docs/reparto-casos-de-uso.md`.
+
+**Alternativas:** Repartir por rol; dar iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
+
+**Motivo:** Que la carga sea parecida y que todos tengan trabajo al principio y al final.
+
+**Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
+
+## D-010 · CU23 se hace antes que CU11
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** En la planificación, asignar citas (CU23, iteración 5) va antes que solicitar pruebas (CU11, iteración 7), pero para dar una cita hace falta una solicitud.
+
+**Decisión:** No se cambia el orden. En la iteración 5 las solicitudes se simulan con datos de prueba y en la 7 se sustituyen por las reales.
+
+**Alternativas:** Adelantar la iteración 7.
+
+**Motivo:** Cambiar el orden obligaría a rehacer fechas y costes ya aprobados en D-006.
+
+**Consecuencias:** Al llegar a la iteración 7 hay que revisar las pruebas de la iteración 5.
 ## D-008 · Centralizar los informes de pruebas en el POM principal
 
 **Fecha:** 16/11 · It. pendiente · Acta: pendiente
