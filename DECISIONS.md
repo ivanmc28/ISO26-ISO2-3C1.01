@@ -105,3 +105,17 @@
 **Motivo:** Ambos módulos heredan el POM principal, lo que permite compartir las versiones de los plugins y el umbral de cobertura.
 
 **Consecuencias:** `mvn clean install site site:stage` prepara el sitio local en `target/staging` con los informes de cada módulo.
+
+## D-009 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
+
+**Fecha:** 17/11 · It. 8 · Acta: pendiente
+
+**Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
+
+**Decisión:** CU23 y CU24 comprobarán los solapamientos mediante una regla compartida y respetarán la jornada del médico. CU26 gestionará las jornadas y rechazará cambios que dejen citas activas fuera del horario o eliminen una jornada con citas activas. Las operaciones rechazadas conservarán el estado anterior.
+
+**Alternativas:** Concentrar la comprobación de solapamientos en CU26.
+
+**Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
+
+**Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
