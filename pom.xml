@@ -14,10 +14,11 @@
     <modules>
         <module>servidor</module>
         <module>cliente</module>
+        <module>integracion</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
-        <project.build.sourceEncoding>UTF8</project.build.sourceEncoding>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <surefire.version>3.5.6</surefire.version>
         <jacoco.version>0.8.16</jacoco.version>
     </properties>
@@ -65,7 +66,7 @@
                             <goal>check</goal>
                         </goals>
                         <configuration>
-                            <haltOnFailure>false</haltOnFailure>
+                            <haltOnFailure>true</haltOnFailure>
                             <rules>
                                 <rule>
                                     <element>BUNDLE</element>
