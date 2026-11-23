@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Alta de pacientes</title>
+</head>
+<body>
+    <main>
+        <h1>Alta de pacientes</h1>
+        <p role="status"><!-- resultado del alta --></p>
+        <form action="/pacientes" method="post" accept-charset="UTF-8">
+            <p><label for="dni">DNI</label> <input id="dni" name="dni" required></p>
+            <p><label for="nombre">Nombre</label> <input id="nombre" name="nombre" required></p>
+            <p><label for="apellido">Apellido</label> <input id="apellido" name="apellido" required></p>
+            <p><label for="edad">Edad</label> <input id="edad" name="edad" type="number" min="0" required></p>
+            <p><label for="telefono">Teléfono</label> <input id="telefono" name="telefono" type="tel" required></p>
+            <button type="submit">Dar de alta</button>
+        </form>
+    </main>
+</body>
+</html>
