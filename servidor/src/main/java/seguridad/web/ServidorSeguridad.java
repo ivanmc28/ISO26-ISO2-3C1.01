@@ -6,11 +6,12 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import seguridad.GestionRolesPermisos;
 
@@ -28,15 +29,28 @@ public final class ServidorSeguridad {
     }
 
     static HttpServer iniciar(int puerto, GestionRolesPermisos gestion) throws IOException {
-        String formulario;
-        try (var recurso = ServidorSeguridad.class.getResourceAsStream("/seguridad/roles-permisos.html")) {
-            formulario = new String(Objects.requireNonNull(recurso, "Falta el formulario de roles").readAllBytes(),
-                    StandardCharsets.UTF_8);
-        }
+        String formulario = cargarFormulario();
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
         servidor.createContext(RUTA, intercambio -> atender(intercambio, formulario, gestion));
         servidor.start();
         return servidor;
+    }
+
+    private static String cargarFormulario() throws IOException {
+        try (var recurso = ServidorSeguridad.class.getResourceAsStream("/seguridad/roles-permisos.html")) {
+            if (recurso != null) {
+                return new String(recurso.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        }
+        Path rutaDesdeModulo = Path.of("..", "cliente", "src", "main", "resources", "seguridad", "roles-permisos.html");
+        if (Files.exists(rutaDesdeModulo)) {
+            return Files.readString(rutaDesdeModulo, StandardCharsets.UTF_8);
+        }
+        Path rutaDesdeRaiz = Path.of("cliente", "src", "main", "resources", "seguridad", "roles-permisos.html");
+        if (Files.exists(rutaDesdeRaiz)) {
+            return Files.readString(rutaDesdeRaiz, StandardCharsets.UTF_8);
+        }
+        throw new IllegalStateException("Falta el formulario de roles");
     }
 
     private static void atender(HttpExchange intercambio, String formulario, GestionRolesPermisos gestion)
