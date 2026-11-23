@@ -161,3 +161,17 @@
 **Motivo:** Adaptar la implementación a la indicación docente sobre la tecnología de interfaz gráfica.
 
 **Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
+
+## D-012 · Modificar todos los datos del paciente, incluido el DNI
+
+**Fecha:** 23/11 · It. 4 · Acta: pendiente
+
+**Contexto:** CU21 permite corregir o actualizar una ficha. Los pacientes se localizan mediante su DNI, que debe ser único.
+
+**Decisión:** Permitir modificar DNI, nombre, apellido, edad y teléfono. La operación identifica la ficha por su DNI actual. Un cambio de DNI actualiza también la clave con la que se recupera el paciente.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** Permitir corregir cualquiera de los datos registrados, incluidos errores en el documento de identidad.
+
+**Consecuencias:** Comprobar que el paciente existe, reutilizar las validaciones del alta e impedir un DNI perteneciente a otro paciente. Ante un rechazo se conserva la ficha original. Añadir pruebas de búsqueda por el nuevo DNI y de ausencia por el anterior.
