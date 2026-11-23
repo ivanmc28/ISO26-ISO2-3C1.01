@@ -45,8 +45,8 @@ class ServidorAdmisionTest {
     }
 
     @Test
-    @DisplayName("Admisión puede abrir el formulario de alta")
-    void muestraFormularioDeAlta() throws Exception {
+    @DisplayName("El servicio de alta indica que requiere POST")
+    void rechazaConsultaGet() throws Exception {
         // Preparar
         HttpRequest peticion = HttpRequest.newBuilder(rutaAlta).timeout(Duration.ofSeconds(5)).GET().build();
 
@@ -54,11 +54,9 @@ class ServidorAdmisionTest {
         HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
 
         // Comprobar
-        assertEquals(200, respuesta.statusCode());
-        assertTrue(respuesta.body().contains("<form action=\"/pacientes\" method=\"post\""));
-        for (String campo : new String[]{"dni", "nombre", "apellido", "edad", "telefono"}) {
-            assertTrue(respuesta.body().contains("name=\"" + campo + "\""), campo);
-        }
+        assertEquals(405, respuesta.statusCode());
+        assertEquals("POST", respuesta.headers().firstValue("Allow").orElseThrow());
+        assertEquals("Método no permitido", respuesta.body());
     }
 
     @Test
@@ -72,6 +70,7 @@ class ServidorAdmisionTest {
 
         // Comprobar
         assertEquals(201, respuesta.statusCode());
+        assertEquals("text/plain; charset=utf-8", respuesta.headers().firstValue("Content-Type").orElseThrow());
         assertTrue(respuesta.body().contains("Paciente dado de alta correctamente"));
         Paciente ficha = altaPaciente.buscarPorDni("12345678Z");
         assertEquals("José", ficha.getNombre());
