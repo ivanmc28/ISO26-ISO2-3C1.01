@@ -19,6 +19,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class AplicacionAdmisionTest {
     private Stage ventana;
@@ -72,6 +74,8 @@ class AplicacionAdmisionTest {
             assertTrue(boton().isDisabled());
             assertEquals("Enviando alta…", resultado().getText());
             assertTrue(ventana.isShowing());
+            ventana.setTitle("Admisión responde durante el envío");
+            assertEquals("Admisión responde durante el envío", ventana.getTitle());
         });
         cliente.respuesta.complete(new ClienteAltaPacientes.ResultadoAlta(201, "Paciente dado de alta correctamente"));
         enJavaFx(() -> {
@@ -81,15 +85,16 @@ class AplicacionAdmisionTest {
         });
     }
 
-    @Test
-    void muestraElErrorDeValidacionYPermiteCorregirLosDatos() throws Exception {
+    @ParameterizedTest(name = "HTTP {0} muestra el mensaje y permite corregir")
+    @CsvSource({"400, El DNI es obligatorio", "409, Ya existe un paciente con ese DNI"})
+    void muestraElErrorDeValidacionYPermiteCorregirLosDatos(int codigo, String mensaje) throws Exception {
         // Preparar y ejecutar
         enJavaFx(() -> boton().fire());
-        cliente.respuesta.complete(new ClienteAltaPacientes.ResultadoAlta(400, "El DNI es obligatorio"));
+        cliente.respuesta.complete(new ClienteAltaPacientes.ResultadoAlta(codigo, mensaje));
 
         // Comprobar
         enJavaFx(() -> {
-            assertEquals("El DNI es obligatorio", resultado().getText());
+            assertEquals(mensaje, resultado().getText());
             assertFalse(boton().isDisabled());
             assertFalse(campo("dni").isDisabled());
         });
@@ -106,6 +111,19 @@ class AplicacionAdmisionTest {
             assertTrue(resultado().getText().contains("No se pudo conectar con el servidor"));
             assertFalse(boton().isDisabled());
             assertFalse(campo("dni").isDisabled());
+        });
+        // Ejecutar un segundo envío tras recuperar la conexión.
+        cliente.respuesta = new CompletableFuture<>();
+        enJavaFx(() -> {
+            campo("dni").setText("12345678Z");
+            boton().fire();
+            assertTrue(boton().isDisabled());
+            assertEquals("12345678Z", cliente.recibidos.get("dni"));
+        });
+        cliente.respuesta.complete(new ClienteAltaPacientes.ResultadoAlta(201, "Paciente dado de alta correctamente"));
+        enJavaFx(() -> {
+            assertEquals("Paciente dado de alta correctamente", resultado().getText());
+            assertFalse(boton().isDisabled());
         });
     }
 
@@ -128,7 +146,7 @@ class AplicacionAdmisionTest {
     }
 
     private static class ClienteControlado extends ClienteAltaPacientes {
-        private final CompletableFuture<ResultadoAlta> respuesta = new CompletableFuture<>();
+        private CompletableFuture<ResultadoAlta> respuesta = new CompletableFuture<>();
         private Map<String, String> recibidos;
 
         ClienteControlado() {

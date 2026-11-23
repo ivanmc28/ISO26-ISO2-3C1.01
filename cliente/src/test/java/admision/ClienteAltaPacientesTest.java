@@ -12,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
@@ -118,6 +120,33 @@ class ClienteAltaPacientesTest {
         CompletionException error = assertThrows(CompletionException.class,
                 () -> cliente.darDeAlta(datos).join());
         assertTrue(error.getCause() instanceof java.io.IOException);
+    }
+
+    @Test
+    void terminaLaPeticionCuandoElServidorNoResponde() throws Exception {
+        // Preparar
+        CountDownLatch terminar = new CountDownLatch(1);
+        servidor.removeContext("/pacientes");
+        servidor.createContext("/pacientes", intercambio -> {
+            try {
+                terminar.await(20, TimeUnit.SECONDS);
+            } catch (InterruptedException error) {
+                Thread.currentThread().interrupt();
+            } finally {
+                intercambio.close();
+            }
+        });
+        Map<String, String> datos = datos();
+        var peticion = cliente.darDeAlta(datos);
+
+        // Ejecutar y comprobar
+        try {
+            ExecutionException error = assertThrows(ExecutionException.class,
+                    () -> peticion.get(15, TimeUnit.SECONDS));
+            assertTrue(error.getCause() instanceof java.net.http.HttpTimeoutException);
+        } finally {
+            terminar.countDown();
+        }
     }
 
     private static Map<String, String> datos() {

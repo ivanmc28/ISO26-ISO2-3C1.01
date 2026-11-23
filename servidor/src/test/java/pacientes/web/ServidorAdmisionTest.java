@@ -15,6 +15,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import pacientes.AltaPaciente;
 import pacientes.Paciente;
 
@@ -131,5 +133,59 @@ class ServidorAdmisionTest {
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(campos))
                 .build();
+    }
+
+    @ParameterizedTest(name = "Edad {0}: HTTP {1}")
+    @CsvSource({"'', 400", "-1, 400", "abc, 400", "2.5, 400", "2147483648, 400", "0, 201", "1, 201"})
+    void validaClasesDeEdadYLimiteInferior(String edad, int estadoEsperado) throws Exception {
+        // Preparar
+        HttpRequest peticion = peticionAlta(FORMULARIO_VALIDO.replace("edad=32", "edad=" + edad));
+
+        // Ejecutar
+        var respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
+
+        // Comprobar
+        assertEquals(estadoEsperado, respuesta.statusCode());
+        if (estadoEsperado == 201) {
+            assertEquals(Integer.valueOf(edad), altaPaciente.buscarPorDni("12345678Z").getEdad());
+        } else {
+            assertNull(altaPaciente.buscarPorDni("12345678Z"));
+        }
+    }
+
+    @ParameterizedTest(name = "Campo ausente {0}: rechazo sin guardar")
+    @CsvSource({"dni, El DNI es obligatorio", "nombre, El nombre es obligatorio",
+        "apellido, El apellido es obligatorio", "telefono, El teléfono es obligatorio",
+        "edad, La edad es obligatoria y debe ser mayor o igual a cero"})
+    void rechazaCadaCampoAusente(String campo, String mensaje) throws Exception {
+        // Preparar
+        String cuerpo = FORMULARIO_VALIDO.replaceAll("(^|&)" + campo + "=[^&]*", "");
+
+        // Ejecutar
+        var respuesta = cliente.send(peticionAlta(cuerpo), HttpResponse.BodyHandlers.ofString());
+
+        // Comprobar
+        assertEquals(400, respuesta.statusCode());
+        assertEquals(mensaje, respuesta.body());
+        assertNull(altaPaciente.buscarPorDni("12345678Z"));
+    }
+
+    @ParameterizedTest(name = "Cuerpo de {0} bytes: HTTP {1}")
+    @CsvSource({"4096, 201", "4097, 413"})
+    void compruebaLimiteDeTamano(int bytes, int estadoEsperado) throws Exception {
+        // Preparar
+        String prefijo = FORMULARIO_VALIDO + "&extra=";
+        String cuerpo = prefijo + "x".repeat(bytes - prefijo.length());
+
+        // Ejecutar
+        var respuesta = cliente.send(peticionAlta(cuerpo), HttpResponse.BodyHandlers.ofString());
+
+        // Comprobar
+        assertEquals(estadoEsperado, respuesta.statusCode());
+        if (estadoEsperado == 413) {
+            assertNull(altaPaciente.buscarPorDni("12345678Z"));
+        } else {
+            assertEquals("José", altaPaciente.buscarPorDni("12345678Z").getNombre());
+        }
     }
 }

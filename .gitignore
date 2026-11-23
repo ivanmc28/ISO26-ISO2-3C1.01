@@ -24,3 +24,7 @@ hs_err_pid*
 replay_pid*
 
 target/
+
+# Documentos generados y archivos temporales locales
+/output/
+/tmp/
