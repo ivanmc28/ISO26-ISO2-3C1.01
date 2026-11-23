@@ -33,7 +33,7 @@ class ModificarPacienteTest {
         Paciente nuevosDatos = new Paciente("12345678Z", "Luis", "López", 40, "600000001");
 
         // Ejecutar
-        modificacion.modificar("12345678Z", nuevosDatos);
+        modificacion.modificar("12345678Z", nuevosDatos, "admision-01");
 
         // Comprobar
         comprobarFicha(nuevosDatos, alta.buscarPorDni("12345678Z"));
@@ -45,7 +45,7 @@ class ModificarPacienteTest {
         Paciente nuevosDatos = new Paciente("87654321X", "Luis", "López", 40, "600000001");
 
         // Ejecutar
-        modificacion.modificar("12345678Z", nuevosDatos);
+        modificacion.modificar("12345678Z", nuevosDatos, "admision-01");
 
         // Comprobar
         assertNull(alta.buscarPorDni("12345678Z"));
@@ -67,7 +67,7 @@ class ModificarPacienteTest {
         Paciente nuevosDatos = new Paciente(dniNuevo, "Luis", "López", 40, "600000001");
 
         // Ejecutar
-        modificacion.modificar(dniActual, nuevosDatos);
+        modificacion.modificar(dniActual, nuevosDatos, "admision-01");
 
         // Comprobar
         comprobarFicha(nuevosDatos, alta.buscarPorDni(dniNuevo.strip().toUpperCase(java.util.Locale.ROOT)));
@@ -81,7 +81,7 @@ class ModificarPacienteTest {
 
         // Ejecutar
         NoSuchElementException error = assertThrows(NoSuchElementException.class,
-                () -> modificacion.modificar("00000000T", nuevosDatos));
+                () -> modificacion.modificar("00000000T", nuevosDatos, "admision-01"));
 
         // Comprobar
         assertEquals("El paciente no existe", error.getMessage());
@@ -99,7 +99,7 @@ class ModificarPacienteTest {
 
         // Ejecutar
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> modificacion.modificar(dniActual, original));
+                () -> modificacion.modificar(dniActual, original, "admision-01"));
 
         // Comprobar
         assertEquals("El DNI actual es obligatorio", error.getMessage());
@@ -131,7 +131,7 @@ class ModificarPacienteTest {
 
         // Ejecutar
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> modificacion.modificar("12345678Z", nuevosDatos));
+                () -> modificacion.modificar("12345678Z", nuevosDatos, "admision-01"));
 
         // Comprobar
         assertEquals(mensaje, error.getMessage());
@@ -146,13 +146,13 @@ class ModificarPacienteTest {
 
         // Ejecutar
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> modificacion.modificar("12345678Z", null));
+                () -> modificacion.modificar("12345678Z", null, "admision-01"));
 
         // Comprobar
         assertEquals("El paciente es obligatorio", error.getMessage());
         comprobarFicha(original, alta.buscarPorDni("12345678Z"));
         Paciente nuevosDatos = new Paciente("87654321X", "Luis", "López", 40, "600000001");
-        modificacion.modificar("12345678Z", nuevosDatos);
+        modificacion.modificar("12345678Z", nuevosDatos, "admision-01");
         comprobarFicha(nuevosDatos, alta.buscarPorDni("87654321X"));
         assertNull(alta.buscarPorDni("12345678Z"));
     }
@@ -164,7 +164,7 @@ class ModificarPacienteTest {
         Paciente nuevosDatos = new Paciente("12345678Z", "Luis", "López", edad, "600000001");
 
         // Ejecutar
-        assertDoesNotThrow(() -> modificacion.modificar("12345678Z", nuevosDatos));
+        assertDoesNotThrow(() -> modificacion.modificar("12345678Z", nuevosDatos, "admision-01"));
 
         // Comprobar
         comprobarFicha(nuevosDatos, alta.buscarPorDni("12345678Z"));
@@ -181,7 +181,7 @@ class ModificarPacienteTest {
 
         // Ejecutar
         IllegalStateException error = assertThrows(IllegalStateException.class,
-                () -> modificacion.modificar("12345678Z", nuevosDatos));
+                () -> modificacion.modificar("12345678Z", nuevosDatos, "admision-01"));
 
         // Comprobar
         assertEquals("Ya existe un paciente con ese DNI", error.getMessage());
@@ -193,7 +193,7 @@ class ModificarPacienteTest {
     void lasMutacionesExternasNoCambianLaFichaModificada() {
         // Preparar
         Paciente nuevosDatos = new Paciente("87654321X", "Luis", "López", 40, "600000001");
-        modificacion.modificar("12345678Z", nuevosDatos);
+        modificacion.modificar("12345678Z", nuevosDatos, "admision-01");
 
         // Ejecutar
         nuevosDatos.setDni("00000000T");

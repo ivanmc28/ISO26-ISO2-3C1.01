@@ -1,12 +1,26 @@
 package pacientes;
 
+import java.time.Clock;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 
 public class RegistroPacientes {
     private final Map<String, Paciente> pacientesPorDni = new HashMap<>();
+    private final List<CambioPaciente> cambios = new ArrayList<>();
+    private final Clock reloj;
+
+    public RegistroPacientes() {
+        this(Clock.systemUTC());
+    }
+
+    public RegistroPacientes(Clock reloj) {
+        this.reloj = Objects.requireNonNull(reloj, "El reloj del servidor es obligatorio");
+    }
 
     public synchronized void darDeAlta(Paciente paciente) {
         Paciente ficha = copiarYValidar(paciente);
@@ -21,7 +35,8 @@ public class RegistroPacientes {
         return ficha == null ? null : copiarFicha(ficha);
     }
 
-    public synchronized void modificar(String dniActual, Paciente nuevosDatos) {
+    public synchronized void modificar(String dniActual, Paciente nuevosDatos, String idUsuario) {
+        exigirTexto(idUsuario, "El identificador de usuario");
         exigirTexto(dniActual, "El DNI actual");
         String claveActual = normalizarDni(dniActual);
         if (!pacientesPorDni.containsKey(claveActual)) {
@@ -34,11 +49,17 @@ public class RegistroPacientes {
             throw new IllegalStateException("Ya existe un paciente con ese DNI");
         }
 
-        // Las comprobaciones terminan antes de sustituir la ficha y su clave.
+        CambioPaciente cambio = new CambioPaciente(claveActual, claveNueva, idUsuario, reloj.instant());
+        // Validación y obtención de la hora terminan antes de modificar el estado.
         pacientesPorDni.put(claveNueva, ficha);
         if (!claveActual.equals(claveNueva)) {
             pacientesPorDni.remove(claveActual);
         }
+        cambios.add(cambio);
+    }
+
+    public synchronized List<CambioPaciente> consultarCambios() {
+        return List.copyOf(cambios);
     }
 
     private static Paciente copiarYValidar(Paciente paciente) {
