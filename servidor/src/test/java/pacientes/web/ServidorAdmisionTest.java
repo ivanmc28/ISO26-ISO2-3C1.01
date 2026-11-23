@@ -19,6 +19,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pacientes.AltaPaciente;
 import pacientes.Paciente;
+import pacientes.RegistroPacientes;
+import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
 
 class ServidorAdmisionTest {
     private static final String FORMULARIO_VALIDO =
@@ -30,8 +32,9 @@ class ServidorAdmisionTest {
 
     @BeforeEach
     void arrancarServidor() throws IOException {
-        altaPaciente = new AltaPaciente();
-        servidor = ServidorAdmision.iniciar(0, altaPaciente);
+        RegistroPacientes registro = new RegistroPacientes();
+        altaPaciente = new AltaPaciente(registro);
+        servidor = ServidorAdmision.iniciar(0, registro, new SsoSimulado());
         cliente = HttpClient.newHttpClient();
         rutaAlta = URI.create("http://127.0.0.1:" + servidor.getAddress().getPort() + "/pacientes");
     }
@@ -47,17 +50,17 @@ class ServidorAdmisionTest {
     }
 
     @Test
-    @DisplayName("El servicio de alta indica que requiere POST")
-    void rechazaConsultaGet() throws Exception {
+    @DisplayName("El servicio informa de los métodos admitidos")
+    void rechazaMetodoNoAdmitido() throws Exception {
         // Preparar
-        HttpRequest peticion = HttpRequest.newBuilder(rutaAlta).timeout(Duration.ofSeconds(5)).GET().build();
+        HttpRequest peticion = HttpRequest.newBuilder(rutaAlta).timeout(Duration.ofSeconds(5)).DELETE().build();
 
         // Ejecutar
         HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
 
         // Comprobar
         assertEquals(405, respuesta.statusCode());
-        assertEquals("POST", respuesta.headers().firstValue("Allow").orElseThrow());
+        assertEquals("GET, POST, PUT", respuesta.headers().firstValue("Allow").orElseThrow());
         assertEquals("Método no permitido", respuesta.body());
     }
 
