@@ -33,7 +33,7 @@ D-005 prevé un módulo Maven por iteración; de momento solo existen los tres m
 ## Tecnologías
 
 - Java 21 y Maven.
-- JUnit 5 (Jupiter) para las pruebas; JaCoCo exige al menos un 75 % de cobertura de líneas por módulo.
+- JUnit (Jupiter) para las pruebas; JaCoCo exige al menos un 75 % de cobertura de líneas por módulo.
 - JavaFX 21 para las interfaces gráficas (D-011); las pruebas de ventana usan Monocle sin pantalla.
 - GitHub Actions: ejecuta `mvn -B verify` con Java 21 en cada push y pull request a `main` y `develop`.
 - No se usa base de datos: el código actual no depende de MySQL ni de JDBC.
@@ -63,7 +63,7 @@ El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de com
 
 - `main` recibe solo versiones entregables, mediante merge desde `develop`.
 - `develop` es la rama de integración: no se trabaja en ella directamente.
-- Cada caso de uso se desarrolla en una rama `feature/CUxx-<nombre>` que sale de `develop`; también se usan `fix/<descripción>` y `docs/<descripción>`.
+- Cada caso de uso se desarrolla en una rama `feature/CU<número>` (por ejemplo `feature/CU11`) que sale de `develop`, una rama por caso de uso; también se usan `fix/<descripción>` y `docs/<descripción>`.
 - Todo entra en `develop` mediante pull request con el check de Maven en verde y al menos un revisor distinto del autor.
 - Commits con el formato `tipo: descripción (#n)`, donde `n` es el issue; tipos: `feat`, `fix`, `docs`, `ci`, `test`, `refactor`, `merge`.
 - Hay un issue por caso de uso.
