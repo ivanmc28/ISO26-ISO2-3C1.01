@@ -147,3 +147,17 @@
 **Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
 
 **Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
+
+## D-011 · Interfaz JavaFX para el alta de pacientes
+
+**Fecha:** 23/11 · It. pendiente · Acta: pendiente
+
+**Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
+
+**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-009 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
+
+**Alternativas:** Mantener el formulario HTML acordado para el CU20.
+
+**Motivo:** Adaptar la implementación a la indicación docente sobre la tecnología de interfaz gráfica.
+
+**Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
