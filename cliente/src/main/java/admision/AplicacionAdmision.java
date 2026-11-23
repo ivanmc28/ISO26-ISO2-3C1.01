@@ -10,6 +10,8 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
@@ -19,6 +21,7 @@ import javafx.stage.Stage;
 public class AplicacionAdmision extends Application {
     private final Map<String, TextField> entradas = new LinkedHashMap<>();
     private final ClienteAltaPacientes cliente;
+    private final ClienteModificarPacientes clienteModificacion;
 
     public AplicacionAdmision() {
         this(new ClienteAltaPacientes(URI.create("http://127.0.0.1:8080/pacientes")));
@@ -26,6 +29,8 @@ public class AplicacionAdmision extends Application {
 
     AplicacionAdmision(ClienteAltaPacientes cliente) {
         this.cliente = cliente;
+        clienteModificacion = new ClienteModificarPacientes(URI.create("http://127.0.0.1:8080/pacientes"),
+                "admision-demo");
     }
 
     @Override
@@ -71,10 +76,14 @@ public class AplicacionAdmision extends Application {
 
         VBox formulario = new VBox(16, new Label("Alta de pacientes"), campos, darDeAlta, resultado);
         formulario.setPadding(new Insets(24));
-        ventana.setTitle("Admisión · Alta de pacientes");
-        ventana.setScene(new Scene(formulario, 600, 430));
-        ventana.setMinWidth(380);
-        ventana.setMinHeight(430);
+        Tab alta = new Tab("Alta", formulario);
+        Tab modificar = new Tab("Modificar", new FormularioModificarPaciente(clienteModificacion));
+        TabPane pestanas = new TabPane(alta, modificar);
+        pestanas.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        ventana.setTitle("Admisión · Pacientes");
+        ventana.setScene(new Scene(pestanas, 660, 480));
+        ventana.setMinWidth(600);
+        ventana.setMinHeight(480);
         ventana.show();
     }
 
@@ -90,6 +99,7 @@ public class AplicacionAdmision extends Application {
     @Override
     public void stop() {
         cliente.close();
+        clienteModificacion.close();
     }
 
     public static void main(String[] args) {
