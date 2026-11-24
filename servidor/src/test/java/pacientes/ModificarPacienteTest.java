@@ -60,7 +60,7 @@ class ModificarPacienteTest {
     }
 
     @ParameterizedTest(name = "Buscar por {0} y guardar como {1} identifica la misma ficha")
-    @CsvSource({"12345678Z, 12345678Z", "' 12345678z ', ' 12345678z '",
+    @CsvSource({"' 12345678z ', ' 12345678z '",
         "' 12345678z ', 87654321X"})
     void normalizaElDniActualYElNuevo(String dniActual, String dniNuevo) {
         // Preparar

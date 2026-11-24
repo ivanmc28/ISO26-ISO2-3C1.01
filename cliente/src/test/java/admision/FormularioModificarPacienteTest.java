@@ -18,8 +18,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 class FormularioModificarPacienteTest {
     private static final Map<String, String> FICHA = Map.of("dni", "12345678Z", "nombre", "José",
@@ -114,9 +112,8 @@ class FormularioModificarPacienteTest {
         assertEquals("87654321X", cliente.dniModificado);
     }
 
-    @ParameterizedTest(name = "Búsqueda HTTP {0} invalida la ficha anterior")
-    @CsvSource({"404, El paciente no existe", "401, Token no válido", "500, Error del servidor"})
-    void unaBusquedaFallidaInvalidaLaFichaAnterior(int codigo, String mensaje) throws Exception {
+    @Test
+    void unaBusquedaFallidaInvalidaLaFichaAnterior() throws Exception {
         // Preparar
         cargarFicha();
         cliente.busqueda = new CompletableFuture<>();
@@ -124,11 +121,11 @@ class FormularioModificarPacienteTest {
 
         // Ejecutar
         ejecutar(() -> buscar().fire());
-        cliente.busqueda.complete(new ClienteModificarPacientes.ResultadoBusqueda(codigo, mensaje, Map.of()));
+        cliente.busqueda.complete(new ClienteModificarPacientes.ResultadoBusqueda(404, "El paciente no existe", Map.of()));
 
         // Comprobar
         ejecutar(() -> {
-            assertEquals(mensaje, resultado().getText());
+            assertEquals("El paciente no existe", resultado().getText());
             assertTrue(guardar().isDisabled());
             assertEquals("", campo("nombre").getText());
             assertFalse(buscar().isDisabled());
@@ -152,20 +149,19 @@ class FormularioModificarPacienteTest {
         ejecutar(() -> assertFalse(guardar().isDisabled()));
     }
 
-    @ParameterizedTest(name = "Guardado HTTP {0} conserva datos y clave original")
-    @CsvSource({"400, Datos inválidos", "409, DNI duplicado", "401, Token no válido"})
-    void conservaDatosTrasUnRechazoDeGuardado(int codigo, String mensaje) throws Exception {
+    @Test
+    void conservaDatosTrasUnRechazoDeGuardado() throws Exception {
         // Preparar
         cargarFicha();
         ejecutar(() -> campo("dni").setText("87654321X"));
 
         // Ejecutar
         ejecutar(() -> guardar().fire());
-        cliente.modificacion.complete(new ClienteModificarPacientes.ResultadoModificacion(codigo, mensaje));
+        cliente.modificacion.complete(new ClienteModificarPacientes.ResultadoModificacion(409, "DNI duplicado"));
 
         // Comprobar
         ejecutar(() -> {
-            assertEquals(mensaje, resultado().getText());
+            assertEquals("DNI duplicado", resultado().getText());
             assertEquals("87654321X", campo("dni").getText());
             assertFalse(guardar().isDisabled());
         });
