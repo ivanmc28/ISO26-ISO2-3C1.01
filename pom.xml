@@ -16,6 +16,7 @@
         <module>cliente</module>
         <module>integracion</module>
         <module>it12</module>
+        <module>it07</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
