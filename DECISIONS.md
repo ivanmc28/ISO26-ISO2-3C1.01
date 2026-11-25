@@ -161,3 +161,11 @@
 **Motivo:** Adaptar la implementación a la indicación docente sobre la tecnología de interfaz gráfica.
 
 **Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
+
+## D-012 · Interfaz JavaFX para gestión de roles y permisos (CU34)
+**Fecha:** 25/11 · It. 2
+**Contexto:** La issue #70 requiere sustituir el formulario HTML de roles y permisos por una interfaz gráfica JavaFX conectada con el servicio.
+**Decisión:** Implementar `ClienteRolesPermisos` y `AplicacionRolesPermisos` en el módulo `cliente` comunicándose por HTTP con `ServidorSeguridad`, eliminar `roles-permisos.html` y verificar la interfaz con JUnit 6 y Monocle.
+**Alternativas:** Acoplar directamente el módulo `cliente` a las clases de `servidor`.
+**Motivo:** Mantener la separación de procesos y el mismo patrón cliente HTTP + JavaFX utilizado en admisión (`ClienteAltaPacientes` y `AplicacionAdmision`).
+**Consecuencias:** Permite gestionar roles y permisos desde JavaFX manteniendo intacta la lógica de negocio y la API HTTP del servidor.
