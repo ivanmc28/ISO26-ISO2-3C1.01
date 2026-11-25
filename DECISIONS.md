@@ -161,3 +161,11 @@
 **Motivo:** Adaptar la implementación a la indicación docente sobre la tecnología de interfaz gráfica.
 
 **Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
+
+## D-013 · Registro inmutable y consulta de auditoría (CU35)
+**Fecha:** 25/11 · It. 3
+**Contexto:** El RF35 requiere registrar usuario, acción y fecha de las actividades del sistema sin posibilidad de modificación y con filtrado para el administrador.
+**Decisión:** Crear el módulo `it03` con el modelo inmutable `RegistroActividad` (`record`), el servicio `ServicioAuditoria` de solo inserción (*append-only*) y el endpoint HTTP `ServidorAuditoria` en `/auditoria`.
+**Alternativas:** Permitir actualización de entradas existentes o delegar el almacenamiento a ficheros planos mutables.
+**Motivo:** Garantizar la integridad del historial de auditoría mediante inmutabilidad en memoria y rechazo de métodos HTTP de escritura distinta de `POST`.
+**Consecuencias:** Cualquier módulo del sistema puede registrar eventos y el administrador puede filtrarlos por usuario, acción y fecha con cobertura completa de pruebas en JUnit 6.
