@@ -188,7 +188,7 @@
 
 ## D-014 · Mantener la agrupación de los casos de uso adelantados
 
-**Fecha:** 30/11 · It. 4 · Acta: pendiente
+**Fecha:** 30/11 · It. 4 · Acta: 30/11
 
 **Contexto:** Parte del trabajo avanzó antes de las fechas de inicio que fija la planificación revisada. CU20, CU11 y CU30 ya se incluyeron en `v0.1.0`. CU14, CU26 y CU27 tenían avances en la rama de agendas, y CU10 en su rama de seguimiento.
 
