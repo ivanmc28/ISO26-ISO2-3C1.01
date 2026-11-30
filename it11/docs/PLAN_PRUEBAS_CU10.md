@@ -35,3 +35,57 @@ a los seguimientos de otros pacientes.
 - Justificar la combinación de pruebas (each use o pairwise).
 - Implementar las pruebas con JUnit.
 - Registrar sus resultados en la Wiki.
+
+
+## Técnicas de diseño de pruebas
+
+### 1. Clases de equivalencia
+
+Se identifican los siguientes escenarios:
+
+- Paciente con seguimientos registrados.
+- Paciente sin seguimientos registrados.
+- Paciente que intenta consultar seguimientos ajenos.
+
+Se comprobará que la consulta muestra únicamente
+los seguimientos correspondientes al paciente autenticado.
+
+### 2. Análisis de valores límite
+
+Se estudiarán seguimientos con:
+
+- 0 revisiones.
+- 1 revisión.
+- 2 revisiones.
+
+El caso de dos revisiones corresponde al plan CU10-P01.
+
+El comportamiento esperado para 0 y 1 revisiones
+deberá concretarse en el diseño de la iteración.
+
+### 3. Conjetura de errores
+
+Se comprobarán posibles errores de seguridad:
+
+- Intentar consultar seguimientos de otro paciente.
+- Utilizar una identidad no autenticada.
+- Intentar acceder a un seguimiento que no pertenece
+  al paciente autenticado.
+
+### 4. Combinación de pruebas
+
+Se propone utilizar la estrategia Each Use,
+cubriendo al menos una vez cada clase de equivalencia,
+los valores límite acordados y los errores identificados.
+
+La selección definitiva se revisará cuando estén
+definidas las clases y operaciones de CU10.
+
+### 5. Trazabilidad
+
+Requisito: RF10
+Caso de uso: CU10
+Criterio: CA-01
+Plan oficial: CU10-P01
+Issue: #50
+Iteración: 11
