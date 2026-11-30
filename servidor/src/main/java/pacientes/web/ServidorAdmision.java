@@ -5,67 +5,133 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import es.uclm.esi.iso2.integracion.sso.AutenticacionException;
+import es.uclm.esi.iso2.integracion.sso.ServicioSso;
+import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
+import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import es.uclm.esi.iso2.integracion.sso.Rol;
 import pacientes.AltaPaciente;
+import pacientes.ModificarPaciente;
 import pacientes.Paciente;
+import pacientes.RegistroPacientes;
 
 public final class ServidorAdmision {
     private static final int MAX_BYTES_FORMULARIO = 4096;
     private static final String RUTA = "/pacientes";
 
-    private ServidorAdmision() {
+    private final AltaPaciente altaPaciente;
+    private final ModificarPaciente modificarPaciente;
+    private final ServicioSso sso;
+
+    private ServidorAdmision(RegistroPacientes registro, ServicioSso sso) {
+        altaPaciente = new AltaPaciente(registro);
+        modificarPaciente = new ModificarPaciente(registro);
+        this.sso = Objects.requireNonNull(sso, "El servicio SSO es obligatorio");
     }
 
     public static void main(String[] args) throws IOException {
-        HttpServer servidor = iniciar(8080, new AltaPaciente());
-        System.out.println("Servicio de alta: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
+        SsoSimulado sso = new SsoSimulado();
+        sso.registrar("admision-demo", new UsuarioAutenticado("admision-01", "Admisión", Rol.ADMINISTRATIVO));
+        HttpServer servidor = iniciar(8080, new RegistroPacientes(), sso);
+        System.out.println("Servicio de pacientes: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
     }
 
-    static HttpServer iniciar(int puerto, AltaPaciente altaPaciente) throws IOException {
+    static HttpServer iniciar(int puerto, RegistroPacientes registro, ServicioSso sso) throws IOException {
+        ServidorAdmision admision = new ServidorAdmision(registro, sso);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
-        servidor.createContext(RUTA, intercambio -> atender(intercambio, altaPaciente));
+        servidor.createContext(RUTA, admision::atender);
         servidor.start();
         return servidor;
     }
 
-    private static void atender(HttpExchange intercambio, AltaPaciente altaPaciente)
-            throws IOException {
+    private void atender(HttpExchange intercambio) throws IOException {
         try (intercambio) {
-            if (!RUTA.equals(intercambio.getRequestURI().getPath())) {
-                responder(intercambio, 404, "Página no encontrada");
-                return;
-            }
-            switch (intercambio.getRequestMethod()) {
-                case "POST" -> procesarAlta(intercambio, altaPaciente);
-                default -> {
-                    intercambio.getResponseHeaders().set("Allow", "POST");
-                    responder(intercambio, 405, "Método no permitido");
+            try {
+                if (!RUTA.equals(intercambio.getRequestURI().getPath())) {
+                    responder(intercambio, 404, "Página no encontrada");
+                    return;
                 }
+                switch (intercambio.getRequestMethod()) {
+                    case "POST" -> guardarPaciente(intercambio, true, null);
+                    case "GET" -> {
+                        autenticar(intercambio);
+                        buscarPaciente(intercambio);
+                    }
+                    case "PUT" -> guardarPaciente(intercambio, false, autenticar(intercambio).id());
+                    default -> {
+                        intercambio.getResponseHeaders().set("Allow", "GET, POST, PUT");
+                        responder(intercambio, 405, "Método no permitido");
+                    }
+                }
+            } catch (AutenticacionException error) {
+                intercambio.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+                responder(intercambio, 401, error.getMessage());
+            } catch (NoSuchElementException error) {
+                responder(intercambio, 404, error.getMessage());
+            } catch (IllegalArgumentException error) {
+                responder(intercambio, 400, error.getMessage());
+            } catch (IllegalStateException error) {
+                responder(intercambio, 409, error.getMessage());
             }
         }
     }
 
-    private static void procesarAlta(HttpExchange intercambio, AltaPaciente altaPaciente)
-            throws IOException {
+    private void guardarPaciente(HttpExchange intercambio, boolean esAlta, String idUsuario) throws IOException {
         byte[] cuerpo = intercambio.getRequestBody().readNBytes(MAX_BYTES_FORMULARIO + 1);
         if (cuerpo.length > MAX_BYTES_FORMULARIO) {
             responder(intercambio, 413, "El formulario supera el tamaño permitido");
             return;
         }
-        try {
-            Map<String, String> campos = leerCampos(new String(cuerpo, StandardCharsets.UTF_8));
-            altaPaciente.darDeAlta(new Paciente(campos.get("dni"), campos.get("nombre"),
-                    campos.get("apellido"), leerEdad(campos.get("edad")), campos.get("telefono")));
-        } catch (IllegalArgumentException excepcion) {
-            responder(intercambio, 400, excepcion.getMessage());
-            return;
-        } catch (IllegalStateException excepcion) {
-            responder(intercambio, 409, excepcion.getMessage());
-            return;
+        Map<String, String> campos = leerCampos(new String(cuerpo, StandardCharsets.UTF_8));
+        Paciente paciente = new Paciente(campos.get("dni"), campos.get("nombre"),
+                campos.get("apellido"), leerEdad(campos.get("edad")), campos.get("telefono"));
+        if (esAlta) {
+            altaPaciente.darDeAlta(paciente);
+            responder(intercambio, 201, "Paciente dado de alta correctamente");
+        } else {
+            modificarPaciente.modificar(dniActual(intercambio), paciente, idUsuario);
+            responder(intercambio, 200, "Paciente modificado correctamente");
         }
-        responder(intercambio, 201, "Paciente dado de alta correctamente");
+    }
+
+    private UsuarioAutenticado autenticar(HttpExchange intercambio) {
+        String cabecera = intercambio.getRequestHeaders().getFirst("Authorization");
+        if (cabecera == null || !cabecera.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            throw new AutenticacionException("Token ausente o formato no válido");
+        }
+        return sso.autenticar(cabecera.substring(7).strip());
+    }
+
+    private static String dniActual(HttpExchange intercambio) {
+        String consulta = intercambio.getRequestURI().getRawQuery();
+        String dni = leerCampos(consulta == null ? "" : consulta).get("dni");
+        if (dni == null || dni.isBlank()) {
+            throw new IllegalArgumentException("El DNI actual es obligatorio");
+        }
+        return dni;
+    }
+
+    private void buscarPaciente(HttpExchange intercambio) throws IOException {
+        Paciente paciente = altaPaciente.buscarPorDni(dniActual(intercambio));
+        if (paciente == null) {
+            throw new NoSuchElementException("El paciente no existe");
+        }
+        String cuerpo = "dni=" + codificar(paciente.getDni())
+                + "&nombre=" + codificar(paciente.getNombre())
+                + "&apellido=" + codificar(paciente.getApellido())
+                + "&edad=" + paciente.getEdad()
+                + "&telefono=" + codificar(paciente.getTelefono());
+        responder(intercambio, 200, cuerpo, "application/x-www-form-urlencoded; charset=utf-8");
+    }
+
+    private static String codificar(String valor) {
+        return URLEncoder.encode(valor, StandardCharsets.UTF_8);
     }
 
     private static Map<String, String> leerCampos(String cuerpo) {
@@ -98,8 +164,12 @@ public final class ServidorAdmision {
     }
 
     private static void responder(HttpExchange intercambio, int estado, String mensaje) throws IOException {
+        responder(intercambio, estado, mensaje, "text/plain; charset=utf-8");
+    }
+
+    private static void responder(HttpExchange intercambio, int estado, String mensaje, String tipo) throws IOException {
         byte[] cuerpo = mensaje.getBytes(StandardCharsets.UTF_8);
-        intercambio.getResponseHeaders().set("Content-Type", "text/plain; charset=utf-8");
+        intercambio.getResponseHeaders().set("Content-Type", tipo);
         intercambio.sendResponseHeaders(estado, cuerpo.length);
         intercambio.getResponseBody().write(cuerpo);
     }

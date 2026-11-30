@@ -199,3 +199,17 @@
 **Motivo:** La agrupación funcional mantiene juntos los casos de uso relacionados y facilita seguir la evolución del módulo. Agrupar por fecha mezclaría solicitudes, agendas, seguimiento e informes.
 
 **Consecuencias:** Los adelantos quedan documentados en los issues, PR y commits correspondientes. La versión `v0.1.0` sigue vinculada a los casos de uso que incluye. El fin real de una iteración se anota al completar y verificar todo su alcance.
+
+## D-015 · Modificar todos los datos del paciente, incluido el DNI
+
+**Fecha:** 23/11 · It. 4 · Acta: pendiente
+
+**Contexto:** CU21 permite corregir y actualizar una ficha. Los pacientes se localizan mediante su DNI, que debe ser único.
+
+**Decisión:** Permitir modificar DNI, nombre, apellido, edad y teléfono. La operación identifica la ficha por su DNI actual. Un cambio de DNI actualiza también la clave con la que se recupera el paciente.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** Permitir corregir cualquiera de los datos registrados, incluidos errores en el documento de identidad.
+
+**Consecuencias:** Comprobar que el paciente existe, reutilizar las validaciones del alta e impedir un DNI perteneciente a otro paciente. Ante un rechazo se conserva la ficha original. Añadir pruebas de búsqueda por el nuevo DNI y de ausencia por el anterior.

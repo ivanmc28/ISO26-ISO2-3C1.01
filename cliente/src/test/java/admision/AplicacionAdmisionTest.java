@@ -29,15 +29,7 @@ class AplicacionAdmisionTest {
 
     @BeforeAll
     static void iniciarJavaFx() throws Exception {
-        System.setProperty("glass.platform", "Monocle");
-        System.setProperty("monocle.platform", "Headless");
-        System.setProperty("prism.order", "sw");
-        CompletableFuture<Void> inicio = new CompletableFuture<>();
-        Platform.startup(() -> {
-            Platform.setImplicitExit(false);
-            inicio.complete(null);
-        });
-        inicio.get(10, TimeUnit.SECONDS);
+        SoporteJavaFx.iniciar();
     }
 
     @BeforeEach
