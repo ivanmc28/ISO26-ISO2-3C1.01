@@ -22,7 +22,7 @@ Las pruebas de las reglas de alta y conservación de la ficha original siguen en
 
 ## Comprobación manual
 
-Desde la raíz, ejecutar `mvn package`. En una terminal, arrancar el servidor con `java -cp servidor/target/servidor-1.0.0-SNAPSHOT.jar pacientes.web.ServidorAdmision`. En otra terminal, abrir el cliente con `mvn -pl cliente javafx:run`.
+Desde la raíz, ejecutar `mvn package`. En una terminal, arrancar el servidor con `java -cp servidor/target/servidor-1.1.0.jar pacientes.web.ServidorAdmision`. En otra terminal, abrir el cliente con `mvn -pl cliente javafx:run`.
 
 Enviar José Gómez, DNI `12345678Z`, edad `32` y teléfono `600000000`. Debe aparecer la confirmación del alta. Repetir el DNI con otro nombre debe mostrar el error de duplicado. Dejar un campo vacío o introducir una edad no entera debe mostrar el error de validación del servidor. Detener el servidor y enviar otro alta debe mostrar un mensaje de conexión y permitir reintentar.
 
