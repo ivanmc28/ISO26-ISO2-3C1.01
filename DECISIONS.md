@@ -1,0 +1,185 @@
+﻿# Decisiones del proyecto
+
+## D-001 · Crear el proyecto en Maven
+
+**Fecha:** 19/10 · It. 0 · Acta: 19/10
+
+**Contexto:** Hay que crear el proyecto base del sistema, con aplicación servidor y aplicación cliente.
+
+**Decisión:** Se decide crear el proyecto en Maven siguiendo las instrucciones del PDF, utilizando `pom.xml` y la estructura cliente-servidor.
+
+## D-002 · Estructura Maven multimódulo
+
+**Fecha:** 19/10 · It. 0 · Acta: 19/10 · Issue: #12
+
+**Contexto:** Hay dos aplicaciones, servidor y cliente, en un mismo repositorio.
+
+**Decisión:** `pom` padre `radiodiagnostico` con dos módulos: `servidor` y `cliente`.
+
+**Alternativas:** Dos repositorios; un solo módulo.
+
+**Motivo:** Un `mvn verify` construye todo y las versiones se fijan una vez en el padre.
+
+**Consecuencias:** Cada módulo con su versión; al cambiar la del padre, actualizar `<parent>`.
+
+## D-003 · ¿Una viñeta de «consulta y gestión» es un requisito o son dos?
+
+**Fecha:** 26/10 · It. 0 · Acta: 26/10
+
+**Contexto:** El enunciado tiene varias funcionalidades que agrupan varias acciones (consultar y gestionar). Debemos indicar si estas acciones se van a representar como un único requisito funcional o como varios.
+
+**Decisión:** Vamos a considerar un requisito funcional independiente para cada funcionalidad del usuario, por lo tanto, separamos consulta y gestión.
+
+**Alternativas:** Mantenerlos como un único requisito funcional, aunque agrupe varias acciones.
+
+**Motivo:** Facilitar la identificación de los casos de uso y aplicar la relación 1:1 entre requisitos funcionales y casos de uso.
+
+**Consecuencias:** Los requisitos funcionales se identificarán individualmente. A cada requisito funcional se le asociará un caso de uso y una iteración.
+
+## D-004 · Varios casos de uso por iteración
+
+**Fecha:** 09/11 · It. 0 · Acta: pendiente
+
+**Contexto:** D-003 fija 1 RF = 1 CU. El enunciado recomienda además 1 CU = 1 iteración, pero no lo exige. Con 41 casos de uso, seguir ese 1:1 daría 41 iteraciones, y la práctica se entrega el 15/12.
+
+**Decisión:** Se mantiene 1 RF = 1 CU, pero cada iteración agrupa entre 2 y 4 casos de uso relacionados (mismo actor o misma funcionalidad).
+
+**Alternativas:** 1 CU por iteración.
+
+**Motivo:** La planificación actual cubre los 41 CU en 13 iteraciones de desarrollo, con horas y costes calculados. 41 iteraciones no caben en el plazo.
+
+**Consecuencias:** Cada iteración genera varios CU. Se crea un issue por CU dentro de la iteración, y la estimación RADIT se hace por iteración. Hay que actualizar la consecuencia de D-003 y revisar las fechas de la planificación.
+
+## D-005 · Un módulo Maven por iteración
+
+**Fecha:** 09/11 · It. 0 · Acta: pendiente
+
+**Contexto:** D-002 definió dos módulos (`servidor` y `cliente`), pero el enunciado pide que cada iteración genere un componente, es decir, un módulo Maven.
+
+**Decisión:** Cada iteración genera su propio módulo Maven bajo el `pom` padre `radiodiagnostico`. D-002 queda sustituida en lo referente al número de módulos; se mantiene el `pom` padre y el `mvn verify` único.
+
+**Alternativas:** Mantener solo `servidor` y `cliente` y justificarlo ante el profesor.
+
+**Motivo:** Es lo que pide el enunciado, y permite versionar y entregar cada componente de forma independiente con SemVer.
+
+**Consecuencias:** Hay que reestructurar los `pom.xml` y fijar el reparto exacto de módulos y sus versiones en el plan de gestión de configuración (pendiente).
+
+## D-006 · Replanificación de las iteraciones
+
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
+
+**Contexto:** La planificación inicial situaba las iteraciones 1 a 13 entre el 02/11 y el 18/11 y la iteración 14 entre el 19/11 y el 20/11. A fecha 09/11 solo se ha completado la iteración 0 (estructura Maven, plantilla de issues, decisiones y plan de configuración), por lo que esas fechas ya no son alcanzables.
+
+**Decisión:** Se mantiene la agrupación de casos de uso por iteración (D-004) y se desplazan las fechas: iteraciones 1 a 13 entre el 16/11 y el 11/12, e iteración 14 (integración, despliegue y manual) hasta el 14/12. La entrega de la práctica es el 15/12.
+
+**Alternativas:** Mantener las fechas originales y documentar la desviación; reducir el alcance eliminando casos de uso de baja prioridad.
+
+**Motivo:** Las fechas originales exigían terminar una iteración por día con todo el equipo a tiempo completo, algo no realista junto al resto de la carga del cuatrimestre. Replanificar permite un seguimiento coherente con los issues y el tablero.
+
+**Consecuencias:** Se actualizan la página Planificación de la wiki y el calendario de versiones del plan de gestión de configuración. La desviación y sus causas se analizan en el documento de teoría. Las iteraciones 1 a 4 (servidor y administración) pasan a ser las primeras de la nueva agenda.
+
+## D-007 · Características de calidad prioritarias (ISO 25010)
+
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
+
+**Contexto:** El sistema gestiona datos clínicos de pacientes y debe integrarse con SSO, HCE, admisión y RIS/PACS mediante estándares sanitarios (DICOM, HL7, FHIR).
+
+**Decisión:** Se priorizan seis de las ocho características de ISO 25010: seguridad, compatibilidad (interoperabilidad), adecuación funcional, mantenibilidad, usabilidad y fiabilidad. Eficiencia de desempeño y portabilidad se consideran secundarias.
+
+**Alternativas:** Aplicar las ocho características con el mismo peso.
+
+**Motivo:** El riesgo principal es la exposición de datos clínicos y el fallo de las integraciones; la mantenibilidad es clave en un desarrollo iterativo con agentes de IA y la usabilidad condiciona a pacientes y personal no técnico.
+
+**Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
+
+
+## D-009 · Reparto de los casos de uso
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** Hay 41 casos de uso en 13 iteraciones y hay que asignarlos a las 6 personas del equipo con un issue cada uno (#9).
+
+**Decisión:** Cada persona lleva 7 casos de uso, menos el coordinador, que lleva 6 porque se encarga de las entregas y los merges a `main`. Cada iteración tiene un responsable de módulo; solo las iteraciones 8 y 9 se reparten entre dos personas. El reparto está en `docs/reparto-casos-de-uso.md`.
+
+**Alternativas:** Repartir por rol; dar iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
+
+**Motivo:** Que la carga sea parecida y que todos tengan trabajo al principio y al final.
+
+**Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
+
+## D-010 · CU23 se hace antes que CU11
+
+**Fecha:** 12/11 · It. 0 · Acta: pendiente
+
+**Contexto:** En la planificación, asignar citas (CU23, iteración 5) va antes que solicitar pruebas (CU11, iteración 7), pero para dar una cita hace falta una solicitud.
+
+**Decisión:** No se cambia el orden. En la iteración 5 las solicitudes se simulan con datos de prueba y en la 7 se sustituyen por las reales.
+
+**Alternativas:** Adelantar la iteración 7.
+
+**Motivo:** Cambiar el orden obligaría a rehacer fechas y costes ya aprobados en D-006.
+
+**Consecuencias:** Al llegar a la iteración 7 hay que revisar las pruebas de la iteración 5.
+## D-008 · Centralizar los informes de pruebas en el POM principal
+
+**Fecha:** 16/11 · It. pendiente · Acta: pendiente
+
+**Contexto:** La práctica S.04.02 requiere informes HTML de pruebas y cobertura para `cliente` y `servidor`, accesibles desde un sitio local.
+
+**Decisión:** Configurar Surefire, JaCoCo y Maven Site en el POM principal. JaCoCo avisará si un módulo queda por debajo del 75 % de cobertura de líneas.
+
+**Alternativas:** Repetir la configuración en los POM de `cliente` y `servidor`.
+
+**Motivo:** Ambos módulos heredan el POM principal, lo que permite compartir las versiones de los plugins y el umbral de cobertura.
+
+**Consecuencias:** `mvn clean install site site:stage` prepara el sitio local en `target/staging` con los informes de cada módulo.
+
+## D-009 · Formulario web para el alta de pacientes
+
+**Fecha:** 16/11 · It. 1 · Acta: pendiente
+
+**Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
+
+**Decisión:** Implementar el formulario del CU20 en HTML. El navegador enviará los datos al servidor y Java procesará el alta con el servicio `AltaPaciente`.
+
+**Alternativas:** Crear una pantalla de escritorio en Java con Swing o usar un formulario HTML con envío gestionado por JavaScript.
+
+**Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
+
+**Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
+
+## D-011 · Interfaz JavaFX para el alta de pacientes
+
+**Fecha:** 23/11 · It. pendiente · Acta: pendiente
+
+**Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
+
+**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-009 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
+
+**Alternativas:** Mantener el formulario HTML acordado para el CU20.
+
+**Motivo:** Adaptar la implementación a la indicación docente sobre la tecnología de interfaz gráfica.
+
+**Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
+
+## D-012 · Interfaz JavaFX para gestión de roles y permisos (CU34)
+**Fecha:** 25/11 · It. 2
+**Contexto:** La issue #70 requiere sustituir el formulario HTML de roles y permisos por una interfaz gráfica JavaFX conectada con el servicio.
+**Decisión:** Implementar `ClienteRolesPermisos` y `AplicacionRolesPermisos` en el módulo `cliente` comunicándose por HTTP con `ServidorSeguridad`, eliminar `roles-permisos.html` y verificar la interfaz con JUnit 6 y Monocle.
+**Alternativas:** Acoplar directamente el módulo `cliente` a las clases de `servidor`.
+**Motivo:** Mantener la separación de procesos y el mismo patrón cliente HTTP + JavaFX utilizado en admisión (`ClienteAltaPacientes` y `AplicacionAdmision`).
+**Consecuencias:** Permite gestionar roles y permisos desde JavaFX manteniendo intacta la lógica de negocio y la API HTTP del servidor.
+
+## D-013 · Actualizar la planificación y adelantar la primera release
+
+**Fecha:** 30/11 · It. 4 · Acta: pendiente
+
+**Contexto:** La planificación anterior no reflejaba el trabajo en paralelo. El CU20 ya estaba en marcha antes de que hubiera actividad en la iteración de auditoría, y también se adelantaron casos de uso de solicitudes, agendas e informes. El Trabajo teórico 1 situaba la release 0.1.0 al cierre de Elaboración y todavía no se ha publicado una versión en `main`.
+
+**Decisión:** Adoptamos la planificación revisada del 30/11. Permitimos el solapamiento entre iteraciones cuando sus tareas puedan avanzar de forma independiente o los contratos necesarios estén definidos. Fijamos el cierre previsto de Elaboración para el 04/12, el de Construcción para el 11/12 y el de Transición para el 14/12, con entrega el 15/12. Adelantamos la release 0.1.0 a un hito intermedio de la iteración 4, con fecha objetivo del 30/11 y publicación tras verificar el incremento.
+
+**Alternativas:** Ejecutar todas las iteraciones de forma estrictamente secuencial. Esperar al cierre de Elaboración para publicar la primera release, como se había previsto en el Trabajo teórico 1.
+
+**Motivo:** La nueva planificación refleja el avance real y permite que el trabajo de pacientes y el de auditoría progresen en paralelo donde sus dependencias lo permitan. Adelantar la primera release permite fijar en `main` una versión reproducible y empezar a registrar qué casos de uso y versiones de los módulos contiene cada entrega.
+
+**Consecuencias:** Se actualiza la planificación de la wiki y se enlaza esta decisión en las iteraciones afectadas. La 0.1.0 se prepara en `release/0.1.0` desde un commit verificado de `develop`. Tras integrar el PR en `main`, se etiqueta el commit con `v0.1.0` y se publica la Release con los casos de uso y las versiones de los módulos incluidos. El POM padre identifica el producto como `0.1.0`. Según D-005, los módulos conservan su numeración propia. `cliente` y `servidor` se cierran en `1.1.0` porque incorporan CU34 además de CU20. `integracion`, `it07` e `it12` se cierran en `0.1.0` como primera versión de esos módulos. Las fechas reales de cierre se registran por iteración cuando se completa y verifica su alcance.
