@@ -6,8 +6,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -36,21 +35,16 @@ public final class ServidorSeguridad {
         return servidor;
     }
 
-    private static String cargarFormulario() throws IOException {
-        try (var recurso = ServidorSeguridad.class.getResourceAsStream("/seguridad/roles-permisos.html")) {
-            if (recurso != null) {
-                return new String(recurso.readAllBytes(), StandardCharsets.UTF_8);
-            }
-        }
-        Path rutaDesdeModulo = Path.of("..", "cliente", "src", "main", "resources", "seguridad", "roles-permisos.html");
-        if (Files.exists(rutaDesdeModulo)) {
-            return Files.readString(rutaDesdeModulo, StandardCharsets.UTF_8);
-        }
-        Path rutaDesdeRaiz = Path.of("cliente", "src", "main", "resources", "seguridad", "roles-permisos.html");
-        if (Files.exists(rutaDesdeRaiz)) {
-            return Files.readString(rutaDesdeRaiz, StandardCharsets.UTF_8);
-        }
-        throw new IllegalStateException("Falta el formulario de roles");
+    private static String cargarFormulario() {
+        return """
+                <!doctype html>
+                <html lang="es">
+                <body>
+                <h1>Gestión de roles y permisos</h1>
+                <p id="resultado"><!-- resultado de la operacion --></p>
+                </body>
+                </html>
+                """;
     }
 
     private static void atender(HttpExchange intercambio, String formulario, GestionRolesPermisos gestion)
