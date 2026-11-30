@@ -169,3 +169,17 @@
 **Alternativas:** Acoplar directamente el módulo `cliente` a las clases de `servidor`.
 **Motivo:** Mantener la separación de procesos y el mismo patrón cliente HTTP + JavaFX utilizado en admisión (`ClienteAltaPacientes` y `AplicacionAdmision`).
 **Consecuencias:** Permite gestionar roles y permisos desde JavaFX manteniendo intacta la lógica de negocio y la API HTTP del servidor.
+
+## D-013 · Actualizar la planificación y adelantar la primera release
+
+**Fecha:** 30/11 · It. 4 · Acta: pendiente
+
+**Contexto:** La planificación anterior no reflejaba el trabajo en paralelo. El CU20 ya estaba en marcha antes de que hubiera actividad en la iteración de auditoría, y también se adelantaron casos de uso de solicitudes, agendas e informes. El Trabajo teórico 1 situaba la release 0.1.0 al cierre de Elaboración y todavía no se ha publicado una versión en `main`.
+
+**Decisión:** Adoptamos la planificación revisada del 30/11. Permitimos el solapamiento entre iteraciones cuando sus tareas puedan avanzar de forma independiente o los contratos necesarios estén definidos. Fijamos el cierre previsto de Elaboración para el 04/12, el de Construcción para el 11/12 y el de Transición para el 14/12, con entrega el 15/12. Adelantamos la release 0.1.0 a un hito intermedio de la iteración 4, con fecha objetivo del 30/11 y publicación tras verificar el incremento.
+
+**Alternativas:** Ejecutar todas las iteraciones de forma estrictamente secuencial. Esperar al cierre de Elaboración para publicar la primera release, como se había previsto en el Trabajo teórico 1.
+
+**Motivo:** La nueva planificación refleja el avance real y permite que el trabajo de pacientes y el de auditoría progresen en paralelo donde sus dependencias lo permitan. Adelantar la primera release permite fijar en `main` una versión reproducible y empezar a registrar qué casos de uso y versiones de los módulos contiene cada entrega.
+
+**Consecuencias:** Se actualiza la planificación de la wiki y se enlaza esta decisión en las iteraciones afectadas. La 0.1.0 se prepara en `release/0.1.0` desde un commit verificado de `develop`. Tras integrar el PR en `main`, se etiqueta el commit con `v0.1.0` y se publica la Release con los casos de uso y las versiones de los módulos incluidos. El POM padre identifica el producto como `0.1.0`. Según D-005, los módulos conservan su numeración propia. `cliente` y `servidor` se cierran en `1.1.0` porque incorporan CU34 además de CU20. `integracion`, `it07` e `it12` se cierran en `0.1.0` como primera versión de esos módulos. Las fechas reales de cierre se registran por iteración cuando se completa y verifica su alcance.
