@@ -17,6 +17,7 @@ import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import es.uclm.esi.iso2.integracion.sso.Rol;
 import pacientes.AltaPaciente;
+import pacientes.BajaPaciente;
 import pacientes.ModificarPaciente;
 import pacientes.Paciente;
 import pacientes.RegistroPacientes;
@@ -24,13 +25,16 @@ import pacientes.RegistroPacientes;
 public final class ServidorAdmision {
     private static final int MAX_BYTES_FORMULARIO = 4096;
     private static final String RUTA = "/pacientes";
+    private static final String RUTA_BAJA = RUTA + "/baja";
 
     private final AltaPaciente altaPaciente;
+    private final BajaPaciente bajaPaciente;
     private final ModificarPaciente modificarPaciente;
     private final ServicioSso sso;
 
     private ServidorAdmision(RegistroPacientes registro, ServicioSso sso) {
         altaPaciente = new AltaPaciente(registro);
+        bajaPaciente = new BajaPaciente(registro);
         modificarPaciente = new ModificarPaciente(registro);
         this.sso = Objects.requireNonNull(sso, "El servicio SSO es obligatorio");
     }
@@ -53,7 +57,12 @@ public final class ServidorAdmision {
     private void atender(HttpExchange intercambio) throws IOException {
         try (intercambio) {
             try {
-                if (!RUTA.equals(intercambio.getRequestURI().getPath())) {
+                String ruta = intercambio.getRequestURI().getPath();
+                if (RUTA_BAJA.equals(ruta)) {
+                    atenderBaja(intercambio);
+                    return;
+                }
+                if (!RUTA.equals(ruta)) {
                     responder(intercambio, 404, "Página no encontrada");
                     return;
                 }
@@ -80,6 +89,22 @@ public final class ServidorAdmision {
                 responder(intercambio, 409, error.getMessage());
             }
         }
+    }
+
+    private void atenderBaja(HttpExchange intercambio) throws IOException {
+        if (!"POST".equals(intercambio.getRequestMethod())) {
+            intercambio.getResponseHeaders().set("Allow", "POST");
+            responder(intercambio, 405, "Método no permitido");
+            return;
+        }
+        UsuarioAutenticado usuario = autenticar(intercambio);
+        if (usuario.rol() != Rol.ADMINISTRATIVO) {
+            responder(intercambio, 403, "Solo el personal de Admisión puede dar de baja pacientes");
+            return;
+        }
+
+        bajaPaciente.darDeBaja(dniActual(intercambio));
+        responder(intercambio, 200, "Paciente dado de baja correctamente");
     }
 
     private void guardarPaciente(HttpExchange intercambio, boolean esAlta, String idUsuario) throws IOException {
