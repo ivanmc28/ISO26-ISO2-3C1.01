@@ -213,3 +213,17 @@
 **Motivo:** Permitir corregir cualquiera de los datos registrados, incluidos errores en el documento de identidad.
 
 **Consecuencias:** Comprobar que el paciente existe, reutilizar las validaciones del alta e impedir un DNI perteneciente a otro paciente. Ante un rechazo se conserva la ficha original. Añadir pruebas de búsqueda por el nuevo DNI y de ausencia por el anterior.
+
+## D-016 · Mantener la estructura Maven de admisión para CU22
+
+**Fecha:** 03/12 · It. 4 · Acta: pendiente
+
+**Contexto:** El issue #26 sitúa CU22 en la iteración 4 e indica el módulo `it04`. En el repositorio, CU20 y CU21 ya se reparten entre `servidor` y `cliente`, y ambos usan el mismo flujo de admisión.
+
+**Decisión:** Implementar CU22 en los módulos existentes. Las reglas de baja y la operación HTTP irán en `servidor`. La pantalla JavaFX y el cliente HTTP irán en `cliente`. CU22 conserva su asignación a la iteración 4 en la planificación.
+
+**Alternativas:** Crear un módulo Maven `it04` y trasladar allí el conjunto de funcionalidades de admisión para aplicar D-005 a esta iteración.
+
+**Motivo:** La baja actúa sobre el mismo registro de pacientes que el alta y la modificación. Mantener el reparto actual permite reutilizar ese registro, la búsqueda por DNI y la aplicación JavaFX sin reorganizar los casos de uso ya integrados.
+
+**Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
