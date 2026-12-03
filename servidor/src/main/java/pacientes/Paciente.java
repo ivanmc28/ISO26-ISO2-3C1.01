@@ -6,16 +6,27 @@ public class Paciente {
     private String apellido;
     private Integer edad;
     private String telefono;
+    private final boolean activo;
 
     public Paciente() {
+        this(null, null, null, null, null);
     }
 
     public Paciente(String dni, String nombre, String apellido, Integer edad, String telefono) {
+        this(dni, nombre, apellido, edad, telefono, true);
+    }
+
+    Paciente(String dni, String nombre, String apellido, Integer edad, String telefono, boolean activo) {
         this.dni = dni;
         this.nombre = nombre;
         this.apellido = apellido;
         this.edad = edad;
         this.telefono = telefono;
+        this.activo = activo;
+    }
+
+    public boolean estaActivo() {
+        return activo;
     }
 
     public String getDni() {

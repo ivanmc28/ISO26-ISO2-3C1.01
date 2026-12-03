@@ -23,7 +23,7 @@ public class RegistroPacientes {
     }
 
     public synchronized void darDeAlta(Paciente paciente) {
-        Paciente ficha = copiarYValidar(paciente);
+        Paciente ficha = copiarYValidar(paciente, true);
         String dni = normalizarDni(ficha.getDni());
         if (pacientesPorDni.putIfAbsent(dni, ficha) != null) {
             throw new IllegalStateException("Ya existe un paciente con ese DNI");
@@ -31,19 +31,43 @@ public class RegistroPacientes {
     }
 
     public synchronized Paciente buscarPorDni(String dni) {
-        Paciente ficha = dni == null ? null : pacientesPorDni.get(normalizarDni(dni));
-        return ficha == null ? null : copiarFicha(ficha);
+        Paciente ficha = localizarFicha(dni);
+        return ficha == null ? null : copiarFicha(ficha, ficha.estaActivo());
+    }
+
+    public synchronized void darDeBaja(String dni) {
+        exigirTexto(dni, "El DNI");
+        String clave = normalizarDni(dni);
+        Paciente ficha = pacientesPorDni.get(clave);
+        if (ficha == null) {
+            throw new NoSuchElementException("El paciente no existe");
+        }
+        if (!ficha.estaActivo()) {
+            throw new IllegalStateException("El paciente ya está de baja");
+        }
+
+        pacientesPorDni.put(clave, copiarFicha(ficha, false));
+    }
+
+    public synchronized boolean puedePedirCitas(String dni) {
+        Paciente ficha = localizarFicha(dni);
+        return ficha != null && ficha.estaActivo();
+    }
+
+    private Paciente localizarFicha(String dni) {
+        return dni == null ? null : pacientesPorDni.get(normalizarDni(dni));
     }
 
     public synchronized void modificar(String dniActual, Paciente nuevosDatos, String idUsuario) {
         exigirTexto(idUsuario, "El identificador de usuario");
         exigirTexto(dniActual, "El DNI actual");
         String claveActual = normalizarDni(dniActual);
-        if (!pacientesPorDni.containsKey(claveActual)) {
+        Paciente fichaActual = pacientesPorDni.get(claveActual);
+        if (fichaActual == null) {
             throw new NoSuchElementException("El paciente no existe");
         }
 
-        Paciente ficha = copiarYValidar(nuevosDatos);
+        Paciente ficha = copiarYValidar(nuevosDatos, fichaActual.estaActivo());
         String claveNueva = normalizarDni(ficha.getDni());
         if (!claveActual.equals(claveNueva) && pacientesPorDni.containsKey(claveNueva)) {
             throw new IllegalStateException("Ya existe un paciente con ese DNI");
@@ -62,11 +86,11 @@ public class RegistroPacientes {
         return List.copyOf(cambios);
     }
 
-    private static Paciente copiarYValidar(Paciente paciente) {
+    private static Paciente copiarYValidar(Paciente paciente, boolean activo) {
         if (paciente == null) {
             throw new IllegalArgumentException("El paciente es obligatorio");
         }
-        Paciente ficha = copiarFicha(paciente);
+        Paciente ficha = copiarFicha(paciente, activo);
         exigirTexto(ficha.getDni(), "El DNI");
         exigirTexto(ficha.getNombre(), "El nombre");
         exigirTexto(ficha.getApellido(), "El apellido");
@@ -77,9 +101,9 @@ public class RegistroPacientes {
         return ficha;
     }
 
-    private static Paciente copiarFicha(Paciente paciente) {
+    private static Paciente copiarFicha(Paciente paciente, boolean activo) {
         return new Paciente(paciente.getDni(), paciente.getNombre(), paciente.getApellido(), paciente.getEdad(),
-                paciente.getTelefono());
+                paciente.getTelefono(), activo);
     }
 
     private static void exigirTexto(String valor, String campo) {
