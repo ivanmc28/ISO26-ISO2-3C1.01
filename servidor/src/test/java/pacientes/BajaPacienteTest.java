@@ -6,12 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
@@ -143,6 +146,61 @@ class BajaPacienteTest {
 
         assertFalse(registro.puedePedirCitas(DNI));
         assertFalse(registro.puedePedirCitas("00000000T"));
+    }
+
+    @Test
+    @DisplayName("CP22-28 · Una ficha activa permite ejecutar la operación una vez bajo el bloqueo del registro")
+    void ejecutaLaOperacionParaUnDniActivoNormalizado() {
+        List<String> ejecuciones = new ArrayList<>();
+        Object resultadoEsperado = new Object();
+
+        Object resultado = registro.conPacienteAptoParaCita(" 12345678z ", () -> {
+            assertTrue(Thread.holdsLock(registro));
+            ejecuciones.add("asignación");
+            return resultadoEsperado;
+        });
+
+        assertSame(resultadoEsperado, resultado);
+        assertEquals(List.of("asignación"), ejecuciones);
+        assertEquals(historialPrevio, modificacion.consultarCambios());
+    }
+
+    @Test
+    @DisplayName("CP22-29 · La baja impide ejecutar otra operación y conserva los efectos previos")
+    void rechazaOtraOperacionDespuesDeLaBaja() {
+        List<String> operacionesEjecutadas = new ArrayList<>();
+        registro.conPacienteAptoParaCita(DNI, () -> operacionesEjecutadas.add("primera"));
+        baja.darDeBaja(DNI);
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> registro.conPacienteAptoParaCita(DNI, () -> operacionesEjecutadas.add("segunda")));
+
+        assertEquals("El paciente no está habilitado para recibir nuevas citas", error.getMessage());
+        assertEquals(List.of("primera"), operacionesEjecutadas);
+        comprobarFicha(fichaActual, alta.buscarPorDni(DNI), false);
+        assertEquals(historialPrevio, modificacion.consultarCambios());
+    }
+
+    @ParameterizedTest(name = "CP22-30 · DNI no registrado o ausente [{0}]")
+    @NullAndEmptySource
+    @ValueSource(strings = {"   ", "00000000T"})
+    void rechazaUnDniSinFichaActiva(String dni) {
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> registro.conPacienteAptoParaCita(dni, () -> fail("Se ejecutó una operación sin ficha activa")));
+
+        assertEquals("El paciente no está habilitado para recibir nuevas citas", error.getMessage());
+        comprobarFicha(fichaActual, alta.buscarPorDni(DNI), true);
+        assertEquals(historialPrevio, modificacion.consultarCambios());
+    }
+
+    @Test
+    @DisplayName("CP22-30 · Un DNI de un carácter permite ejecutar la operación si está registrado")
+    void aceptaUnDniRegistradoDeUnCaracter() {
+        alta.darDeAlta(new Paciente("Z", "Luis", "Ruiz", 40, "600000002"));
+
+        String resultado = registro.conPacienteAptoParaCita("Z", () -> "resultado de prueba");
+
+        assertEquals("resultado de prueba", resultado);
     }
 
     @Test

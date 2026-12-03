@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 public class RegistroPacientes {
     private final Map<String, Paciente> pacientesPorDni = new HashMap<>();
@@ -52,6 +53,19 @@ public class RegistroPacientes {
     public synchronized boolean puedePedirCitas(String dni) {
         Paciente ficha = localizarFicha(dni);
         return ficha != null && ficha.estaActivo();
+    }
+
+    /**
+     * Comprueba la elegibilidad y ejecuta el registro de la cita sin que una baja
+     * pueda intercalarse. La operación debe limitarse a los cambios de cita y hueco.
+     *
+     * @throws IllegalStateException si el DNI no corresponde a un paciente activo
+     */
+    public synchronized <T> T conPacienteAptoParaCita(String dni, Supplier<T> operacion) {
+        if (!puedePedirCitas(dni)) {
+            throw new IllegalStateException("El paciente no está habilitado para recibir nuevas citas");
+        }
+        return operacion.get();
     }
 
     private Paciente localizarFicha(String dni) {
