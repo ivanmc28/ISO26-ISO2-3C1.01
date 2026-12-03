@@ -78,7 +78,8 @@ public class AplicacionAdmision extends Application {
         formulario.setPadding(new Insets(24));
         Tab alta = new Tab("Alta", formulario);
         Tab modificar = new Tab("Modificar", new FormularioModificarPaciente(clienteModificacion));
-        TabPane pestanas = new TabPane(alta, modificar);
+        Tab baja = new Tab("Baja", new FormularioBajaPaciente(clienteModificacion));
+        TabPane pestanas = new TabPane(alta, modificar, baja);
         pestanas.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         ventana.setTitle("Admisión · Pacientes");
         ventana.setScene(new Scene(pestanas, 660, 480));

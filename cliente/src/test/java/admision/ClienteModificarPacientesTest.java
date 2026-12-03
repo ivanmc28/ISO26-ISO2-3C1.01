@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +28,7 @@ class ClienteModificarPacientesTest {
     private int estado = 200;
     private String respuesta;
     private final AtomicReference<String> metodo = new AtomicReference<>();
+    private final AtomicReference<String> ruta = new AtomicReference<>();
     private final AtomicReference<String> consulta = new AtomicReference<>();
     private final AtomicReference<String> autorizacion = new AtomicReference<>();
     private final AtomicReference<String> cuerpo = new AtomicReference<>();
@@ -37,6 +39,7 @@ class ClienteModificarPacientesTest {
         servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         servidor.createContext("/pacientes", intercambio -> {
             metodo.set(intercambio.getRequestMethod());
+            ruta.set(intercambio.getRequestURI().getPath());
             consulta.set(intercambio.getRequestURI().getRawQuery());
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             cuerpo.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
@@ -48,6 +51,24 @@ class ClienteModificarPacientesTest {
         servidor.start();
         cliente = new ClienteModificarPacientes(URI.create("http://127.0.0.1:" + servidor.getAddress().getPort()
                 + "/pacientes"), "sesion-pruebas");
+    }
+
+    @DisplayName("CP22-25 · El cliente aplica el contrato HTTP de la baja")
+    @ParameterizedTest(name = "HTTP {0}: {1}")
+    @CsvSource({"200, Paciente dado de baja correctamente", "403, Solo el personal de Admisión puede dar de baja pacientes"})
+    void enviaLaBajaPorPostYDevuelveElResultado(int codigo, String mensaje) throws Exception {
+        estado = codigo;
+        respuesta = mensaje;
+
+        var resultado = cliente.darDeBaja(" 12345678z ").get(5, TimeUnit.SECONDS);
+
+        assertEquals("POST", metodo.get());
+        assertEquals("/pacientes/baja", ruta.get());
+        assertEquals("dni=+12345678z+", consulta.get());
+        assertEquals("Bearer sesion-pruebas", autorizacion.get());
+        assertEquals("", cuerpo.get());
+        assertEquals(codigo, resultado.codigo());
+        assertEquals(mensaje, resultado.mensaje());
     }
 
     @AfterEach
