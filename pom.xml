@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <packaging>pom</packaging>
     <url>https://example.org/radiodiagnostico</url>
     <distributionManagement>
@@ -15,6 +15,7 @@
         <module>servidor</module>
         <module>cliente</module>
         <module>integracion</module>
+        <module>it03</module>
         <module>it12</module>
         <module>it07</module>
     </modules>
