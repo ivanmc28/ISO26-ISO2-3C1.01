@@ -227,3 +227,17 @@
 **Motivo:** La baja actúa sobre el mismo registro de pacientes que el alta y la modificación. Mantener el reparto actual permite reutilizar ese registro, la búsqueda por DNI y la aplicación JavaFX sin reorganizar los casos de uso ya integrados.
 
 **Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
+
+## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
+
+**Fecha:** 04/12 · It. 4 · Acta: pendiente
+
+**Contexto:** La `v0.1.0` se publicó el 30/11 como hito intermedio de la iteración 4 e incluyó CU20. Con CU21 y CU22 integrados en `develop`, se completa el alcance previsto de Pacientes. `develop` también incorpora CU35 de Auditoría. Las iteraciones 2 y 3 tienen casos de uso pendientes.
+
+**Decisión:** Publicar la `v0.2.0` como release de cierre de la iteración 4 desde un incremento verificado de `develop`. La release incorpora CU21 y CU22 de la iteración 4 y CU35 de la iteración 3.
+
+**Alternativas:** Pendientes de documentar en el acta.
+
+**Motivo:** La release identifica la primera versión del producto que reúne todo el alcance de Pacientes y permite publicar el avance de Auditoría ya integrado.
+
+**Consecuencias:** El producto pasa a `0.2.0`. Los módulos `cliente` y `servidor` pasan a `1.2.0` con CU21 y CU22. El módulo `it03` publica su primera versión, `0.1.0`, con CU35. Se prepara `release/0.2.0`, se integra mediante PR en `main` y se publica la Release de GitHub con la etiqueta `v0.2.0`. La planificación registra el cierre de la iteración 4 y la publicación de CU35. Las iteraciones 2 y 3 siguen abiertas hasta completar y verificar su alcance.
