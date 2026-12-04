@@ -76,6 +76,15 @@ class PrescripcionSeguimientosTest {
     }
 
     @Test
+    @DisplayName("CP12-18 máximo de revisiones")
+    void maximoDeRevisiones() {
+        int max = PrescripcionSeguimientos.MAX_REVISIONES;
+        assertEquals(max, prescribir(DNI, INICIO, Period.ofDays(1), max).totalRevisiones());
+        assertThrows(IllegalArgumentException.class, () -> prescribir(DNI, INICIO, Period.ofDays(1), max + 1));
+        assertThrows(IllegalArgumentException.class, () -> hasta(INICIO.plusYears(100)));
+    }
+
+    @Test
     @DisplayName("CP12-05 periodicidad positiva")
     void periodicidad() {
         assertEquals(Period.ofDays(1), prescribir(DNI, INICIO, Period.ofDays(1), 2).periodicidad());

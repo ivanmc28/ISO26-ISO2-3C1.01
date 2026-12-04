@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Optional;
 
 public class PrescripcionSeguimientos {
+    public static final int MAX_REVISIONES = 120;
+
     private final ServicioPacientes servicioPacientes;
     private final SolicitudPruebas solicitudes;
     private final Map<Long, Seguimiento> seguimientos = new LinkedHashMap<>();
@@ -24,12 +26,12 @@ public class PrescripcionSeguimientos {
         this.solicitudes = solicitudes;
     }
 
-    public Seguimiento prescribir(String dniPaciente, String tipoPrueba, String indicacionClinica,
+    public synchronized Seguimiento prescribir(String dniPaciente, String tipoPrueba, String indicacionClinica,
             String justificacion, Prioridad prioridad, LocalDate primeraRevision, Period periodicidad,
             int totalRevisiones) {
         exigirCalendario(primeraRevision, periodicidad);
-        if (totalRevisiones < 1) {
-            throw new IllegalArgumentException("Debe haber al menos una revisión");
+        if (totalRevisiones < 1 || totalRevisiones > MAX_REVISIONES) {
+            throw new IllegalArgumentException("El número de revisiones debe estar entre 1 y " + MAX_REVISIONES);
         }
         exigirTexto(dniPaciente, "El DNI del paciente");
         exigirTexto(tipoPrueba, "El tipo de prueba");
@@ -59,7 +61,7 @@ public class PrescripcionSeguimientos {
             throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la primera revisión");
         }
         int total = 1;
-        while (!primeraRevision.plus(periodicidad.multipliedBy(total)).isAfter(fin)) {
+        while (total <= MAX_REVISIONES && !primeraRevision.plus(periodicidad.multipliedBy(total)).isAfter(fin)) {
             total++;
         }
         return prescribir(dniPaciente, tipoPrueba, indicacionClinica, justificacion, prioridad, primeraRevision,
@@ -67,7 +69,7 @@ public class PrescripcionSeguimientos {
     }
 
     /** Crea una solicitud pendiente por cada revisión vencida que todavía no se haya generado. */
-    public List<NecesidadCita> generarNecesidades(LocalDate hoy) {
+    public synchronized List<NecesidadCita> generarNecesidades(LocalDate hoy) {
         if (hoy == null) {
             throw new IllegalArgumentException("La fecha de consulta es obligatoria");
         }
@@ -88,7 +90,7 @@ public class PrescripcionSeguimientos {
         return necesidades;
     }
 
-    public List<Seguimiento> activosDe(String dniPaciente) {
+    public synchronized List<Seguimiento> activosDe(String dniPaciente) {
         if (dniPaciente == null) {
             return List.of();
         }
@@ -99,7 +101,7 @@ public class PrescripcionSeguimientos {
                 .toList();
     }
 
-    public Optional<LocalDate> proximaRevision(long idSeguimiento) {
+    public synchronized Optional<LocalDate> proximaRevision(long idSeguimiento) {
         Seguimiento s = seguimientos.get(idSeguimiento);
         if (s == null || revisionesGeneradas.get(idSeguimiento) >= s.totalRevisiones()) {
             return Optional.empty();
