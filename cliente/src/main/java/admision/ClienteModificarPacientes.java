@@ -25,7 +25,8 @@ public class ClienteModificarPacientes implements AutoCloseable {
     }
 
     public CompletableFuture<ResultadoBusqueda> buscarPorDni(String dni) {
-        return cliente.sendAsync(peticion(dni).GET().build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+        return cliente.sendAsync(peticion(destino, dni).GET().build(),
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
                 .thenApply(respuesta -> {
                     if (respuesta.statusCode() == 200) {
                         return new ResultadoBusqueda(200, "Paciente cargado", leerFicha(respuesta.body()));
@@ -38,15 +39,22 @@ public class ClienteModificarPacientes implements AutoCloseable {
         String cuerpo = campos.entrySet().stream()
                 .map(campo -> codificar(campo.getKey()) + "=" + codificar(campo.getValue()))
                 .collect(Collectors.joining("&"));
-        HttpRequest peticion = peticion(dniActual)
+        HttpRequest peticion = peticion(destino, dniActual)
                 .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
                 .PUT(HttpRequest.BodyPublishers.ofString(cuerpo, StandardCharsets.UTF_8)).build();
         return cliente.sendAsync(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
                 .thenApply(respuesta -> new ResultadoModificacion(respuesta.statusCode(), mensaje(respuesta)));
     }
 
-    private HttpRequest.Builder peticion(String dni) {
-        return HttpRequest.newBuilder(URI.create(destino + "?dni=" + codificar(dni)))
+    public CompletableFuture<ResultadoBaja> darDeBaja(String dni) {
+        URI destinoBaja = URI.create(destino + "/baja");
+        HttpRequest peticion = peticion(destinoBaja, dni).POST(HttpRequest.BodyPublishers.noBody()).build();
+        return cliente.sendAsync(peticion, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
+                .thenApply(respuesta -> new ResultadoBaja(respuesta.statusCode(), mensaje(respuesta)));
+    }
+
+    private HttpRequest.Builder peticion(URI ruta, String dni) {
+        return HttpRequest.newBuilder(URI.create(ruta + "?dni=" + codificar(dni)))
                 .timeout(Duration.ofSeconds(10)).header("Authorization", "Bearer " + token);
     }
 
@@ -68,7 +76,7 @@ public class ClienteModificarPacientes implements AutoCloseable {
 
     private static String mensaje(HttpResponse<String> respuesta) {
         return switch (respuesta.statusCode()) {
-            case 200, 400, 401, 404, 409, 413 -> respuesta.body();
+            case 200, 400, 401, 403, 404, 409, 413 -> respuesta.body();
             default -> "El servidor no pudo procesar la operación";
         };
     }
@@ -86,5 +94,8 @@ public class ClienteModificarPacientes implements AutoCloseable {
     }
 
     public record ResultadoModificacion(int codigo, String mensaje) {
+    }
+
+    public record ResultadoBaja(int codigo, String mensaje) {
     }
 }
