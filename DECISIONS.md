@@ -1,4 +1,4 @@
-﻿# Decisiones del proyecto
+# Decisiones del proyecto
 
 ## D-001 · Crear el proyecto en Maven
 
@@ -228,6 +228,7 @@
 
 **Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
 
+**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
 ## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
 
 **Fecha:** 04/12 · It. 4 · Acta: pendiente
@@ -241,3 +242,15 @@
 **Motivo:** La release identifica la primera versión del producto que reúne todo el alcance de Pacientes y permite publicar el avance de Auditoría ya integrado.
 
 **Consecuencias:** El producto pasa a `0.2.0`. Los módulos `cliente` y `servidor` pasan a `1.2.0` con CU21 y CU22. El módulo `it03` publica su primera versión, `0.1.0`, con CU35. Se prepara `release/0.2.0`, se integra mediante PR en `main` y se publica la Release de GitHub con la etiqueta `v0.2.0`. La planificación registra el cierre de la iteración 4 y la publicación de CU35. Las iteraciones 2 y 3 siguen abiertas hasta completar y verificar su alcance.
+
+## D-018 · Ubicación de CU33 en servidor y cliente (Iteración 2)
+
+**Fecha:** 04/12 · It. 2 · Acta: pendiente
+
+**Contexto:** El issue de CU33 sitúa el caso de uso en la iteración 2 e indica el módulo `it02` conforme a D-005. Sin embargo, CU34 (el otro caso de uso de la iteración 2, según D-004 y D-009) ya se encuentra implementado en `servidor` y `cliente` con interfaz gráfica JavaFX (D-012) y comunicación HTTP autenticada.
+
+**Decisión:** Implementar CU33 en los módulos existentes `servidor` (paquetes `configuracion` y `configuracion.web`) y `cliente` (paquete `configuracion`), manteniendo el patrón cliente HTTP + JavaFX y reutilizando `ServicioSso` del módulo `integracion`.
+
+**Alternativas:** Crear un módulo Maven `it02` independiente para CU33 y trasladar o dejar separado CU34.
+
+**Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
