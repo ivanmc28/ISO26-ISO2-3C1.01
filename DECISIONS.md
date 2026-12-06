@@ -254,3 +254,18 @@
 **Alternativas:** Crear un módulo Maven `it02` independiente para CU33 y trasladar o dejar separado CU34.
 
 **Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
+
+
+## D-019 · Reparto de CU12 entre it07 y cliente
+
+**Fecha:** 04/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU12 pertenece a la iteración 7 (`it07`). Las interfaces gráficas del proyecto son JavaFX y el equipo las reúne en el módulo `cliente`, que habla con el servidor por HTTP.
+
+**Decisión:** Las reglas de seguimiento y el servidor HTTP van en `it07`, con la autenticación SSO simulada de `integracion`. La pantalla JavaFX va en `cliente`. `it07` pasa a `0.2.0-SNAPSHOT` y `cliente` a `1.3.0-SNAPSHOT`.
+
+**Alternativas:** Poner la pantalla en `it07` y añadirle las dependencias de JavaFX.
+
+**Motivo:** Se mantiene el patrón ya usado en admisión y en roles y permisos.
+
+**Consecuencias:** El alta de pacientes se simula en `it07` hasta integrar el registro de Admisión. Los datos de los seguimientos se guardan en memoria. La planificación prevé la iteración 7 del 05/12 al 07/12 y CU12 se empieza el 04/12, dentro del solapamiento que permite D-013.
