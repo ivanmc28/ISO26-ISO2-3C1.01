@@ -269,3 +269,18 @@
 **Motivo:** Se mantiene el patrón ya usado en admisión y en roles y permisos.
 
 **Consecuencias:** El alta de pacientes se simula en `it07` hasta integrar el registro de Admisión. Los datos de los seguimientos se guardan en memoria. La planificación prevé la iteración 7 del 05/12 al 07/12 y CU12 se empieza el 04/12, dentro del solapamiento que permite D-013.
+
+
+## D-020 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
+
+**Fecha:** 17/11 · It. 8 · Acta: pendiente
+
+**Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
+
+**Decisión:** CU23 y CU24 comprobarán los solapamientos mediante una regla compartida y respetarán la jornada del médico. CU26 gestionará las jornadas y rechazará cambios que dejen citas activas fuera del horario o eliminen una jornada con citas activas. Las operaciones rechazadas conservarán el estado anterior.
+
+**Alternativas:** Concentrar la comprobación de solapamientos en CU26.
+
+**Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
+
+**Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
