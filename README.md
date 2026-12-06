@@ -21,8 +21,8 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 
 | Ruta | Contenido |
 |---|---|
-| `servidor/` | Servicios HTTP de alta de pacientes (CU20) y de gestión de roles y permisos (CU34) |
-| `cliente/` | Cliente JavaFX para el alta de pacientes (CU20) y la gestión de roles y permisos (CU34) |
+| `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11) |
 | `it12/` | Informes de ocupación de agendas (CU30) |
