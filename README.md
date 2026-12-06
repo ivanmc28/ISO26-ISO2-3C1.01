@@ -1,1 +1,86 @@
-# ISO26-ISO2-3C1.01
+# ISO26-ISO2-3C1.01 · Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica
+
+Proyecto de laboratorio de Ingeniería de Software II (curso 26/27, grupo 3C1.01, UCLM). Es un sistema cliente-servidor para gestionar el servicio de radiodiagnóstico de un centro sanitario: citas, solicitud de pruebas, agendas, informes e imágenes, estadísticas, administración e integración con SSO, HCE, admisión y RIS/PACS. Define 41 requisitos funcionales, uno por caso de uso (CU01 a CU41), repartidos en 13 iteraciones de desarrollo más las iteraciones 0 (inicio) y 14 (integración, despliegue y manual). Entrega: 15/12.
+
+## Equipo
+
+| Nombre | Rol |
+|---|---|
+| Iván Mozos Cabañas | Coordinador del equipo |
+| Álvaro García Alonso | Ingeniero de casos de uso |
+| Carlos González Navarro | Analista de sistemas |
+| Miguel Ángel Molina Soto | Arquitecto |
+| Rodrigo Nieto de la Mata | Ingeniero de pruebas |
+| Javier Sánchez-Bermejo Raez | Diseñador de interfaces |
+
+El reparto de los 41 casos de uso por persona está en [`docs/reparto-casos-de-uso.md`](docs/reparto-casos-de-uso.md).
+
+## Estructura del repositorio
+
+Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnostico`) agrupa los módulos y centraliza versiones, Surefire, JaCoCo y Maven Site.
+
+| Ruta | Contenido |
+|---|---|
+| `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
+| `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
+| `it07/` | Solicitud de pruebas diagnósticas (CU11) |
+| `it12/` | Informes de ocupación de agendas (CU30) |
+| `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
+| `DECISIONS.md` | Registro de decisiones del proyecto |
+| `.github/` | Plantilla de issues y workflow de integración continua |
+
+D-005 prevé un módulo Maven por iteración. D-013 registra las versiones incluidas en la entrega `0.1.0`.
+
+## Tecnologías
+
+- Java 21 y Maven.
+- JUnit (Jupiter) para las pruebas; JaCoCo exige al menos un 75 % de cobertura de líneas por módulo.
+- JavaFX 21 para las interfaces gráficas (D-011); las pruebas de ventana usan Monocle sin pantalla.
+- GitHub Actions: ejecuta `mvn -B verify` con Java 21 en cada push y pull request a `main` y `develop`.
+- No se usa base de datos: el código actual no depende de MySQL ni de JDBC.
+
+## Compilar y probar
+
+Requiere JDK 21 y Maven.
+
+```bash
+mvn -B verify                              # compila todos los módulos y pasa las pruebas
+mvn clean install site site:stage          # informes de pruebas y cobertura en target/staging (D-008)
+```
+
+## Ejecutar
+
+Para ejecutar el alta de pacientes (CU20), usa dos terminales desde la raíz:
+
+```bash
+mvn package
+java -cp servidor/target/servidor-1.1.0.jar pacientes.web.ServidorAdmision   # terminal 1
+mvn -pl cliente javafx:run                                                             # terminal 2
+```
+
+El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
+
+## Flujo de trabajo con Git
+
+- Las versiones se preparan en `release/<versión>` a partir de `develop` y se integran en `main` mediante un PR. La etiqueta se crea sobre el commit integrado en `main`.
+- `develop` es la rama de integración: no se trabaja en ella directamente.
+- Cada caso de uso se desarrolla en una rama `feature/CU<número>` (por ejemplo `feature/CU11`) que sale de `develop`, una rama por caso de uso; también se usan `fix/<descripción>` y `docs/<descripción>`.
+- Todo entra en `develop` mediante pull request con el check de Maven en verde y al menos un revisor distinto del autor.
+- Commits con el formato `tipo: descripción (#n)`, donde `n` es el issue; tipos: `feat`, `fix`, `docs`, `ci`, `test`, `refactor`, `merge`.
+- Hay un issue por caso de uso.
+
+El detalle está en la página Plan de gestión de configuración de la wiki, que figura como borrador pendiente de aprobar en acta.
+
+## Estado
+
+- Iteración 0 (estructura Maven, plantilla de issues, decisiones y plan de configuración): completada según D-006.
+- Replanificación (D-006): iteraciones 1 a 13 entre el 16/11 y el 11/12; iteración 14 hasta el 14/12.
+- La versión `0.1.0` incluye las integraciones simuladas (CU37 a CU40), el alta de pacientes (CU20), la gestión de roles y permisos (CU34), la solicitud de pruebas diagnósticas (CU11) y el informe de ocupación de agendas (CU30).
+- El resto de casos de uso está pendiente; su seguimiento está en los issues.
+
+## Documentación y seguimiento
+
+- [Wiki del proyecto](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki): actas, planificación, equipo y roles, plan de gestión de configuración, requisitos y casos de uso.
+- [`DECISIONS.md`](DECISIONS.md): decisiones con contexto, alternativas y consecuencias.
+- [Issues del repositorio](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues): un issue por caso de uso, agrupados por iteración.
