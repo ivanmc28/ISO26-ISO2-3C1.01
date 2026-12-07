@@ -6,7 +6,7 @@
     <version>0.2.0</version>
   </parent>
   <artifactId>it10</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <name>Realización e informes clínicos</name>
   <dependencies>
     <dependency>
