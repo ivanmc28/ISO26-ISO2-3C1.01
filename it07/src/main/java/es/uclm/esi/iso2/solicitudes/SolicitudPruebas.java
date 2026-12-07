@@ -65,7 +65,7 @@ public class SolicitudPruebas {
             throw new IllegalStateException("La solicitud debe estar en estado " + esperado);
         }
 
-        SolicitudPrueba citada = new SolicitudPrueba(
+        SolicitudPrueba actualizada = new SolicitudPrueba(
                 actual.getId(),
                 actual.getDniPaciente(),
                 actual.getTipoPrueba(),
@@ -76,8 +76,8 @@ public class SolicitudPruebas {
                 actual.getFecha()
         );
 
-        solicitudesPorId.put(id, citada);
-        return citada;
+        solicitudesPorId.put(id, actualizada);
+        return actualizada;
     }
     public synchronized SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
