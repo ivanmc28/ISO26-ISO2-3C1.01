@@ -1,4 +1,4 @@
-<project>
+﻿<project>
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
@@ -19,6 +19,7 @@
         <module>it03</module>
         <module>it12</module>
         <module>it07</module>
+        <module>it05</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
