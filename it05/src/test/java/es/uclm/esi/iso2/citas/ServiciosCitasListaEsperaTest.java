@@ -72,6 +72,15 @@ class ServiciosCitasListaEsperaTest {
                 pacientes, solicitudes, jornadas,
                 huecos, admision, lista);
 
+        assertThrows(IllegalStateException.class, () ->
+                servicios.asignacion().asignar(
+                        usuario, solicitud.getId(), hueco));
+
+        assertEquals(EstadoSolicitud.PENDIENTE,
+                solicitudes.buscarPorId(solicitud.getId()).getEstado());
+
+        assertEquals(2, lista.listar(usuario).size());
+        assertTrue(servicios.registro().listar().isEmpty());
         servicios.vinculosEspera().vincular(
                 usuario, solicitud.getId(), "p1", "t1");
 

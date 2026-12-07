@@ -73,6 +73,11 @@ public class AsignacionCitas {
                             solicitante, idSolicitud, hueco));
         }
 
+        if (vinculosEspera != null) {
+            vinculosEspera.comprobarSinEntradaDeEspera(
+                    solicitante, idSolicitud);
+        }
+
         return asignarSinEspera(solicitante, idSolicitud, hueco);
     }
 

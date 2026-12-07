@@ -183,6 +183,33 @@ public final class VinculosEspera {
             }
         }
     }
+    public synchronized void comprobarSinEntradaDeEspera(
+            UsuarioAutenticado administrativo,
+            long idSolicitud) {
+
+        SolicitudPrueba solicitud =
+                solicitudes.buscarPorId(idSolicitud);
+
+        if (solicitud == null || vinculos.containsKey(idSolicitud)) {
+            return;
+        }
+
+        boolean tieneEspera = listaEspera.listar(administrativo)
+                .stream()
+                .anyMatch(entrada ->
+                        admision.buscar(
+                                administrativo, entrada.idPaciente())
+                                .map(paciente ->
+                                        paciente.dni().strip()
+                                                .equalsIgnoreCase(
+                                                        solicitud.getDniPaciente().strip()))
+                                .orElse(false));
+
+        if (tieneEspera) {
+            throw new IllegalStateException(
+                    "El paciente tiene entradas de espera. Vincule la solicitud antes de asignar.");
+        }
+    }
     public synchronized Optional<Vinculo> buscar(
             long idSolicitud) {
         return Optional.ofNullable(vinculos.get(idSolicitud));
