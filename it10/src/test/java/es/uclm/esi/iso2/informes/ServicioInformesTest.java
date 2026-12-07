@@ -17,12 +17,15 @@ import es.uclm.esi.iso2.solicitudes.SolicitudPrueba;
 import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EmptySource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullSource;
@@ -34,8 +37,10 @@ class ServicioInformesTest {
     private static final long ID = 1L;
     private static final Instant REALIZACION = Instant.parse("2026-12-07T10:15:00Z");
     private static final Instant FINALIZACION = Instant.parse("2026-12-07T11:30:00Z");
+    private static final String MOTIVO = "Corregir la descripción del hallazgo";
     private SolicitudPruebas solicitudes;
     private ServicioInformes informes;
+    private RelojPruebas reloj;
 
     @BeforeEach
     void preparar() {
@@ -47,9 +52,10 @@ class ServicioInformesTest {
         sso.registrar("otro-medico", new UsuarioAutenticado("M02", "Otro médico", Rol.MEDICO));
         sso.registrar("administrativo", new UsuarioAutenticado("A01", "Administrativo", Rol.ADMINISTRATIVO));
         sso.registrar("sin-acceso", new UsuarioAutenticado("M03", "Médico sin acceso", Rol.MEDICO));
+        reloj = new RelojPruebas();
         informes = new ServicioInformes(sso,
                 (medico, paciente) -> ("M01".equals(medico) || "M02".equals(medico)) && DNI.equals(paciente),
-                solicitudes, Clock.fixed(FINALIZACION, ZoneOffset.UTC));
+                solicitudes, reloj);
     }
 
     @Test
@@ -249,8 +255,183 @@ class ServicioInformesTest {
         assertSame(conInforme, solicitudes.buscarPorId(ID));
     }
 
+    @ParameterizedTest(name = "CP-CU15-06 · Corrección sin autorización [{0}]")
+    @CsvSource({
+        ", false", "sesion-inexistente, false", "administrativo, true", "sin-acceso, true"
+    })
+    void rechazaCorregirYConsultarElHistorialSinAutorizacion(String token, boolean autenticado) {
+        guardarYFinalizarInforme();
+        InformePrueba vigente = informes.corregirInforme(MEDICO, ID, "Primera corrección", MOTIVO);
+        SolicitudPrueba conInforme = solicitudes.buscarPorId(ID);
+        List<CorreccionInforme> historial = informes.consultarHistorial(MEDICO, ID);
+        Class<? extends RuntimeException> error = autenticado
+                ? AccesoDenegadoException.class : AutenticacionException.class;
+
+        assertThrows(error, () -> informes.corregirInforme(token, ID, "Otro texto", MOTIVO));
+        assertThrows(error, () -> informes.consultarHistorial(token, ID));
+
+        assertEquals(vigente, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertEquals(historial, informes.consultarHistorial(MEDICO, ID));
+        assertSame(conInforme, solicitudes.buscarPorId(ID));
+    }
+
+    @Test
+    @DisplayName("CP-CU15-11 · Dos correcciones conservan la trazabilidad")
+    void conservaLasVersionesYRegistraCadaCorreccion() {
+        InformePrueba original = guardarYFinalizarInforme();
+        SolicitudPrueba conInforme = solicitudes.buscarPorId(ID);
+        Instant primeraFecha = FINALIZACION.plusSeconds(60);
+        Instant segundaFecha = primeraFecha.plusSeconds(60);
+
+        reloj.instante = primeraFecha;
+        InformePrueba primera = informes.corregirInforme("otro-medico", ID, "Texto revisado", MOTIVO);
+        reloj.instante = segundaFecha;
+        InformePrueba segunda = informes.corregirInforme(MEDICO, ID, "Texto vigente", "Aclarar la revisión");
+
+        assertEquals("Texto revisado", primera.contenido());
+        assertEquals("Texto vigente", segunda.contenido());
+        assertEquals(ID, segunda.idSolicitud());
+        assertEquals(InformePrueba.Estado.FINALIZADO, segunda.estado());
+        assertEquals(original.idAutor(), segunda.idAutor());
+        assertEquals(original.idFinalizador(), segunda.idFinalizador());
+        assertEquals(FINALIZACION, segunda.fechaFinalizacion());
+        assertEquals(segunda, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarBorrador(MEDICO, ID).isEmpty());
+        assertSame(conInforme, solicitudes.buscarPorId(ID));
+        assertEquals(EstadoSolicitud.CON_INFORME, conInforme.getEstado());
+        assertEquals(REALIZACION, conInforme.getFechaRealizacion());
+
+        List<CorreccionInforme> historial = informes.consultarHistorial(MEDICO, ID);
+        assertEquals(List.of(
+                new CorreccionInforme(original, "Texto revisado", "M02", primeraFecha, MOTIVO),
+                new CorreccionInforme(primera, "Texto vigente", "M01", segundaFecha, "Aclarar la revisión")),
+                historial);
+        assertThrows(UnsupportedOperationException.class, historial::clear);
+    }
+
+    @ParameterizedTest(name = "CP-CU15-12 · Motivo inválido [{0}]")
+    @NullSource
+    @EmptySource
+    @ValueSource(strings = "   ")
+    void rechazaUnaCorreccionSinMotivo(String motivo) {
+        guardarYFinalizarInforme();
+        InformePrueba vigente = informes.corregirInforme(MEDICO, ID, "Primera corrección", MOTIVO);
+        SolicitudPrueba previa = solicitudes.buscarPorId(ID);
+        List<CorreccionInforme> historial = informes.consultarHistorial(MEDICO, ID);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> informes.corregirInforme(MEDICO, ID, "Texto revisado", motivo));
+
+        assertEquals(vigente, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertEquals(historial, informes.consultarHistorial(MEDICO, ID));
+        assertSame(previa, solicitudes.buscarPorId(ID));
+    }
+
+    @ParameterizedTest(name = "CP-CU15-12 · Contenido inválido [{0}]")
+    @NullSource
+    @EmptySource
+    @ValueSource(strings = "   ")
+    void rechazaUnaCorreccionSinTextoClinico(String contenido) {
+        InformePrueba vigente = guardarYFinalizarInforme();
+        SolicitudPrueba previa = solicitudes.buscarPorId(ID);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> informes.corregirInforme(MEDICO, ID, contenido, MOTIVO));
+
+        assertEquals(vigente, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertTrue(informes.consultarHistorial(MEDICO, ID).isEmpty());
+        assertSame(previa, solicitudes.buscarPorId(ID));
+    }
+
+    @ParameterizedTest(name = "CP-CU15-13 · Existe borrador: {0}")
+    @ValueSource(booleans = {false, true})
+    void rechazaCorregirSinInformeFinalizado(boolean existeBorrador) {
+        SolicitudPrueba realizada = realizarPrueba();
+        if (existeBorrador) {
+            informes.guardarBorrador(MEDICO, ID, "Texto inicial");
+        }
+        var previo = informes.buscarBorrador(MEDICO, ID);
+
+        assertThrows(IllegalStateException.class,
+                () -> informes.corregirInforme(MEDICO, ID, "Texto revisado", MOTIVO));
+
+        assertEquals(existeBorrador, previo.isPresent());
+        assertEquals(previo, informes.buscarBorrador(MEDICO, ID));
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+        assertTrue(informes.consultarHistorial(MEDICO, ID).isEmpty());
+        assertSame(realizada, solicitudes.buscarPorId(ID));
+    }
+
+    @Test
+    @DisplayName("CP-CU15-14 · Obtener el informe vigente de la prueba correcta")
+    void consultaElInformeDeCadaPruebaPorSuIdentificador() {
+        realizarPrueba();
+        InformePrueba borrador = informes.guardarBorrador(MEDICO, ID, "Borrador de TAC");
+        long otraPrueba = solicitudes.solicitar(DNI, "RM", "Control", "Seguimiento", Prioridad.ORDINARIO).getId();
+        solicitudes.marcarCitada(otraPrueba);
+        solicitudes.registrarRealizacion(otraPrueba, REALIZACION);
+        informes.guardarBorrador(MEDICO, otraPrueba, "Informe de RM");
+        informes.finalizarInforme(MEDICO, otraPrueba);
+
+        InformePrueba vigente = informes.corregirInforme(MEDICO, otraPrueba, "RM revisada", MOTIVO);
+
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+        assertEquals(borrador, informes.buscarBorrador(MEDICO, ID).orElseThrow());
+        assertTrue(informes.consultarHistorial(MEDICO, ID).isEmpty());
+        assertEquals(otraPrueba, vigente.idSolicitud());
+        assertEquals("RM revisada", vigente.contenido());
+        assertEquals(vigente, informes.buscarInformeFinalizado(MEDICO, otraPrueba).orElseThrow());
+    }
+
+    @Test
+    @DisplayName("CP-CU15-15 · Flujo en el registro compartido de solicitudes")
+    void informaEnElMismoRegistroQueUsoLaRealizacion() {
+        SolicitudPrueba citada = solicitudes.marcarCitada(ID);
+        SolicitudPrueba realizada = solicitudes.registrarRealizacion(ID, REALIZACION);
+
+        InformePrueba borrador = informes.guardarBorrador(MEDICO, realizada.getId(), "Informe clínico");
+        assertEquals(EstadoSolicitud.CITADA, citada.getEstado());
+        assertEquals(EstadoSolicitud.REALIZADA, realizada.getEstado());
+        assertSame(realizada, solicitudes.buscarPorId(ID));
+        assertEquals(citada.getId(), borrador.idSolicitud());
+        assertEquals(InformePrueba.Estado.BORRADOR, borrador.estado());
+
+        InformePrueba finalizado = informes.finalizarInforme(MEDICO, realizada.getId());
+
+        assertEquals(citada.getId(), finalizado.idSolicitud());
+        assertEquals(InformePrueba.Estado.FINALIZADO, finalizado.estado());
+        SolicitudPrueba actualizada = solicitudes.buscarPorId(ID);
+        assertEquals(EstadoSolicitud.CON_INFORME, actualizada.getEstado());
+        assertEquals(REALIZACION, actualizada.getFechaRealizacion());
+    }
+
+    private InformePrueba guardarYFinalizarInforme() {
+        realizarPrueba();
+        informes.guardarBorrador(MEDICO, ID, "Texto inicial");
+        return informes.finalizarInforme(MEDICO, ID);
+    }
+
     private SolicitudPrueba realizarPrueba() {
         solicitudes.marcarCitada(ID);
         return solicitudes.registrarRealizacion(ID, REALIZACION);
+    }
+
+    private static final class RelojPruebas extends Clock {
+        private Instant instante = FINALIZACION;
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zona) {
+            return Clock.fixed(instante, zona);
+        }
+
+        @Override
+        public Instant instant() {
+            return instante;
+        }
     }
 }
