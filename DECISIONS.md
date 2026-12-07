@@ -1,4 +1,4 @@
-# Decisiones del proyecto
+﻿# Decisiones del proyecto
 
 ## D-001 · Crear el proyecto en Maven
 
@@ -298,7 +298,7 @@
 **Motivo:** El patrón decorador (`HceAuditada`) respeta el principio abierto/cerrado sin modificar `integracion:0.1.0`, garantiza que todo acceso autorizado o denegado a la HCE quede registrado, y situar la vista de revisión en `cliente` mantiene la coherencia con D-011 y D-019.
 
 **Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
-## D-023 · Aplicar el procedimiento docente de cierre de releases
+## D-022 · Aplicar el procedimiento docente de cierre de releases
 
 **Fecha:** 07/12 · It. pendiente · Acta: pendiente
 
@@ -311,3 +311,15 @@
 **Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
 
 **Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
+## D-023 · Replanificación por retraso de 3 días en CU23
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+
+**Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
+
+**Motivo:** Priorizar la calidad del producto y el cumplimiento de la definición de terminado (implementación completa, pruebas unitarias y de interfaz con cobertura superior al 75 % y documentación actualizada) frente a un cierre parcial que introduciría deuda técnica.
+
+**Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
