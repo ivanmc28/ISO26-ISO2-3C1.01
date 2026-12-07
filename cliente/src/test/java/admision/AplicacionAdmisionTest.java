@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -29,15 +30,7 @@ class AplicacionAdmisionTest {
 
     @BeforeAll
     static void iniciarJavaFx() throws Exception {
-        System.setProperty("glass.platform", "Monocle");
-        System.setProperty("monocle.platform", "Headless");
-        System.setProperty("prism.order", "sw");
-        CompletableFuture<Void> inicio = new CompletableFuture<>();
-        Platform.startup(() -> {
-            Platform.setImplicitExit(false);
-            inicio.complete(null);
-        });
-        inicio.get(10, TimeUnit.SECONDS);
+        SoporteJavaFx.iniciar();
     }
 
     @BeforeEach
@@ -55,6 +48,20 @@ class AplicacionAdmisionTest {
         enJavaFx(() -> {
             ventana.close();
             aplicacion.stop();
+        });
+    }
+
+    @Test
+    void permiteAbrirLaPestanaDeBajaDesdeAdmision() throws Exception {
+        enJavaFx(() -> {
+            TabPane pestanas = (TabPane) ventana.getScene().getRoot();
+            var baja = pestanas.getTabs().stream().filter(tab -> tab.getText().equals("Baja"))
+                    .findFirst().orElseThrow();
+
+            pestanas.getSelectionModel().select(baja);
+
+            assertEquals(baja, pestanas.getSelectionModel().getSelectedItem());
+            assertTrue(baja.getContent() instanceof FormularioBajaPaciente);
         });
     }
 
