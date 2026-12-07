@@ -65,17 +65,11 @@ public class AsignacionCitas {
             long idSolicitud,
             Hueco hueco) {
 
-        if (vinculosEspera != null
-                && vinculosEspera.buscar(idSolicitud).isPresent()) {
-            return vinculosEspera.ejecutarRetirando(
+        if (vinculosEspera != null) {
+            return vinculosEspera.ejecutarAsignacion(
                     solicitante, idSolicitud,
                     () -> asignarSinEspera(
                             solicitante, idSolicitud, hueco));
-        }
-
-        if (vinculosEspera != null) {
-            vinculosEspera.comprobarSinEntradaDeEspera(
-                    solicitante, idSolicitud);
         }
 
         return asignarSinEspera(solicitante, idSolicitud, hueco);

@@ -23,7 +23,7 @@ public class ListaEsperaEnMemoria implements ServicioListaEspera {
     }
 
     @Override
-    public void anadir(UsuarioAutenticado solicitante, EntradaEspera entrada) {
+    public synchronized void anadir(UsuarioAutenticado solicitante, EntradaEspera entrada) {
         Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
         if (entrada == null) {
             throw new IllegalArgumentException("Entrada nula");
@@ -38,7 +38,7 @@ public class ListaEsperaEnMemoria implements ServicioListaEspera {
     }
 
     @Override
-    public boolean retirar(UsuarioAutenticado solicitante, String idPaciente, String idPrueba) {
+    public synchronized boolean retirar(UsuarioAutenticado solicitante, String idPaciente, String idPrueba) {
         Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
         if (idPaciente == null || idPaciente.isBlank() || idPrueba == null || idPrueba.isBlank()) {
             throw new IllegalArgumentException("Identificadores vacíos");
@@ -47,7 +47,7 @@ public class ListaEsperaEnMemoria implements ServicioListaEspera {
     }
 
     @Override
-    public List<EntradaEspera> listar(UsuarioAutenticado solicitante) {
+    public synchronized List<EntradaEspera> listar(UsuarioAutenticado solicitante) {
         Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
         return entradas.stream()
                 .sorted(Comparator.comparing(EntradaEspera::prioridad)

@@ -113,6 +113,26 @@ public final class VinculosEspera {
         return vinculo;
     }
 
+    public synchronized <T> T ejecutarAsignacion(
+            UsuarioAutenticado administrativo,
+            long idSolicitud,
+            java.util.function.Supplier<T> operacion) {
+
+        Objects.requireNonNull(operacion, "operacion");
+
+        synchronized (listaEspera) {
+            if (vinculos.containsKey(idSolicitud)) {
+                return ejecutarRetirando(
+                        administrativo, idSolicitud, operacion);
+            }
+
+            comprobarSinEntradaDeEspera(
+                    administrativo, idSolicitud);
+
+            return operacion.get();
+        }
+    }
+
     public synchronized <T> T ejecutarRetirando(
             UsuarioAutenticado administrativo,
             long idSolicitud,
