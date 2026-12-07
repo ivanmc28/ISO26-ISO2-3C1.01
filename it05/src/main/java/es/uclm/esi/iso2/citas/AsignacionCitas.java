@@ -97,12 +97,12 @@ public class AsignacionCitas {
                     ).orElseThrow(() ->
                             new IllegalStateException("Jornada inexistente"));
 
-                    List<Hueco> disponibles = huecosLibres.huecosLibres(
-                            hueco.idMedico(), hueco.fecha());
-
-                    return citas.asignarDesdeSolicitud(
-                            solicitudes, idSolicitud, hueco,
-                            jornada, disponibles);
+                    synchronized (citas) {
+                        List<Hueco> disponibles = huecosLibres.huecosLibres(
+                                hueco.idMedico(), hueco.fecha());
+                        return citas.asignarDesdeSolicitud(
+                                solicitudes, idSolicitud, hueco, jornada, disponibles);
+                    }
                 }
         );
     }

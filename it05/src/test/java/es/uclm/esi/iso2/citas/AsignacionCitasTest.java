@@ -160,6 +160,35 @@ class AsignacionCitasTest {
         assertTrue(servicios.registro().cancelaciones().isEmpty());
     }
 
+    @Test
+    void cu14ComparteLaDisponibilidadDeTodaLaGestion() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        var gestion = servicios.gestionHuecos();
+        var primero = new Hueco("h1", "m1", FECHA, LocalTime.of(8, 0), LocalTime.of(9, 0));
+        var segundo = new Hueco("h2", "m1", FECHA, LocalTime.of(14, 0), LocalTime.of(15, 0));
+        var fuera = new Hueco("h3", "m1", FECHA, LocalTime.of(15, 0), LocalTime.of(16, 0));
+        assertThrows(IllegalArgumentException.class, () -> gestion.crear(adm, fuera, "Eco"));
+        assertThrows(AccesoDenegadoException.class, () -> gestion.crear(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), primero, "Eco"));
+        gestion.crear(adm, primero, "Resonancia");
+        gestion.crear(adm, segundo, "Resonancia");
+        assertThrows(IllegalStateException.class, () -> gestion.crear(adm, primero, "Eco"));
+        assertTrue(gestion.consultarPorTipo(adm, "Eco", FECHA).isEmpty());
+        assertTrue(gestion.consultarPorTipo(adm, "Resonancia", FECHA.plusDays(1)).isEmpty());
+        long id = nuevaSolicitud().getId();
+        servicios.asignacion().asignar(adm, id, primero);
+        assertThrows(IllegalStateException.class, () -> gestion.bloquear(adm, primero));
+        assertEquals(java.util.List.of(segundo), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        gestion.bloquear(adm, segundo);
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, segundo));
+        assertTrue(gestion.consultarPorTipo(adm, "Resonancia", FECHA).isEmpty());
+        gestion.liberar(adm, segundo);
+        servicios.reprogramar(adm, id, segundo);
+        assertEquals(java.util.List.of(primero), gestion.consultarPorTipo(adm, "Resonancia", FECHA));
+        servicios.cancelar(adm, id, "Viaje");
+        assertEquals(java.util.List.of(primero, segundo), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,
