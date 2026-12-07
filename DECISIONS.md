@@ -298,3 +298,16 @@
 **Motivo:** El patrón decorador (`HceAuditada`) respeta el principio abierto/cerrado sin modificar `integracion:0.1.0`, garantiza que todo acceso autorizado o denegado a la HCE quede registrado, y situar la vista de revisión en `cliente` mantiene la coherencia con D-011 y D-019.
 
 **Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
+## D-023 · Aplicar el procedimiento docente de cierre de releases
+
+**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
+
+**Decisión:** Aplicar el procedimiento de la diapositiva «Cómo cerrar una release» a cada cierre. Tras publicar una release desde `main`, integrar su rama en `develop` y abrir un segundo PR desde una rama `chore/` para avanzar el POM padre y las referencias al padre a la siguiente versión `-SNAPSHOT`.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
+
+**Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
