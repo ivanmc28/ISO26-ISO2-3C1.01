@@ -7,9 +7,17 @@ import es.uclm.esi.iso2.agendas.jornadas.ServicioJornadas;
 import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 import pacientes.RegistroPacientes;
 import java.util.Objects;
+import es.uclm.esi.iso2.agendas.comun.Hueco;
+import es.uclm.esi.iso2.agendas.comun.Permisos;
+import es.uclm.esi.iso2.integracion.sso.Rol;
+import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
 
 public final class ServiciosCitas {
 
+    private final ServicioJornadas jornadas;
+    private final HuecosLibres huecosBase;
+    private final SolicitudPruebas solicitudes;
     private final RegistroCitasEnMemoria registro;
     private final AsignacionCitas asignacion;
     private final ServicioConsultaAgendas consulta;
@@ -35,6 +43,9 @@ public final class ServiciosCitas {
         Objects.requireNonNull(jornadas);
         Objects.requireNonNull(huecosBase);
 
+        this.jornadas = jornadas;
+        this.huecosBase = huecosBase;
+        this.solicitudes = solicitudes;
         this.registro = new RegistroCitasEnMemoria();
         this.vinculosEspera = vinculosEspera;
 
@@ -71,6 +82,23 @@ public final class ServiciosCitas {
         }
         return vinculosEspera;
     }
+    public Cita reprogramar(UsuarioAutenticado usuario, long idSolicitud, Hueco destino) {
+        Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
+        Objects.requireNonNull(destino, "destino");
+        synchronized (registro) {
+            var jornada = jornadas.consultar(usuario, destino.idMedico(), destino.fecha())
+                    .orElseThrow(() -> new IllegalStateException("Jornada inexistente"));
+            synchronized (solicitudes) {
+                var actual = solicitudes.buscarPorId(idSolicitud);
+                if (actual == null || actual.getEstado() != EstadoSolicitud.CITADA) {
+                    throw new IllegalStateException("La solicitud no tiene una cita vigente");
+                }
+                return registro.reprogramar(idSolicitud, destino, jornada,
+                        huecosBase.huecosLibres(destino.idMedico(), destino.fecha()));
+            }
+        }
+    }
+
     public AsignacionCitas asignacion() {
         return asignacion;
     }

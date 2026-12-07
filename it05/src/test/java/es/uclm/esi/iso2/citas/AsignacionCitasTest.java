@@ -65,6 +65,30 @@ class AsignacionCitasTest {
                 huecos, registro);
     }
 
+    @Test
+    void reprogramacionAtomicaConAviso() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var original = nuevoHueco("h1", 8, 9);
+        var destino = nuevoHueco("h2", 14, 15);
+        var ocupado = nuevoHueco("h3", 10, 12);
+        var solapado = nuevoHueco("h4", 11, 13);
+        var fuera = nuevoHueco("h5", 14, 16);
+        var cita = servicios.asignacion().asignar(adm, id, original);
+        servicios.asignacion().asignar(adm, nuevaSolicitud().getId(), ocupado);
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, solapado));
+        assertThrows(IllegalArgumentException.class, () -> servicios.reprogramar(adm, id, fuera));
+        assertThrows(AccesoDenegadoException.class, () -> servicios.reprogramar(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), id, destino));
+        assertEquals(cita, servicios.registro().buscar(id).orElseThrow());
+        assertTrue(servicios.registro().avisosDe(DNI).isEmpty());
+        servicios.reprogramar(adm, id, destino);
+        assertEquals(destino, servicios.registro().buscar(id).orElseThrow().hueco());
+        assertEquals(java.util.List.of(original), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.AvisoCambio(id, original, destino)),
+                servicios.registro().avisosDe(DNI));
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,
@@ -180,7 +204,21 @@ class AsignacionCitasTest {
     }
 
     @Test
+    void bajaDeOtroPacientePermiteAsignarAlActivo() {
+        String otro = "87654321X";
+        pacientes.darDeAlta(new Paciente(otro, "Luis", "Perez", 28, "600000002"));
+        pacientes.darDeBaja(otro);
+        var solicitud = nuevaSolicitud();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = asignador.asignar(adm, solicitud.getId(), hueco);
+        assertEquals(cita, registro.buscar(solicitud.getId()).orElseThrow());
+        assertTrue(new HuecosLibresConCitas(huecos, registro).huecosLibres("m1", FECHA).isEmpty());
+    }
+
+    @Test
     void conservaCitaPreviaYRechazaNuevaTrasLaBaja() {
+        pacientes.modificar(DNI, new Paciente(DNI, "Ana", "Lopez", 31, "600000001"), "adm");
+        var historial = pacientes.consultarCambios();
         SolicitudPrueba primera = nuevaSolicitud();
         Hueco primerHueco = nuevoHueco("h1", 10, 11);
 
@@ -208,8 +246,9 @@ class AsignacionCitasTest {
         assertTrue(registro.buscar(segunda.getId()).isEmpty());
         assertEquals(1, registro.listar().size());
 
-        assertTrue(huecos.huecosLibres("m1", FECHA)
-                .contains(segundoHueco));
+        assertEquals(historial, pacientes.consultarCambios());
+        assertEquals(java.util.List.of(segundoHueco),
+                new HuecosLibresConCitas(huecos, registro).huecosLibres("m1", FECHA));
     }
 
     @Test
