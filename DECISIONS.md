@@ -284,3 +284,17 @@
 **Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
 
 **Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
+
+## D-023 · Aplicar el procedimiento docente de cierre de releases
+
+**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
+
+**Decisión:** Aplicar el procedimiento de la diapositiva «Cómo cerrar una release» a cada cierre. Tras publicar una release desde `main`, integrar su rama en `develop` y abrir un segundo PR desde una rama `chore/` para avanzar el POM padre y las referencias al padre a la siguiente versión `-SNAPSHOT`.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
+
+**Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
