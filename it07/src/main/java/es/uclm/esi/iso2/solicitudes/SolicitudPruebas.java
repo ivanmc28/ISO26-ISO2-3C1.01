@@ -96,6 +96,19 @@ public class SolicitudPruebas {
     }
 
     public synchronized SolicitudPrueba registrarRealizacion(long id, Instant fechaRealizacion) {
+        SolicitudPrueba solicitud = obtenerSolicitud(id);
+        SolicitudPrueba realizada = solicitud.registrarRealizacion(fechaRealizacion);
+        solicitudesPorId.put(id, realizada);
+        return realizada;
+    }
+
+    public synchronized SolicitudPrueba marcarConInforme(long id) {
+        SolicitudPrueba conInforme = obtenerSolicitud(id).marcarConInforme();
+        solicitudesPorId.put(id, conInforme);
+        return conInforme;
+    }
+
+    private SolicitudPrueba obtenerSolicitud(long id) {
         if (id <= 0) {
             throw new IllegalArgumentException("El identificador de la solicitud debe ser positivo");
         }
@@ -103,9 +116,7 @@ public class SolicitudPruebas {
         if (solicitud == null) {
             throw new NoSuchElementException("Solicitud inexistente");
         }
-        SolicitudPrueba realizada = solicitud.registrarRealizacion(fechaRealizacion);
-        solicitudesPorId.put(id, realizada);
-        return realizada;
+        return solicitud;
     }
 
     private static void exigirTexto(String valor, String campo) {

@@ -15,7 +15,9 @@ import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
 import es.uclm.esi.iso2.solicitudes.Prioridad;
 import es.uclm.esi.iso2.solicitudes.SolicitudPrueba;
 import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +33,7 @@ class ServicioInformesTest {
     private static final String MEDICO = "medico";
     private static final long ID = 1L;
     private static final Instant REALIZACION = Instant.parse("2026-12-07T10:15:00Z");
+    private static final Instant FINALIZACION = Instant.parse("2026-12-07T11:30:00Z");
     private SolicitudPruebas solicitudes;
     private ServicioInformes informes;
 
@@ -46,7 +49,7 @@ class ServicioInformesTest {
         sso.registrar("sin-acceso", new UsuarioAutenticado("M03", "Médico sin acceso", Rol.MEDICO));
         informes = new ServicioInformes(sso,
                 (medico, paciente) -> ("M01".equals(medico) || "M02".equals(medico)) && DNI.equals(paciente),
-                solicitudes);
+                solicitudes, Clock.fixed(FINALIZACION, ZoneOffset.UTC));
     }
 
     @Test
@@ -139,6 +142,15 @@ class ServicioInformesTest {
 
         assertSame(realizada, solicitudes.buscarPorId(ID));
         assertTrue(informes.buscarBorrador(MEDICO, ID).isEmpty());
+
+        InformePrueba borrador = informes.guardarBorrador(MEDICO, ID, "Texto inicial");
+
+        assertThrows(AutenticacionException.class, () -> informes.finalizarInforme(token, ID));
+        assertThrows(AutenticacionException.class, () -> informes.buscarInformeFinalizado(token, ID));
+
+        assertSame(realizada, solicitudes.buscarPorId(ID));
+        assertEquals(borrador, informes.buscarBorrador(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
     }
 
     @ParameterizedTest(name = "CP-CU15-06 · Actor sin autorización [{0}]")
@@ -149,9 +161,92 @@ class ServicioInformesTest {
 
         assertThrows(AccesoDenegadoException.class, () -> informes.guardarBorrador(token, ID, "Otro texto"));
         assertThrows(AccesoDenegadoException.class, () -> informes.buscarBorrador(token, ID));
+        assertThrows(AccesoDenegadoException.class, () -> informes.finalizarInforme(token, ID));
+        assertThrows(AccesoDenegadoException.class, () -> informes.buscarInformeFinalizado(token, ID));
 
         assertSame(realizada, solicitudes.buscarPorId(ID));
         assertEquals(previo, informes.buscarBorrador(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+    }
+
+    @ParameterizedTest(name = "CP-CU15-07 · Texto válido [{0}]")
+    @ValueSource(strings = {"A", "Hallazgos revisados"})
+    void finalizaElInformeYActualizaLaSolicitud(String contenido) {
+        SolicitudPrueba realizada = realizarPrueba();
+        informes.guardarBorrador(MEDICO, ID, contenido);
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+
+        InformePrueba finalizado = informes.finalizarInforme("otro-medico", ID);
+
+        assertEquals(ID, finalizado.idSolicitud());
+        assertEquals(contenido, finalizado.contenido());
+        assertEquals(InformePrueba.Estado.FINALIZADO, finalizado.estado());
+        assertEquals("M01", finalizado.idAutor());
+        assertEquals("M02", finalizado.idFinalizador());
+        assertEquals(FINALIZACION, finalizado.fechaFinalizacion());
+        assertEquals(finalizado, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarBorrador(MEDICO, ID).isEmpty());
+
+        SolicitudPrueba actualizada = solicitudes.buscarPorId(ID);
+        assertEquals(EstadoSolicitud.CON_INFORME, actualizada.getEstado());
+        assertEquals(REALIZACION, actualizada.getFechaRealizacion());
+        assertEquals(realizada.getFecha(), actualizada.getFecha());
+        assertEquals(DNI, actualizada.getDniPaciente());
+    }
+
+    @ParameterizedTest(name = "CP-CU15-08 · Texto vacío o en blanco [{0}]")
+    @EmptySource
+    @ValueSource(strings = "   ")
+    void rechazaFinalizarConTextoVacioOEnBlanco(String contenido) {
+        SolicitudPrueba realizada = realizarPrueba();
+        InformePrueba borrador = informes.guardarBorrador(MEDICO, ID, contenido);
+
+        assertThrows(IllegalStateException.class, () -> informes.finalizarInforme(MEDICO, ID));
+
+        assertEquals(borrador, informes.buscarBorrador(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+        assertSame(realizada, solicitudes.buscarPorId(ID));
+    }
+
+    @Test
+    @DisplayName("CP-CU15-09 · Finalización de una solicitud sin borrador")
+    void rechazaFinalizarSinBorrador() {
+        SolicitudPrueba realizada = realizarPrueba();
+
+        assertThrows(IllegalStateException.class, () -> informes.finalizarInforme(MEDICO, ID));
+
+        assertTrue(informes.buscarBorrador(MEDICO, ID).isEmpty());
+        assertTrue(informes.buscarInformeFinalizado(MEDICO, ID).isEmpty());
+        assertSame(realizada, solicitudes.buscarPorId(ID));
+    }
+
+    @Test
+    @DisplayName("CP-CU15-10 · Segundo intento de finalización")
+    void rechazaFinalizarPorSegundaVez() {
+        realizarPrueba();
+        informes.guardarBorrador(MEDICO, ID, "Texto inicial");
+        InformePrueba finalizado = informes.finalizarInforme(MEDICO, ID);
+        SolicitudPrueba conInforme = solicitudes.buscarPorId(ID);
+
+        assertThrows(IllegalStateException.class, () -> informes.finalizarInforme("otro-medico", ID));
+
+        assertEquals(finalizado, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertSame(conInforme, solicitudes.buscarPorId(ID));
+    }
+
+    @Test
+    @DisplayName("CP-CU15-10 · Intento de sustituir un informe finalizado por un borrador")
+    void rechazaSobrescribirUnInformeFinalizadoConUnBorrador() {
+        realizarPrueba();
+        informes.guardarBorrador(MEDICO, ID, "Texto inicial");
+        InformePrueba finalizado = informes.finalizarInforme(MEDICO, ID);
+        SolicitudPrueba conInforme = solicitudes.buscarPorId(ID);
+
+        assertThrows(IllegalStateException.class, () -> informes.guardarBorrador(MEDICO, ID, "Otro texto"));
+
+        assertEquals(finalizado, informes.buscarInformeFinalizado(MEDICO, ID).orElseThrow());
+        assertTrue(informes.buscarBorrador(MEDICO, ID).isEmpty());
+        assertSame(conInforme, solicitudes.buscarPorId(ID));
     }
 
     private SolicitudPrueba realizarPrueba() {

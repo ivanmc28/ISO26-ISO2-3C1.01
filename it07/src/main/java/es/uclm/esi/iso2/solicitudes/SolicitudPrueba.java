@@ -45,6 +45,14 @@ public class SolicitudPrueba {
                 prioridad, EstadoSolicitud.REALIZADA, fecha, Objects.requireNonNull(instante));
     }
 
+    SolicitudPrueba marcarConInforme() {
+        if (estado != EstadoSolicitud.REALIZADA) {
+            throw new IllegalStateException("Solo una prueba realizada puede pasar a CON_INFORME");
+        }
+        return new SolicitudPrueba(id, dniPaciente, tipoPrueba, indicacionClinica, justificacion,
+                prioridad, EstadoSolicitud.CON_INFORME, fecha, fechaRealizacion);
+    }
+
     public long getId() {
         return id;
     }
