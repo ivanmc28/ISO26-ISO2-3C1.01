@@ -284,3 +284,17 @@
 **Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
 
 **Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
+
+## D-022 · Ciclo de vida y trazabilidad de los informes de pruebas
+
+**Fecha:** 07/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El CU15 exige que los informes se creen sobre pruebas realizadas, se guarden como borrador hasta su finalización y conserven el rastro de cualquier modificación posterior. El CU16 necesita recuperar el informe correspondiente a la misma prueba y al mismo paciente.
+
+**Decisión:** Mantener un informe por solicitud, identificado mediante `idSolicitud`. Un médico con acceso asistencial puede guardar y retomar el borrador mientras la solicitud está en `REALIZADA`. El borrador admite guardados vacíos o parciales y el informe usa un único campo de texto clínico. Al finalizar, el texto debe contener algún carácter distinto de espacio en blanco y la solicitud pasa a `CON_INFORME` en la misma operación. El CU16 consulta la versión finalizada vigente. Un médico con acceso asistencial puede corregirla mediante una operación que conserva la versión anterior completa y registra su identidad, la fecha y hora y el motivo de la corrección.
+
+**Alternativas:** Dividir el contenido en campos clínicos obligatorios o reservar las correcciones al autor del informe.
+
+**Motivo:** El identificador compartido permite recuperar el informe desde la prueba registrada por el CU17. Un único campo cubre la redacción que describe la ficha. Las correcciones por médicos con acceso asistencial permiten mantener el informe actualizado y conservar quién cambió qué, cuándo y por qué.
+
+**Consecuencias:** El CU15 reutiliza el registro de solicitudes de `it07` y debe guardar la finalización y el cambio de estado como una sola operación. Las correcciones mantienen el estado `CON_INFORME`. El CU16 recupera la versión finalizada vigente mediante el mismo `idSolicitud`. El contrato se documenta en la [issue #45](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/45).
