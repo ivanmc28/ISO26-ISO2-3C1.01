@@ -178,4 +178,101 @@ class AsignacionCitasTest {
 
         assertTrue(registro.listar().isEmpty());
     }
+
+    @Test
+    void conservaCitaPreviaYRechazaNuevaTrasLaBaja() {
+        SolicitudPrueba primera = nuevaSolicitud();
+        Hueco primerHueco = nuevoHueco("h1", 10, 11);
+
+        Cita citaAnterior = asignador.asignar(
+                adm, primera.getId(), primerHueco);
+
+        SolicitudPrueba segunda = nuevaSolicitud();
+        Hueco segundoHueco = nuevoHueco("h2", 12, 13);
+
+        pacientes.darDeBaja(DNI);
+
+        assertThrows(IllegalStateException.class, () ->
+                asignador.asignar(
+                        adm, segunda.getId(), segundoHueco));
+
+        assertEquals(EstadoSolicitud.CITADA,
+                solicitudes.buscarPorId(primera.getId()).getEstado());
+
+        assertEquals(EstadoSolicitud.PENDIENTE,
+                solicitudes.buscarPorId(segunda.getId()).getEstado());
+
+        assertEquals(citaAnterior,
+                registro.buscar(primera.getId()).orElseThrow());
+
+        assertTrue(registro.buscar(segunda.getId()).isEmpty());
+        assertEquals(1, registro.listar().size());
+
+        assertTrue(huecos.huecosLibres("m1", FECHA)
+                .contains(segundoHueco));
+    }
+
+    @Test
+    void comparteOcupacionEntreAsignacionYConsulta() {
+        SolicitudPrueba primera = nuevaSolicitud();
+
+        Hueco ocupado = nuevoHueco("h1", 10, 11);
+        Hueco solapado = nuevoHueco("h2", 10, 12);
+        Hueco consecutivo = nuevoHueco("h3", 11, 12);
+
+        HuecosLibresConCitas consulta =
+                new HuecosLibresConCitas(huecos, registro);
+
+        assertEquals(3, consulta.huecosLibres("m1", FECHA).size());
+
+        asignador.asignar(adm, primera.getId(), ocupado);
+
+        assertEquals(
+                java.util.List.of(consecutivo),
+                consulta.huecosLibres("m1", FECHA)
+        );
+
+        SolicitudPrueba segunda = nuevaSolicitud();
+
+        assertThrows(IllegalStateException.class, () ->
+                asignador.asignar(adm, segunda.getId(), solapado));
+
+        assertEquals(
+                EstadoSolicitud.PENDIENTE,
+                solicitudes.buscarPorId(segunda.getId()).getEstado()
+        );
+
+        assertEquals(1, registro.listar().size());
+    }
+
+    @Test
+    void laConsultaDeAgendasOcultaLasCitasAsignadas() {
+
+        var consulta = new es.uclm.esi.iso2.agendas.consulta.ConsultaAgendasImpl(
+                jornadas,
+                new HuecosLibresConCitas(huecos, registro)
+        );
+
+        SolicitudPrueba solicitud = nuevaSolicitud();
+
+        Hueco primero = nuevoHueco("h1", 10, 11);
+        Hueco segundo = nuevoHueco("h2", 11, 12);
+
+        assertEquals(
+                java.util.List.of(primero, segundo),
+                consulta.consultarDisponibles(adm, "m1", FECHA)
+        );
+
+        asignador.asignar(adm, solicitud.getId(), primero);
+
+        assertEquals(
+                java.util.List.of(segundo),
+                consulta.consultarDisponibles(adm, "m1", FECHA)
+        );
+
+        assertEquals(
+                EstadoSolicitud.CITADA,
+                solicitudes.buscarPorId(solicitud.getId()).getEstado()
+        );
+    }
 }

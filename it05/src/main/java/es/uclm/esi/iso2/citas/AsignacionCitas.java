@@ -31,7 +31,7 @@ public class AsignacionCitas {
         this.pacientes = Objects.requireNonNull(pacientes);
         this.solicitudes = Objects.requireNonNull(solicitudes);
         this.jornadas = Objects.requireNonNull(jornadas);
-        this.huecosLibres = Objects.requireNonNull(huecosLibres);
+        this.huecosLibres = new HuecosLibresConCitas(Objects.requireNonNull(huecosLibres), Objects.requireNonNull(citas));
         this.citas = Objects.requireNonNull(citas);
     }
 
