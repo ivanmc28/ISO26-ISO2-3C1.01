@@ -86,11 +86,7 @@ public class RegistroCitasEnMemoria {
             List<Hueco> disponibles) {
         Cita anterior = buscar(idSolicitud).orElseThrow(
                 () -> new IllegalStateException("Cita inexistente"));
-        if (anterior.hueco().equals(destino)) {
-            return anterior;
-        }
-        ReglasAsignacion.comprobarDestino(destino, jornada, disponibles,
-                citas.values().stream().filter(cita -> cita != anterior).toList());
+        ReglasAsignacion.comprobarDestino(destino, jornada, disponibles, listar());
         Cita nueva = new Cita(anterior.solicitud(), destino);
         citas.put(idSolicitud, nueva);
         avisos.computeIfAbsent(nueva.solicitud().getDniPaciente(), dni -> new ArrayList<>())

@@ -89,6 +89,33 @@ class AsignacionCitasTest {
                 servicios.registro().avisosDe(DNI));
     }
 
+    @Test
+    void reprogramaAOtraFechaSoloSiElDestinoExisteYEstaLibre() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var original = nuevoHueco("h1", 10, 11);
+        Cita cita = servicios.asignacion().asignar(adm, id, original);
+        var diaSiguiente = FECHA.plusDays(1);
+        var destino = new Hueco("h2", "m1", diaSiguiente, LocalTime.of(10, 0), LocalTime.of(11, 0));
+
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, original));
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, destino));
+        jornadas.definir(adm, new Jornada("m1", diaSiguiente, LocalTime.of(8, 0), LocalTime.of(15, 0)));
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, destino));
+        assertEquals(cita, servicios.registro().buscar(id).orElseThrow());
+        assertTrue(servicios.registro().avisosDe(DNI).isEmpty());
+
+        huecos.agregar(destino);
+        var nueva = servicios.reprogramar(adm, id, destino);
+        assertSame(cita.solicitud(), nueva.solicitud());
+        assertSame(cita.solicitud(), solicitudes.buscarPorId(id));
+        assertEquals(java.util.List.of(original), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertTrue(servicios.consulta().consultarDisponibles(adm, "m1", diaSiguiente).isEmpty());
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.AvisoCambio(id, original, destino)),
+                servicios.registro().avisosDe(DNI));
+        assertTrue(servicios.registro().avisosDe("87654321X").isEmpty());
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,
