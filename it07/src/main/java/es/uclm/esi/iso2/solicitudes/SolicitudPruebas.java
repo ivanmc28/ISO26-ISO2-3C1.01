@@ -41,6 +41,31 @@ public class SolicitudPruebas {
         return solicitud;
     }
 
+    public synchronized SolicitudPrueba marcarCitada(long id) {
+        SolicitudPrueba actual = solicitudesPorId.get(id);
+
+        if (actual == null) {
+            throw new IllegalArgumentException("Solicitud inexistente");
+        }
+
+        if (actual.getEstado() != EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La solicitud no esta pendiente");
+        }
+
+        SolicitudPrueba citada = new SolicitudPrueba(
+                actual.getId(),
+                actual.getDniPaciente(),
+                actual.getTipoPrueba(),
+                actual.getIndicacionClinica(),
+                actual.getJustificacion(),
+                actual.getPrioridad(),
+                EstadoSolicitud.CITADA,
+                actual.getFecha()
+        );
+
+        solicitudesPorId.put(id, citada);
+        return citada;
+    }
     public SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
     }

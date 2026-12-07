@@ -1,0 +1,69 @@
+package es.uclm.esi.iso2.citas;
+
+import es.uclm.esi.iso2.agendas.comun.Hueco;
+import es.uclm.esi.iso2.agendas.comun.Permisos;
+import es.uclm.esi.iso2.agendas.consulta.HuecosLibres;
+import es.uclm.esi.iso2.agendas.jornadas.Jornada;
+import es.uclm.esi.iso2.agendas.jornadas.ServicioJornadas;
+import es.uclm.esi.iso2.integracion.sso.Rol;
+import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import es.uclm.esi.iso2.solicitudes.SolicitudPrueba;
+import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
+import pacientes.RegistroPacientes;
+import java.util.List;
+import java.util.Objects;
+
+public class AsignacionCitas {
+
+    private final RegistroPacientes pacientes;
+    private final SolicitudPruebas solicitudes;
+    private final ServicioJornadas jornadas;
+    private final HuecosLibres huecosLibres;
+    private final RegistroCitasEnMemoria citas;
+
+    public AsignacionCitas(
+            RegistroPacientes pacientes,
+            SolicitudPruebas solicitudes,
+            ServicioJornadas jornadas,
+            HuecosLibres huecosLibres,
+            RegistroCitasEnMemoria citas) {
+
+        this.pacientes = Objects.requireNonNull(pacientes);
+        this.solicitudes = Objects.requireNonNull(solicitudes);
+        this.jornadas = Objects.requireNonNull(jornadas);
+        this.huecosLibres = Objects.requireNonNull(huecosLibres);
+        this.citas = Objects.requireNonNull(citas);
+    }
+
+    public Cita asignar(
+            UsuarioAutenticado solicitante,
+            long idSolicitud,
+            Hueco hueco) {
+
+        Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
+        Objects.requireNonNull(hueco, "hueco");
+
+        SolicitudPrueba solicitud = solicitudes.buscarPorId(idSolicitud);
+
+        if (solicitud == null) {
+            throw new IllegalArgumentException("Solicitud inexistente");
+        }
+
+        return pacientes.conPacienteAptoParaCita(
+                solicitud.getDniPaciente(),
+                () -> {
+                    Jornada jornada = jornadas.consultar(
+                            solicitante, hueco.idMedico(), hueco.fecha()
+                    ).orElseThrow(() ->
+                            new IllegalStateException("Jornada inexistente"));
+
+                    List<Hueco> disponibles = huecosLibres.huecosLibres(
+                            hueco.idMedico(), hueco.fecha());
+
+                    return citas.asignarDesdeSolicitud(
+                            solicitudes, idSolicitud, hueco,
+                            jornada, disponibles);
+                }
+        );
+    }
+}
