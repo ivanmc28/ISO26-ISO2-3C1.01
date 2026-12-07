@@ -44,7 +44,12 @@ class ServiciosCitasListaEsperaTest {
         admision.registrar(usuario, new DatosPaciente(
                 "p1", "Ana", "12345678Z"));
 
-        var lista = new ListaEsperaEnMemoria(admision);
+        var lista = new ListaEsperaEnMemoria(admision) {
+            @Override
+            public synchronized boolean retirar(UsuarioAutenticado solicitante, String paciente, String prueba) {
+                return fail("La asignación debe usar la retirada coordinada");
+            }
+        };
         var fecha = LocalDate.of(2026, 12, 10);
 
         lista.anadir(usuario, new EntradaEspera(
@@ -84,8 +89,16 @@ class ServiciosCitasListaEsperaTest {
         servicios.vinculosEspera().vincular(
                 usuario, solicitud.getId(), "p1", "t1");
 
-        servicios.asignacion().asignar(
-                usuario, solicitud.getId(), hueco);
+        var huecoInexistente = new Hueco("inexistente", "m1", fecha,
+                LocalTime.of(11, 0), LocalTime.of(12, 0));
+        assertThrows(IllegalStateException.class, () -> servicios.asignacion().asignar(
+                usuario, solicitud.getId(), huecoInexistente));
+        assertTrue(servicios.registro().listar().isEmpty());
+        assertEquals(2, lista.listar(usuario).size());
+        assertTrue(servicios.vinculosEspera().buscar(solicitud.getId()).isPresent());
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitudes.buscarPorId(solicitud.getId()).getEstado());
+
+        servicios.asignacion().asignar(usuario, solicitud.getId(), hueco);
 
         assertEquals(EstadoSolicitud.CITADA,
                 solicitudes.buscarPorId(solicitud.getId()).getEstado());

@@ -32,6 +32,23 @@ class ListaEsperaEnMemoriaTest {
     }
 
     @Test
+    void laEntradaSiguePresenteHastaConfirmarYUnaExcepcionNoRequiereRestaurarla() {
+        var entrada = entrada("p1", Prioridad.ORDINARIO, 0);
+        lista.anadir(adm, entrada);
+
+        assertThrows(IllegalStateException.class, () -> lista.retirarAlConfirmar(adm, "p1", "t1", () -> {
+            assertEquals(List.of(entrada), lista.listar(adm));
+            return lista.retirar(adm, "p1", "t1");
+        }));
+        assertEquals(List.of(entrada), lista.listar(adm));
+        assertEquals("cita", lista.retirarAlConfirmar(adm, "p1", "t1", () -> "cita"));
+        assertTrue(lista.listar(adm).isEmpty());
+
+        assertThrows(IllegalStateException.class, () -> lista.retirarAlConfirmar(adm, "p1", "t1",
+                () -> fail("No se debe asignar sin la entrada")));
+    }
+
+    @Test
     void anadirYListar() {
         lista.anadir(adm, entrada("p1", Prioridad.ORDINARIO, 0));
         assertEquals(1, lista.listar(adm).size());
