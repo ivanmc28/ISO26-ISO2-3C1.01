@@ -50,14 +50,11 @@ public final class ServiciosCitas {
         this.gestionHuecos = new GestionHuecos(jornadas, registro, huecosBase);
         this.vinculosEspera = vinculosEspera;
 
-        HuecosLibres huecosDisponibles = gestionHuecos;
-
         this.asignacion = new AsignacionCitas(
                 pacientes, solicitudes, jornadas,
-                gestionHuecos::sinBloqueos, registro, vinculosEspera);
+                gestionHuecos::sinBloqueos, registro, vinculosEspera, gestionHuecos::comprobarTipo);
 
-        this.consulta = new ConsultaAgendasImpl(
-                jornadas, huecosDisponibles);
+        this.consulta = new ConsultaAgendasImpl(jornadas, gestionHuecos);
     }
 
     public static ServiciosCitas conListaEspera(
@@ -93,6 +90,7 @@ public final class ServiciosCitas {
                 if (actual == null || actual.getEstado() != EstadoSolicitud.CITADA) {
                     throw new IllegalStateException("La solicitud no tiene una cita vigente");
                 }
+                gestionHuecos.comprobarTipo(destino, actual.getTipoPrueba());
                 return registro.reprogramar(idSolicitud, destino, jornada,
                         gestionHuecos.sinBloqueos(destino.idMedico(), destino.fecha()));
             }

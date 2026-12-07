@@ -184,9 +184,44 @@ class AsignacionCitasTest {
         assertTrue(gestion.consultarPorTipo(adm, "Resonancia", FECHA).isEmpty());
         gestion.liberar(adm, segundo);
         servicios.reprogramar(adm, id, segundo);
-        assertEquals(java.util.List.of(primero), gestion.consultarPorTipo(adm, "Resonancia", FECHA));
+        assertEquals(java.util.List.of(primero),
+                servicios.consulta().consultarDisponiblesPorTipo(adm, "Resonancia", FECHA));
         servicios.cancelar(adm, id, "Viaje");
         assertEquals(java.util.List.of(primero, segundo), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(primero, segundo),
+                servicios.consulta().consultarDisponiblesPorTipo(adm, "Resonancia", FECHA));
+    }
+
+    @Test
+    void cu14FiltraPorTipoYJornadaYSoloPermiteCitarEnElTipoCorrecto() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        var gestion = servicios.gestionHuecos();
+        var consulta = servicios.consulta();
+        var eco = new Hueco("eco", "m1", FECHA, LocalTime.of(9, 0), LocalTime.of(10, 0));
+        var resonancia = new Hueco("res", "m1", FECHA, LocalTime.of(13, 0), LocalTime.of(14, 0));
+        gestion.crear(adm, eco, "Eco");
+        gestion.crear(adm, resonancia, " Resonancia ");
+        long id = nuevaSolicitud().getId();
+
+        assertEquals(java.util.List.of(eco), consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA));
+        assertEquals(java.util.List.of(resonancia),
+                consulta.consultarDisponiblesPorTipo(adm, " Resonancia ", FECHA));
+        assertThrows(IllegalArgumentException.class, () -> consulta.consultarDisponiblesPorTipo(adm, " ", FECHA));
+        assertThrows(IllegalArgumentException.class, () -> servicios.asignacion().asignar(adm, id, eco));
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitudes.buscarPorId(id).getEstado());
+        var cita = servicios.asignacion().asignar(adm, id, resonancia);
+        assertThrows(IllegalArgumentException.class, () -> servicios.reprogramar(adm, id, eco));
+        assertSame(cita, servicios.registro().buscar(id).orElseThrow());
+
+        var solapado = new Hueco("eco2", "m1", FECHA, LocalTime.of(8, 0), LocalTime.of(10, 0));
+        gestion.crear(adm, solapado, "Eco");
+        gestion.bloquear(adm, eco);
+        assertTrue(consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA).isEmpty());
+        gestion.liberar(adm, eco);
+        assertEquals(java.util.List.of(solapado, eco), consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA));
+        jornadas.definir(adm, new Jornada("m1", FECHA, LocalTime.of(9, 30), LocalTime.of(15, 0)));
+        assertThrows(IllegalArgumentException.class, () -> gestion.bloquear(adm, eco));
+        assertTrue(consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA).isEmpty());
     }
 
     private SolicitudPrueba nuevaSolicitud() {
