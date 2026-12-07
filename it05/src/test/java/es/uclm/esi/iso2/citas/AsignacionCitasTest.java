@@ -275,4 +275,95 @@ class AsignacionCitasTest {
                 solicitudes.buscarPorId(solicitud.getId()).getEstado()
         );
     }
+
+    @Test
+    void retiraSoloLaEntradaVinculada() {
+        var admision = new es.uclm.esi.iso2.integracion.admision.AdmisionSimulada();
+
+        admision.registrar(adm,
+                new es.uclm.esi.iso2.integracion.admision.DatosPaciente(
+                        "p1", "Ana", DNI));
+
+        var lista = new es.uclm.esi.iso2.agendas.listaespera.ListaEsperaEnMemoria(
+                admision);
+
+        lista.anadir(adm,
+                new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
+                        "p1", "t1",
+                        es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
+                        FECHA));
+
+        lista.anadir(adm,
+                new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
+                        "p1", "t2",
+                        es.uclm.esi.iso2.agendas.listaespera.Prioridad.ORDINARIO,
+                        FECHA));
+
+        var vinculos = new VinculosEspera(
+                solicitudes, admision, lista);
+
+        SolicitudPrueba solicitud = nuevaSolicitud();
+
+        vinculos.vincular(
+                adm, solicitud.getId(), "p1", "t1");
+
+        Hueco hueco = nuevoHueco("h1", 10, 11);
+
+        Cita cita = asignador.asignarDesdeEspera(
+                adm, solicitud.getId(), hueco, vinculos);
+
+        assertEquals(hueco, cita.hueco());
+
+        assertEquals(EstadoSolicitud.CITADA,
+                solicitudes.buscarPorId(
+                        solicitud.getId()).getEstado());
+
+        assertEquals(1, lista.listar(adm).size());
+        assertEquals("t2", lista.listar(adm).get(0).idPrueba());
+
+        assertTrue(vinculos.buscar(solicitud.getId()).isEmpty());
+    }
+
+    @Test
+    void asignacionFallidaConservaLaEntrada() {
+        var admision = new es.uclm.esi.iso2.integracion.admision.AdmisionSimulada();
+
+        admision.registrar(adm,
+                new es.uclm.esi.iso2.integracion.admision.DatosPaciente(
+                        "p1", "Ana", DNI));
+
+        var lista = new es.uclm.esi.iso2.agendas.listaespera.ListaEsperaEnMemoria(
+                admision);
+
+        lista.anadir(adm,
+                new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
+                        "p1", "t1",
+                        es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
+                        FECHA));
+
+        var vinculos = new VinculosEspera(
+                solicitudes, admision, lista);
+
+        SolicitudPrueba solicitud = nuevaSolicitud();
+
+        vinculos.vincular(
+                adm, solicitud.getId(), "p1", "t1");
+
+        Hueco fueraDeJornada = nuevoHueco("h1", 14, 16);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                asignador.asignarDesdeEspera(
+                        adm, solicitud.getId(),
+                        fueraDeJornada, vinculos));
+
+        assertEquals(EstadoSolicitud.PENDIENTE,
+                solicitudes.buscarPorId(
+                        solicitud.getId()).getEstado());
+
+        assertTrue(registro.listar().isEmpty());
+        assertEquals(1, lista.listar(adm).size());
+        assertEquals("t1", lista.listar(adm).get(0).idPrueba());
+
+        assertTrue(vinculos.buscar(solicitud.getId()).isPresent());
+    }
 }

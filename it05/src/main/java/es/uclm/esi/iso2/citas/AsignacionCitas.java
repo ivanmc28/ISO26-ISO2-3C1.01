@@ -20,6 +20,7 @@ public class AsignacionCitas {
     private final ServicioJornadas jornadas;
     private final HuecosLibres huecosLibres;
     private final RegistroCitasEnMemoria citas;
+    private final VinculosEspera vinculosEspera;
 
     public AsignacionCitas(
             RegistroPacientes pacientes,
@@ -27,15 +28,55 @@ public class AsignacionCitas {
             ServicioJornadas jornadas,
             HuecosLibres huecosLibres,
             RegistroCitasEnMemoria citas) {
+        this(pacientes, solicitudes, jornadas, huecosLibres, citas, null);
+    }
+
+    public AsignacionCitas(
+            RegistroPacientes pacientes,
+            SolicitudPruebas solicitudes,
+            ServicioJornadas jornadas,
+            HuecosLibres huecosLibres,
+            RegistroCitasEnMemoria citas,
+            VinculosEspera vinculosEspera) {
 
         this.pacientes = Objects.requireNonNull(pacientes);
         this.solicitudes = Objects.requireNonNull(solicitudes);
         this.jornadas = Objects.requireNonNull(jornadas);
         this.huecosLibres = new HuecosLibresConCitas(Objects.requireNonNull(huecosLibres), Objects.requireNonNull(citas));
         this.citas = Objects.requireNonNull(citas);
+        this.vinculosEspera = vinculosEspera;
     }
 
+    public Cita asignarDesdeEspera(
+            UsuarioAutenticado solicitante,
+            long idSolicitud,
+            Hueco hueco,
+            VinculosEspera vinculos) {
+
+        Objects.requireNonNull(vinculos, "vinculos");
+
+        return vinculos.ejecutarRetirando(
+                solicitante,
+                idSolicitud,
+                () -> asignarSinEspera(solicitante, idSolicitud, hueco));
+    }
     public Cita asignar(
+            UsuarioAutenticado solicitante,
+            long idSolicitud,
+            Hueco hueco) {
+
+        if (vinculosEspera != null
+                && vinculosEspera.buscar(idSolicitud).isPresent()) {
+            return vinculosEspera.ejecutarRetirando(
+                    solicitante, idSolicitud,
+                    () -> asignarSinEspera(
+                            solicitante, idSolicitud, hueco));
+        }
+
+        return asignarSinEspera(solicitante, idSolicitud, hueco);
+    }
+
+    private Cita asignarSinEspera(
             UsuarioAutenticado solicitante,
             long idSolicitud,
             Hueco hueco) {
