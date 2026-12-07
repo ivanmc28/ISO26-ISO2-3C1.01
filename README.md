@@ -62,6 +62,29 @@ mvn -pl cliente javafx:run                                                      
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
 
+### Visor de auditoría de accesos clínicos (CU36)
+
+Desde la raíz del repositorio, prepara y arranca el servidor en una primera terminal:
+
+```powershell
+mvn -B -pl it03 -am package
+java -cp "it03\target\classes;integracion\target\classes" auditoria.ServidorAccesosClinicos
+```
+
+El servidor incluye una HCE simulada con el paciente de ejemplo `12345678Z`. Para generar una traza consultando esa HCE —el servicio decide si autoriza y el cliente no envía ese resultado—, envía el POST desde otra terminal:
+
+```powershell
+Invoke-WebRequest -Uri "http://127.0.0.1:8084/accesos-clinicos" -Method Post -Headers @{ Authorization = "Bearer medico-demo" } -ContentType "application/x-www-form-urlencoded" -Body "paciente=12345678Z"
+```
+
+En una segunda terminal, arranca el visor JavaFX:
+
+```powershell
+mvn -pl cliente javafx:run "-Djavafx.mainClass=auditoria.AplicacionAccesosClinicos"
+```
+
+El visor consulta `http://127.0.0.1:8084/accesos-clinicos` con el usuario simulado `admin-demo`. Pulsa «Consultar accesos» para ver la traza creada por la consulta HCE.
+
 ## Flujo de trabajo con Git
 
 - Las versiones se preparan en `release/<versión>` a partir de `develop` y se integran en `main` mediante un PR. La etiqueta se crea sobre el commit integrado en `main`.

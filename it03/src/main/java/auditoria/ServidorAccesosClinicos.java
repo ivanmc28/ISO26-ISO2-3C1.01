@@ -2,6 +2,10 @@ package auditoria;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import es.uclm.esi.iso2.integracion.hce.EntradaHistorial;
+import es.uclm.esi.iso2.integracion.hce.HceSimulada;
+import es.uclm.esi.iso2.integracion.hce.ServicioHce;
+import es.uclm.esi.iso2.integracion.sso.AccesoDenegadoException;
 import es.uclm.esi.iso2.integracion.sso.AutenticacionException;
 import es.uclm.esi.iso2.integracion.sso.Rol;
 import es.uclm.esi.iso2.integracion.sso.ServicioSso;
@@ -12,16 +16,16 @@ import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Servidor HTTP de solo inserción para registrar y auditar los accesos a datos clínicos (CU36).
+ * Servidor HTTP para realizar consultas HCE auditadas y consultar sus trazas (CU36).
  */
 public final class ServidorAccesosClinicos {
 
@@ -29,10 +33,12 @@ public final class ServidorAccesosClinicos {
     private static final String RUTA = "/accesos-clinicos";
 
     private final AuditoriaAccesosClinicos servicio;
+    private final ServicioHce hce;
     private final ServicioSso sso;
 
-    private ServidorAccesosClinicos(AuditoriaAccesosClinicos servicio, ServicioSso sso) {
+    private ServidorAccesosClinicos(AuditoriaAccesosClinicos servicio, ServicioHce hce, ServicioSso sso) {
         this.servicio = Objects.requireNonNull(servicio, "El servicio de auditoría es obligatorio");
+        this.hce = Objects.requireNonNull(hce, "El servicio HCE auditado es obligatorio");
         this.sso = Objects.requireNonNull(sso, "El servicio SSO es obligatorio");
     }
 
@@ -40,14 +46,20 @@ public final class ServidorAccesosClinicos {
         SsoSimulado sso = new SsoSimulado();
         sso.registrar("admin-demo", new UsuarioAutenticado("admin-01", "Administrador", Rol.ADMINISTRADOR));
         sso.registrar("medico-demo", new UsuarioAutenticado("med-01", "Médico", Rol.MEDICO));
-        HttpServer servidor = iniciar(8084, new ServicioAuditoriaAccesos(), sso);
+        ServicioAuditoriaAccesos auditoria = new ServicioAuditoriaAccesos();
+        HceSimulada hce = new HceSimulada();
+        hce.agregar(new EntradaHistorial(
+                "12345678Z", LocalDate.of(2026, 12, 7), "Informe RX tórax normal"));
+        HceAuditada hceAuditada = new HceAuditada(hce, auditoria);
+        HttpServer servidor = iniciar(8084, auditoria, hceAuditada, sso);
         System.out.println("Auditoría de accesos clínicos: http://127.0.0.1:"
                 + servidor.getAddress().getPort() + RUTA);
     }
 
-    public static HttpServer iniciar(int puerto, AuditoriaAccesosClinicos servicio, ServicioSso sso)
+    public static HttpServer iniciar(
+            int puerto, AuditoriaAccesosClinicos servicio, ServicioHce hce, ServicioSso sso)
             throws IOException {
-        ServidorAccesosClinicos controlador = new ServidorAccesosClinicos(servicio, sso);
+        ServidorAccesosClinicos controlador = new ServidorAccesosClinicos(servicio, hce, sso);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
         servidor.createContext(RUTA, controlador::atender);
         servidor.start();
@@ -68,7 +80,7 @@ public final class ServidorAccesosClinicos {
                     }
                     case "POST" -> {
                         UsuarioAutenticado usuario = autenticar(intercambio);
-                        procesarRegistro(intercambio, usuario.id());
+                        procesarConsultaHce(intercambio, usuario);
                     }
                     default -> {
                         intercambio.getResponseHeaders().set("Allow", "GET, POST");
@@ -79,6 +91,8 @@ public final class ServidorAccesosClinicos {
             } catch (AutenticacionException error) {
                 intercambio.getResponseHeaders().set("WWW-Authenticate", "Bearer");
                 responder(intercambio, 401, error.getMessage());
+            } catch (AccesoDenegadoException error) {
+                responder(intercambio, 403, error.getMessage());
             } catch (AccesoAdministradorException error) {
                 responder(intercambio, 403, error.getMessage());
             } catch (IllegalArgumentException | DateTimeParseException error) {
@@ -87,21 +101,27 @@ public final class ServidorAccesosClinicos {
         }
     }
 
-    private void procesarRegistro(HttpExchange intercambio, String idUsuario) throws IOException {
+    private void procesarConsultaHce(HttpExchange intercambio, UsuarioAutenticado usuario) throws IOException {
         byte[] cuerpo = intercambio.getRequestBody().readNBytes(MAX_BYTES + 1);
         if (cuerpo.length > MAX_BYTES) {
             responder(intercambio, 413, "Petición demasiado grande");
             return;
         }
         Map<String, String> campos = parsearParametros(new String(cuerpo, StandardCharsets.UTF_8));
-        boolean autorizado = leerBooleano(campos.get("autorizado"), true);
-        RegistroAccesoClinico creado = servicio.registrarAcceso(
-                idUsuario,
-                campos.get("paciente"),
-                campos.get("tipoDato"),
-                campos.get("motivo"),
-                autorizado);
-        responder(intercambio, 201, formatearRegistro(creado));
+        if (campos.containsKey("autorizado")) {
+            throw new IllegalArgumentException(
+                    "El resultado de autorización lo determina el servicio HCE, no la petición");
+        }
+        if (campos.size() != 1 || !campos.containsKey("paciente")) {
+            throw new IllegalArgumentException("La petición solo debe incluir el identificador del paciente");
+        }
+        List<EntradaHistorial> historial = hce.consultarHistorial(usuario, campos.get("paciente"));
+        String respuesta = historial.isEmpty()
+                ? "Consulta realizada; el historial no contiene entradas"
+                : historial.stream()
+                        .map(entrada -> entrada.fecha() + " | " + entrada.descripcion())
+                        .collect(Collectors.joining("\n"));
+        responder(intercambio, 201, respuesta);
     }
 
     private void procesarConsulta(HttpExchange intercambio) throws IOException {
@@ -148,20 +168,6 @@ public final class ServidorAccesosClinicos {
             throw new IllegalArgumentException(
                     "Los parámetros de fecha deben tener formato ISO-8601 (ej. 2026-12-07T10:00:00Z)", error);
         }
-    }
-
-    private static boolean leerBooleano(String texto, boolean porDefecto) {
-        if (texto == null || texto.isBlank()) {
-            return porDefecto;
-        }
-        String normalizado = texto.strip().toLowerCase(Locale.ROOT);
-        if ("true".equals(normalizado)) {
-            return true;
-        }
-        if ("false".equals(normalizado)) {
-            return false;
-        }
-        throw new IllegalArgumentException("El campo autorizado debe ser true o false");
     }
 
     private static String formatearRegistro(RegistroAccesoClinico registro) {

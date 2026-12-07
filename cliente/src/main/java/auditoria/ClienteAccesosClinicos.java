@@ -14,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
- * Cliente HTTP asíncrono para consultar y registrar accesos a datos clínicos (CU36).
+ * Cliente HTTP asíncrono para consultar la auditoría y solicitar consultas HCE auditadas (CU36).
  */
 public class ClienteAccesosClinicos implements AutoCloseable {
 
@@ -55,16 +55,9 @@ public class ClienteAccesosClinicos implements AutoCloseable {
         return ejecutar(peticion);
     }
 
-    public CompletableFuture<ResultadoOperacion> registrarAcceso(
-            String paciente,
-            String tipoDato,
-            String motivo,
-            boolean autorizado) {
+    public CompletableFuture<ResultadoOperacion> consultarHistorial(String paciente) {
         Map<String, String> campos = new LinkedHashMap<>();
         campos.put("paciente", texto(paciente));
-        campos.put("tipoDato", texto(tipoDato));
-        campos.put("motivo", texto(motivo));
-        campos.put("autorizado", Boolean.toString(autorizado));
 
         HttpRequest peticion = basePeticion(destino)
                 .header("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")

@@ -76,14 +76,14 @@ class ClienteAccesosClinicosTest {
     }
 
     @Test
-    @DisplayName("Registra un acceso clínico por POST y maneja respuestas de error HTTP")
-    void registraAccesoYManejaErrores() throws Exception {
+    @DisplayName("Solicita una consulta HCE por POST sin enviar el resultado de autorización")
+    void consultaHceSinEnviarElResultadoDeAutorizacion() throws Exception {
         estadoRespuesta.set(201);
-        cuerpoRespuesta.set("#1 | usuario=med01 | paciente=12345678Z");
+        cuerpoRespuesta.set("Consulta realizada");
 
-        ClienteAccesosClinicos.ResultadoOperacion creado = cliente.registrarAcceso(
-                "12345678Z", "HISTORIAL_HCE", "Consulta clínica", true).get();
+        ClienteAccesosClinicos.ResultadoOperacion creado = cliente.consultarHistorial("12345678Z").get();
         String cuerpoPost = ultimoCuerpo.get();
+        String metodoPost = ultimoMetodo.get();
 
         estadoRespuesta.set(403);
         cuerpoRespuesta.set("Solo el administrador puede auditar los accesos a datos clínicos");
@@ -96,8 +96,9 @@ class ClienteAccesosClinicosTest {
         assertAll(
                 () -> assertTrue(creado.esExito()),
                 () -> assertEquals(201, creado.estadoHttp()),
+                () -> assertEquals("POST", metodoPost),
                 () -> assertTrue(cuerpoPost.contains("paciente=12345678Z")),
-                () -> assertTrue(cuerpoPost.contains("autorizado=true")),
+                () -> assertFalse(cuerpoPost.contains("autorizado")),
                 () -> assertFalse(prohibido.esExito()),
                 () -> assertEquals(403, prohibido.estadoHttp()),
                 () -> assertFalse(error500.esExito()),
