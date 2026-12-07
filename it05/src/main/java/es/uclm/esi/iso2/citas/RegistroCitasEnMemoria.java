@@ -74,6 +74,26 @@ public class RegistroCitasEnMemoria {
             return nueva;
         }
     }
+    public record Cancelacion(Cita cita, String motivo) {}
+
+    private final List<Cancelacion> cancelaciones = new ArrayList<>();
+
+    public synchronized List<Cancelacion> cancelaciones() {
+        return List.copyOf(cancelaciones);
+    }
+
+    synchronized void cancelar(SolicitudPruebas solicitudes, long idSolicitud, String motivo) {
+        if (motivo == null || motivo.isBlank()) {
+            throw new IllegalArgumentException("Indique el motivo de la cancelación");
+        }
+        Cita cita = buscar(idSolicitud).orElseThrow(() -> new IllegalStateException("Cita inexistente"));
+        synchronized (solicitudes) {
+            solicitudes.devolverAPendiente(idSolicitud);
+            cancelaciones.add(new Cancelacion(cita, motivo.strip()));
+            citas.remove(idSolicitud);
+        }
+    }
+
     public record AvisoCambio(long idSolicitud, Hueco anterior, Hueco nuevo) {}
 
     private final Map<String, List<AvisoCambio>> avisos = new HashMap<>();

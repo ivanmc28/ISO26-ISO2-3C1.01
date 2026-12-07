@@ -116,6 +116,26 @@ class AsignacionCitasTest {
         assertTrue(servicios.registro().avisosDe("87654321X").isEmpty());
     }
 
+    @Test
+    void cancelarDevuelveLaSolicitudAPendienteYConservaElMotivo() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = servicios.asignacion().asignar(adm, id, hueco);
+        assertThrows(IllegalArgumentException.class, () -> servicios.cancelar(adm, id, " "));
+        assertThrows(AccesoDenegadoException.class, () -> servicios.cancelar(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), id, "Viaje"));
+        assertEquals(cita, servicios.registro().buscar(id).orElseThrow());
+        servicios.cancelar(adm, id, "Viaje");
+        assertThrows(IllegalStateException.class, () -> servicios.cancelar(adm, id, "Duplicada"));
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitudes.buscarPorId(id).getEstado());
+        assertTrue(servicios.registro().buscar(id).isEmpty());
+        assertEquals(java.util.List.of(hueco), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.Cancelacion(cita, "Viaje")),
+                servicios.registro().cancelaciones());
+        servicios.asignacion().asignar(adm, id, hueco);
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,

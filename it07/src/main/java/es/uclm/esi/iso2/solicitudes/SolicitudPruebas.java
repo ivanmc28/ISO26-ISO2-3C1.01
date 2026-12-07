@@ -34,6 +34,11 @@ public class SolicitudPruebas {
             throw new IllegalStateException("El paciente no está dado de alta");
         }
 
+        return registrar(dni, tipoPrueba, indicacionClinica, justificacion, prioridad);
+    }
+
+    private synchronized SolicitudPrueba registrar(String dni, String tipoPrueba, String indicacionClinica,
+            String justificacion, Prioridad prioridad) {
         SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, dni, tipoPrueba.strip(),
                 indicacionClinica.strip(), justificacion.strip(), prioridad, EstadoSolicitud.PENDIENTE,
                 LocalDateTime.now());
@@ -42,14 +47,22 @@ public class SolicitudPruebas {
     }
 
     public synchronized SolicitudPrueba marcarCitada(long id) {
+        return cambiarEstado(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
+    }
+
+    public synchronized SolicitudPrueba devolverAPendiente(long id) {
+        return cambiarEstado(id, EstadoSolicitud.CITADA, EstadoSolicitud.PENDIENTE);
+    }
+
+    private SolicitudPrueba cambiarEstado(long id, EstadoSolicitud esperado, EstadoSolicitud destino) {
         SolicitudPrueba actual = solicitudesPorId.get(id);
 
         if (actual == null) {
             throw new IllegalArgumentException("Solicitud inexistente");
         }
 
-        if (actual.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new IllegalStateException("La solicitud no esta pendiente");
+        if (actual.getEstado() != esperado) {
+            throw new IllegalStateException("La solicitud debe estar en estado " + esperado);
         }
 
         SolicitudPrueba citada = new SolicitudPrueba(
@@ -59,18 +72,18 @@ public class SolicitudPruebas {
                 actual.getIndicacionClinica(),
                 actual.getJustificacion(),
                 actual.getPrioridad(),
-                EstadoSolicitud.CITADA,
+                destino,
                 actual.getFecha()
         );
 
         solicitudesPorId.put(id, citada);
         return citada;
     }
-    public SolicitudPrueba buscarPorId(long id) {
+    public synchronized SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
     }
 
-    public List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
+    public synchronized List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
         List<SolicitudPrueba> resultado = new ArrayList<>();
         if (dniPaciente == null) {
             return resultado;
