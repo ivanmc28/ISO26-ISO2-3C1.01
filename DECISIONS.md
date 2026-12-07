@@ -323,3 +323,15 @@
 **Motivo:** Priorizar la calidad del producto y el cumplimiento de la definición de terminado (implementación completa, pruebas unitarias y de interfaz con cobertura superior al 75 % y documentación actualizada) frente a un cierre parcial que introduciría deuda técnica.
 
 **Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
+## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
+**Fecha:** 07/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
+
+**Decisión:** Añadir a `SolicitudPrueba` el identificador del médico solicitante, tomado del usuario autenticado por el SSO simulado de `integracion`. El estado avanza solo en el orden PENDIENTE → CITADA → REALIZADA → CON_INFORME mediante `marcarCitada`, `marcarRealizada` y `marcarConInforme` de `SolicitudPruebas`, que invocarán los casos de uso de citas, realización e informes. La consulta y el servidor HTTP `/solicitudes` (solo `Rol.MEDICO`) van en `it07` y la pantalla JavaFX con filtro, en `cliente`, igual que en D-019 para CU12.
+
+**Alternativas:** Filtrar las solicitudes por paciente en lugar de por médico, o dejar los estados fijos hasta que existan los casos de uso que los cambian.
+
+**Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
+
+**Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
