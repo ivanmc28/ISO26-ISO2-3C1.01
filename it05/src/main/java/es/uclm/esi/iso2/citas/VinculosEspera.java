@@ -166,42 +166,10 @@ public final class VinculosEspera {
                     "Los datos del paciente no coinciden");
         }
 
-        synchronized (listaEspera) {
-
-            var entrada = listaEspera.listar(administrativo)
-                    .stream()
-                    .filter(e ->
-                            e.idPaciente().equals(vinculo.idPaciente())
-                            && e.idPrueba().equals(vinculo.idPrueba()))
-                    .findFirst()
-                    .orElseThrow(() ->
-                            new IllegalStateException(
-                                    "La entrada de espera ya no existe"));
-
-            boolean retirada = listaEspera.retirar(
-                    administrativo,
-                    vinculo.idPaciente(),
-                    vinculo.idPrueba());
-
-            if (!retirada) {
-                throw new IllegalStateException(
-                        "No se pudo retirar la entrada de espera");
-            }
-
-            try {
-                T resultado = operacion.get();
-                vinculos.remove(idSolicitud);
-                return resultado;
-
-            } catch (RuntimeException | Error fallo) {
-                try {
-                    listaEspera.anadir(administrativo, entrada);
-                } catch (RuntimeException | Error restauracion) {
-                    fallo.addSuppressed(restauracion);
-                }
-                throw fallo;
-            }
-        }
+        T resultado = listaEspera.retirarAlConfirmar(
+                administrativo, vinculo.idPaciente(), vinculo.idPrueba(), operacion);
+        vinculos.remove(idSolicitud);
+        return resultado;
     }
     public synchronized void comprobarSinEntradaDeEspera(
             UsuarioAutenticado administrativo,
