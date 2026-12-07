@@ -1,11 +1,13 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 public class SolicitudPruebas {
     private final ServicioPacientes servicioPacientes;
@@ -34,18 +36,51 @@ public class SolicitudPruebas {
             throw new IllegalStateException("El paciente no está dado de alta");
         }
 
-        SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, dni, tipoPrueba.strip(),
-                indicacionClinica.strip(), justificacion.strip(), prioridad, EstadoSolicitud.PENDIENTE,
+        return guardarSolicitud(dni, tipoPrueba.strip(), indicacionClinica.strip(), justificacion.strip(),
+                prioridad);
+    }
+
+    private synchronized SolicitudPrueba guardarSolicitud(String dni, String tipoPrueba,
+            String indicacionClinica, String justificacion, Prioridad prioridad) {
+        SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, dni, tipoPrueba,
+                indicacionClinica, justificacion, prioridad, EstadoSolicitud.PENDIENTE,
                 LocalDateTime.now());
         solicitudesPorId.put(solicitud.getId(), solicitud);
         return solicitud;
     }
 
+    public synchronized SolicitudPrueba marcarCitada(long id) {
+        SolicitudPrueba actual = solicitudesPorId.get(id);
+
+        if (actual == null) {
+            throw new IllegalArgumentException("Solicitud inexistente");
+        }
+
+        if (actual.getEstado() != EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La solicitud no esta pendiente");
+        }
+
+        SolicitudPrueba citada = new SolicitudPrueba(
+                actual.getId(),
+                actual.getDniPaciente(),
+                actual.getTipoPrueba(),
+                actual.getIndicacionClinica(),
+                actual.getJustificacion(),
+                actual.getPrioridad(),
+                EstadoSolicitud.CITADA,
+                actual.getFecha()
+        );
+
+        solicitudesPorId.put(id, citada);
+        return citada;
+    }
     public SolicitudPrueba buscarPorId(long id) {
-        return solicitudesPorId.get(id);
+        synchronized (this) {
+            return solicitudesPorId.get(id);
+        }
     }
 
-    public List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
+    public synchronized List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
         List<SolicitudPrueba> resultado = new ArrayList<>();
         if (dniPaciente == null) {
             return resultado;
@@ -58,6 +93,19 @@ public class SolicitudPruebas {
         }
         resultado.sort((a, b) -> Long.compare(a.getId(), b.getId()));
         return resultado;
+    }
+
+    public synchronized SolicitudPrueba registrarRealizacion(long id, Instant fechaRealizacion) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El identificador de la solicitud debe ser positivo");
+        }
+        SolicitudPrueba solicitud = solicitudesPorId.get(id);
+        if (solicitud == null) {
+            throw new NoSuchElementException("Solicitud inexistente");
+        }
+        SolicitudPrueba realizada = solicitud.registrarRealizacion(fechaRealizacion);
+        solicitudesPorId.put(id, realizada);
+        return realizada;
     }
 
     private static void exigirTexto(String valor, String campo) {

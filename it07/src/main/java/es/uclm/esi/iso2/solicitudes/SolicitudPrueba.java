@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class SolicitudPrueba {
     private final long id;
@@ -11,9 +13,16 @@ public class SolicitudPrueba {
     private final Prioridad prioridad;
     private final EstadoSolicitud estado;
     private final LocalDateTime fecha;
+    private final Instant fechaRealizacion;
 
     public SolicitudPrueba(long id, String dniPaciente, String tipoPrueba, String indicacionClinica,
             String justificacion, Prioridad prioridad, EstadoSolicitud estado, LocalDateTime fecha) {
+        this(id, dniPaciente, tipoPrueba, indicacionClinica, justificacion, prioridad, estado, fecha, null);
+    }
+
+    SolicitudPrueba(long id, String dniPaciente, String tipoPrueba, String indicacionClinica,
+            String justificacion, Prioridad prioridad, EstadoSolicitud estado, LocalDateTime fecha,
+            Instant fechaRealizacion) {
         this.id = id;
         this.dniPaciente = dniPaciente;
         this.tipoPrueba = tipoPrueba;
@@ -22,6 +31,18 @@ public class SolicitudPrueba {
         this.prioridad = prioridad;
         this.estado = estado;
         this.fecha = fecha;
+        this.fechaRealizacion = fechaRealizacion;
+    }
+
+    SolicitudPrueba registrarRealizacion(Instant instante) {
+        if (estado == EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La prueba carece de cita vigente");
+        }
+        if (estado != EstadoSolicitud.CITADA) {
+            throw new IllegalStateException("La prueba ya está realizada");
+        }
+        return new SolicitudPrueba(id, dniPaciente, tipoPrueba, indicacionClinica, justificacion,
+                prioridad, EstadoSolicitud.REALIZADA, fecha, Objects.requireNonNull(instante));
     }
 
     public long getId() {
@@ -54,5 +75,9 @@ public class SolicitudPrueba {
 
     public LocalDateTime getFecha() {
         return fecha;
+    }
+
+    public Instant getFechaRealizacion() {
+        return fechaRealizacion;
     }
 }
