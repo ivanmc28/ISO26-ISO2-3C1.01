@@ -74,6 +74,26 @@ public class RegistroCitasEnMemoria {
             return nueva;
         }
     }
+    public record AvisoCambio(long idSolicitud, Hueco anterior, Hueco nuevo) {}
+
+    private final Map<String, List<AvisoCambio>> avisos = new HashMap<>();
+
+    public synchronized List<AvisoCambio> avisosDe(String dniPaciente) {
+        return List.copyOf(avisos.getOrDefault(dniPaciente, List.of()));
+    }
+
+    synchronized Cita reprogramar(long idSolicitud, Hueco destino, Jornada jornada,
+            List<Hueco> disponibles) {
+        Cita anterior = buscar(idSolicitud).orElseThrow(
+                () -> new IllegalStateException("Cita inexistente"));
+        ReglasAsignacion.comprobarDestino(destino, jornada, disponibles, listar());
+        Cita nueva = new Cita(anterior.solicitud(), destino);
+        citas.put(idSolicitud, nueva);
+        avisos.computeIfAbsent(nueva.solicitud().getDniPaciente(), dni -> new ArrayList<>())
+                .add(new AvisoCambio(idSolicitud, anterior.hueco(), destino));
+        return nueva;
+    }
+
     public synchronized Optional<Cita> buscar(long idSolicitud) {
         return Optional.ofNullable(citas.get(idSolicitud));
     }

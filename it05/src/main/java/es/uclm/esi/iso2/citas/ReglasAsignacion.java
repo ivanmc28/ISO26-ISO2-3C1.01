@@ -29,6 +29,11 @@ public final class ReglasAsignacion {
             throw new IllegalStateException("La solicitud no esta pendiente");
         }
 
+        comprobarDestino(hueco, jornada, huecosDisponibles, citasExistentes);
+    }
+
+    static void comprobarDestino(Hueco hueco, Jornada jornada,
+            List<Hueco> huecosDisponibles, List<Cita> citasExistentes) {
         if (!ValidadorHuecos.dentroDeJornada(hueco, jornada)) {
             throw new IllegalArgumentException("Hueco fuera de la jornada");
         }
