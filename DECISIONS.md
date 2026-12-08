@@ -335,3 +335,35 @@
 **Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
 
 **Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
+
+## D-027 · Consulta de informes e imágenes con auditoría de accesos (CU16)
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El RF16 exige que el médico consulte los informes y las imágenes de las pruebas de sus pacientes, solo cuando tenga relación asistencial con ellos, y que cada acceso quede registrado para la auditoría. CU15 ya define en `it10` el informe (`InformePrueba`), su ciclo de vida y el puerto `AccesoAsistencial`. `integracion` ofrece las imágenes simuladas mediante `ServicioRisPacs`, y `it03` el registro de accesos clínicos de D-021.
+
+**Decisión:** Implementar en `it10`, en el paquete `es.uclm.esi.iso2.informes.consulta`, el servicio `ConsultaInformes`, que devuelve un `InformeConImagenes` (informe e imágenes asociadas). Su alcance es el siguiente:
+- Solo se muestran informes en estado `FINALIZADO`. Los borradores quedan en el ámbito de CU15.
+- La relación asistencial se comprueba con `AccesoAsistencial`, igual que en CU15.
+- Cada acceso, autorizado o denegado, se registra en `AuditoriaAccesosClinicos` de `it03` con el tipo de dato `INFORME_PRUEBA`. Por eso `it10` pasa a depender de `it03:0.2.0-SNAPSHOT`.
+- Las imágenes se relacionan con la prueba mediante `ImagenEstudio.idPrueba = String.valueOf(idSolicitud)`, sin modificar `integracion:0.1.0`.
+
+**Alternativas:** Mostrar también los borradores marcados como tales. Definir en `it10` un puerto de auditoría propio en lugar de reutilizar el de `it03`. Añadir a `ImagenEstudio` un identificador numérico de solicitud. Ubicar las clases nuevas en el paquete `es.uclm.esi.iso2.informes`.
+
+**Motivo:** Un borrador puede cambiar y no constituye un resultado clínico consultable. Reutilizar la auditoría de `it03` mantiene en un solo registro todos los accesos a datos clínicos, que es lo que revisa el administrador en CU36. Usar el identificador de la solicitud como texto evita publicar una nueva versión de `integracion`. El subpaquete `consulta` evita añadir más clases al paquete `es.uclm.esi.iso2.informes`, que ya usa también `it12`.
+
+**Consecuencias:** `it10` depende de `it03`, `it07` e `integracion`. El paquete `es.uclm.esi.iso2.informes`, compartido entre `it10` (CU15) y `it12`, queda como deuda técnica pendiente de resolver por el equipo. El contrato se documenta en el apartado «Contratos e interfaces» de la [issue #46](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/46).
+
+## D-028 · Desarrollar CU16 desde `develop` mientras CU15 y CU17 siguen en revisión
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** CU16 necesita las clases de informes de CU15, pero los PR de CU15 y CU17 siguen abiertos y `develop` todavía no contiene el módulo `it10`. Según Git Flow, las ramas `feature/` deben salir de `develop`.
+
+**Decisión:** Crear `feature/CU16` desde `develop`. Incorporar el módulo `it10` y copiar literalmente, sin modificarlas, las clases de producción de CU15 que necesita CU16 (`InformePrueba`, `CorreccionInforme`, `AccesoAsistencial` y `ServicioInformes`). Cuando se integren CU15 y CU17, integrar `develop` en `feature/CU16` y resolver los conflictos antes de revisar su PR.
+
+**Alternativas:** Crear `feature/CU16` desde `feature/CU15`, o esperar a que se integre CU15 para empezar CU16.
+
+**Motivo:** Partir de `develop` respeta Git Flow y no bloquea CU16 a la espera de la revisión de CU15. Copiar las clases sin cambios hace que Git las integre sin conflicto cuando llegue CU15.
+
+**Consecuencias:** Ninguna clase copiada de CU15 se modifica en `feature/CU16`. Si CU15 cambia durante su revisión, hay que volver a copiarlas. Se espera un conflicto en `it10/pom.xml`, porque CU15 y CU17 lo crean con versiones distintas (`0.2.0` y `0.1.0`) y CU16 añade la dependencia de `it03`. La versión de `it10` que fije CU16 queda pendiente del criterio de incremento del equipo. Los identificadores D-025 y D-026 están reservados por las ramas de CU15 y CU17.
