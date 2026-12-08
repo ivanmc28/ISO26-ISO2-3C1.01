@@ -165,7 +165,7 @@ class AplicacionSolicitarPruebaTest {
         private final List<String> envios = new ArrayList<>();
 
         ClienteControlado() {
-            super(URI.create("http://127.0.0.1:8083/solicitudes"), "medico");
+            super(URI.create("http://127.0.0.1:8087/solicitudes"), "medico");
         }
 
         @Override

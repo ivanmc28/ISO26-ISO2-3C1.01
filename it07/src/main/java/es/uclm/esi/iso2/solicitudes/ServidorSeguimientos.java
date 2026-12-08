@@ -46,7 +46,7 @@ public final class ServidorSeguimientos {
         sso.registrar("medico-demo", new UsuarioAutenticado("medico-01", "Médico", Rol.MEDICO));
         PrescripcionSeguimientos seguimientos =
                 new PrescripcionSeguimientos(pacientes, new SolicitudPruebas(pacientes));
-        HttpServer servidor = iniciar(8082, seguimientos, sso, Clock.systemDefaultZone());
+        HttpServer servidor = iniciar(8086, seguimientos, sso, Clock.systemDefaultZone());
         Executors.newSingleThreadScheduledExecutor()
                 .scheduleAtFixedRate(() -> seguimientos.generarNecesidades(LocalDate.now()), 1, 1, TimeUnit.DAYS);
         System.out.println("Servicio de seguimientos: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);

@@ -94,7 +94,7 @@ mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitarPr
 mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitudes"       # estado de las solicitudes
 ```
 
-Las dos pantallas usan `http://127.0.0.1:8083/solicitudes` con el médico simulado `medico-demo`. El paciente de ejemplo es `12345678Z`.
+Las dos pantallas usan `http://127.0.0.1:8087/solicitudes` con el médico simulado `medico-demo`. El paciente de ejemplo es `12345678Z`.
 
 ## Flujo de trabajo con Git
 

@@ -22,7 +22,7 @@ import javafx.stage.Stage;
 /** CU11: el médico solicita una prueba diagnóstica para un paciente. */
 public class AplicacionSolicitarPrueba extends Application {
 
-    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8083/solicitudes");
+    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8087/solicitudes");
 
     private final ClienteSolicitudes cliente;
 

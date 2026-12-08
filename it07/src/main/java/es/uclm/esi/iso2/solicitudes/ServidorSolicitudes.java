@@ -39,7 +39,7 @@ public final class ServidorSolicitudes {
         long citada = solicitudes.solicitar("medico-01", "12345678Z", "Radiografía", "Tos", "Valorar neumonía",
                 Prioridad.ORDINARIO).getId();
         solicitudes.marcarCitada(citada);
-        HttpServer servidor = iniciar(8083, solicitudes, sso);
+        HttpServer servidor = iniciar(8087, solicitudes, sso);
         System.out.println("Servicio de solicitudes: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
     }
 
