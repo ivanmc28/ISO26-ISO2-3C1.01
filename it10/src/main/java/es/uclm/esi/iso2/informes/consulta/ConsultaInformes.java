@@ -1,5 +1,6 @@
 package es.uclm.esi.iso2.informes.consulta;
 
+import auditoria.AuditoriaAccesosClinicos;
 import es.uclm.esi.iso2.informes.AccesoAsistencial;
 import es.uclm.esi.iso2.informes.InformePrueba;
 import es.uclm.esi.iso2.informes.ServicioInformes;
@@ -19,22 +20,29 @@ import java.util.Optional;
 
 /**
  * CU16: el médico consulta los informes finalizados de las pruebas de sus pacientes junto con
- * sus imágenes. Solo accede a pacientes con los que tiene relación asistencial (D-027).
+ * sus imágenes. Solo accede a pacientes con los que tiene relación asistencial, y cada acceso
+ * con usuario y paciente identificados deja un único registro en la auditoría (D-027).
  */
 public final class ConsultaInformes {
+    /** Tipo de dato clínico con el que se registran los accesos en la auditoría. */
+    public static final String TIPO_DATO = "INFORME_PRUEBA";
+
     private final ServicioSso sso;
     private final AccesoAsistencial accesoAsistencial;
     private final SolicitudPruebas solicitudes;
     private final ServicioInformes informes;
     private final ServicioRisPacs risPacs;
+    private final AuditoriaAccesosClinicos auditoria;
 
     public ConsultaInformes(ServicioSso sso, AccesoAsistencial accesoAsistencial,
-            SolicitudPruebas solicitudes, ServicioInformes informes, ServicioRisPacs risPacs) {
+            SolicitudPruebas solicitudes, ServicioInformes informes, ServicioRisPacs risPacs,
+            AuditoriaAccesosClinicos auditoria) {
         this.sso = Objects.requireNonNull(sso);
         this.accesoAsistencial = Objects.requireNonNull(accesoAsistencial);
         this.solicitudes = Objects.requireNonNull(solicitudes);
         this.informes = Objects.requireNonNull(informes);
         this.risPacs = Objects.requireNonNull(risPacs);
+        this.auditoria = Objects.requireNonNull(auditoria);
     }
 
     /** Informe finalizado de una prueba junto con sus imágenes asociadas. */
@@ -47,7 +55,8 @@ public final class ConsultaInformes {
         if (solicitud == null) {
             throw new NoSuchElementException("Solicitud inexistente");
         }
-        autorizar(usuario, solicitud.getDniPaciente());
+        autorizar(usuario, solicitud.getDniPaciente(),
+                "Consulta del informe y las imágenes de la prueba " + idSolicitud);
         return conImagenes(token, usuario, idSolicitud)
                 .orElseThrow(() -> new NoSuchElementException("La prueba no tiene un informe finalizado"));
     }
@@ -59,7 +68,7 @@ public final class ConsultaInformes {
             throw new IllegalArgumentException("El DNI del paciente es obligatorio");
         }
         String dni = dniPaciente.strip().toUpperCase(Locale.ROOT);
-        autorizar(usuario, dni);
+        autorizar(usuario, dni, "Consulta de los informes y las imágenes del paciente");
         List<InformeConImagenes> resultado = new ArrayList<>();
         for (SolicitudPrueba solicitud : solicitudes.solicitudesDe(dni)) {
             conImagenes(token, usuario, solicitud.getId()).ifPresent(resultado::add);
@@ -67,13 +76,23 @@ public final class ConsultaInformes {
         return List.copyOf(resultado);
     }
 
-    private void autorizar(UsuarioAutenticado usuario, String dniPaciente) {
+    /**
+     * Comprueba el rol y la relación asistencial y registra el acceso como autorizado o denegado.
+     * El registro se hace antes de leer ningún dato clínico.
+     */
+    private void autorizar(UsuarioAutenticado usuario, String dniPaciente, String motivo) {
+        String denegacion = null;
         if (usuario.rol() != Rol.MEDICO) {
-            throw new AccesoDenegadoException("Solo un médico puede consultar informes e imágenes");
+            denegacion = "Solo un médico puede consultar informes e imágenes";
+        } else if (!accesoAsistencial.tieneAcceso(usuario.id(), dniPaciente)) {
+            denegacion = "El médico no tiene relación asistencial con el paciente";
         }
-        if (!accesoAsistencial.tieneAcceso(usuario.id(), dniPaciente)) {
-            throw new AccesoDenegadoException("El médico no tiene relación asistencial con el paciente");
+        if (denegacion != null) {
+            auditoria.registrarAcceso(usuario.id(), dniPaciente, TIPO_DATO,
+                    "Acceso denegado: " + denegacion, false);
+            throw new AccesoDenegadoException(denegacion);
         }
+        auditoria.registrarAcceso(usuario.id(), dniPaciente, TIPO_DATO, motivo, true);
     }
 
     private Optional<InformeConImagenes> conImagenes(String token, UsuarioAutenticado usuario,

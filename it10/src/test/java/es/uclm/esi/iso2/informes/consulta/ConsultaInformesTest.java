@@ -1,9 +1,12 @@
 package es.uclm.esi.iso2.informes.consulta;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import auditoria.RegistroAccesoClinico;
+import auditoria.ServicioAuditoriaAccesos;
 import es.uclm.esi.iso2.informes.InformePrueba;
 import es.uclm.esi.iso2.informes.ServicioInformes;
 import es.uclm.esi.iso2.integracion.ris.ImagenEstudio;
@@ -38,7 +41,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Pruebas de CU16 (diseño en la wiki, «Informes de pruebas»). Cada prueba prepara un escenario
  * nuevo: el paciente A tiene las solicitudes 1 (finalizada), 2 (finalizada y corregida),
  * 3 (realizada sin informe) y 4 (borrador); B tiene la 5 (finalizada) y C la 6 (borrador).
- * {@code med-1} tiene relación asistencial con A y C; {@code med-2}, con B.
+ * {@code med-1} tiene relación asistencial con A y C; {@code med-2}, con B. La auditoría empieza
+ * vacía al crear la consulta, para que cada prueba compruebe solo los accesos que provoca.
  */
 class ConsultaInformesTest {
 
@@ -69,6 +73,7 @@ class ConsultaInformesTest {
     private SolicitudPruebas solicitudes;
     private ServicioInformes informes;
     private RisContador ris;
+    private ServicioAuditoriaAccesos auditoria;
     private ConsultaInformes consulta;
 
     @BeforeEach
@@ -99,8 +104,9 @@ class ConsultaInformesTest {
         long deC = realizada(DNI_C);
         informes.guardarBorrador("t-med1", deC, "Borrador del paciente C");
 
+        auditoria = new ServicioAuditoriaAccesos(Clock.fixed(AHORA, ZoneOffset.UTC));
         consulta = new ConsultaInformes(sso, (medico, dni) -> relaciones.contains(relacion(medico, dni)),
-                solicitudes, informes, ris);
+                solicitudes, informes, ris, auditoria);
     }
 
     // ---------------------------------------------------------------- consultar · pairwise
@@ -148,16 +154,19 @@ class ConsultaInformesTest {
                         resultado.informe().contenido());
                 assertEquals(imagenes, resultado.imagenes());
                 assertEquals(1, ris.llamadas);
+                assertRegistroUnico(usuario, DNI_A, true);
             }
             case "SIN_INFORME" -> {
                 NoSuchElementException error = assertThrows(NoSuchElementException.class,
                         () -> consulta.consultar(token, idSolicitud));
                 assertEquals("La prueba no tiene un informe finalizado", error.getMessage());
                 assertEquals(0, ris.llamadas);
+                assertRegistroUnico(usuario, DNI_A, true);
             }
             default -> {
                 assertThrows(AccesoDenegadoException.class, () -> consulta.consultar(token, idSolicitud));
                 assertEquals(0, ris.llamadas);
+                assertRegistroUnico(usuario, DNI_A, false);
             }
         }
     }
@@ -205,6 +214,7 @@ class ConsultaInformesTest {
     void exigeUnaSesionValida(String token) {
         assertThrows(AutenticacionException.class, () -> consulta.consultar(token, FINALIZADA_A));
         assertEquals(0, ris.llamadas);
+        assertTrue(auditoria.obtenerTodos().isEmpty());
     }
 
     @Test
@@ -214,6 +224,7 @@ class ConsultaInformesTest {
 
         assertThrows(AutenticacionException.class, () -> consulta.consultar("t-med1", FINALIZADA_A));
         assertEquals(0, ris.llamadas);
+        assertTrue(auditoria.obtenerTodos().isEmpty());
     }
 
     @ParameterizedTest(name = "CP-CU16-10 · identificador {0}")
@@ -223,16 +234,19 @@ class ConsultaInformesTest {
                 () -> consulta.consultar("t-med1", idSolicitud));
 
         assertEquals("El identificador de la solicitud debe ser positivo", error.getMessage());
+        assertTrue(auditoria.obtenerTodos().isEmpty());
     }
 
     @Test
     @DisplayName("CP-CU16-11 · el identificador 1 es válido y uno inexistente se rechaza")
     void distingueSolicitudesExistentesEInexistentes() {
         assertEquals(FINALIZADA_A, consulta.consultar("t-med1", 1).informe().idSolicitud());
+        assertRegistroUnico("med-1", DNI_A, true);
 
         NoSuchElementException error = assertThrows(NoSuchElementException.class,
                 () -> consulta.consultar("t-med1", Long.MAX_VALUE));
         assertEquals("Solicitud inexistente", error.getMessage());
+        assertEquals(1, auditoria.obtenerTodos().size());
     }
 
     @Test
@@ -248,6 +262,9 @@ class ConsultaInformesTest {
         assertEquals(EstadoSolicitud.CON_INFORME, solicitudes.buscarPorId(CORREGIDA_A).getEstado());
         assertEquals(primera.informe(), informes.buscarInformeFinalizado("t-med1", CORREGIDA_A).orElseThrow());
         assertEquals(correcciones, informes.consultarHistorial("t-med1", CORREGIDA_A).size());
+        List<RegistroAccesoClinico> registros = auditoria.obtenerTodos();
+        assertEquals(2, registros.size());
+        assertTrue(registros.stream().allMatch(RegistroAccesoClinico::autorizado));
     }
 
     // ---------------------------------------------------------------- consultarPorPaciente · each use
@@ -265,6 +282,7 @@ class ConsultaInformesTest {
                 resultado.stream().map(r -> r.informe().idSolicitud()).toList());
         assertEquals(deLaFinalizada, resultado.get(0).imagenes());
         assertEquals(deLaCorregida, resultado.get(1).imagenes());
+        assertRegistroUnico("med-1", DNI_A, true);
     }
 
     @Test
@@ -274,6 +292,7 @@ class ConsultaInformesTest {
 
         assertTrue(resultado.isEmpty());
         assertEquals(0, ris.llamadas);
+        assertRegistroUnico("med-1", DNI_C, true);
     }
 
     @ParameterizedTest(name = "CP-CU16-17/18 · paciente {0} sin relación asistencial")
@@ -284,6 +303,9 @@ class ConsultaInformesTest {
 
         assertEquals("El médico no tiene relación asistencial con el paciente", error.getMessage());
         assertEquals(0, ris.llamadas);
+        RegistroAccesoClinico registro = assertRegistroUnico("med-1", dni, false);
+        assertEquals("Acceso denegado: El médico no tiene relación asistencial con el paciente",
+                registro.motivoAcceso());
     }
 
     @ParameterizedTest(name = "CP-CU16-19 · DNI \"{0}\"")
@@ -294,6 +316,7 @@ class ConsultaInformesTest {
                 () -> consulta.consultarPorPaciente("t-med1", dni));
 
         assertEquals("El DNI del paciente es obligatorio", error.getMessage());
+        assertTrue(auditoria.obtenerTodos().isEmpty());
     }
 
     @Test
@@ -304,8 +327,10 @@ class ConsultaInformesTest {
         AccesoDenegadoException error = assertThrows(AccesoDenegadoException.class,
                 () -> consulta.consultarPorPaciente("t-pac", DNI_A));
         assertEquals("Solo un médico puede consultar informes e imágenes", error.getMessage());
+        assertRegistroUnico("pac-1", DNI_A, false);
         assertThrows(AutenticacionException.class, () -> consulta.consultarPorPaciente("desconocido", DNI_A));
         assertEquals(0, ris.llamadas);
+        assertEquals(1, auditoria.obtenerTodos().size());
     }
 
     @Test
@@ -318,6 +343,8 @@ class ConsultaInformesTest {
 
         assertEquals(List.of(FINALIZADA_A, CORREGIDA_A), deA.stream().map(r -> r.informe().idSolicitud()).toList());
         assertEquals(List.of(FINALIZADA_B), deB.stream().map(r -> r.informe().idSolicitud()).toList());
+        assertEquals(List.of(DNI_A, DNI_B),
+                auditoria.obtenerTodos().stream().map(RegistroAccesoClinico::idPaciente).toList());
     }
 
     // ---------------------------------------------------------------- utilidades
@@ -337,6 +364,25 @@ class ConsultaInformesTest {
                 .toList();
         imagenes.forEach(ris.simulado::almacenar);
         return imagenes;
+    }
+
+    /** Comprueba que hay exactamente un registro de auditoría y que describe el acceso esperado. */
+    private RegistroAccesoClinico assertRegistroUnico(String usuario, String dni, boolean autorizado) {
+        List<RegistroAccesoClinico> registros = auditoria.obtenerTodos();
+        assertEquals(1, registros.size());
+        RegistroAccesoClinico registro = registros.get(0);
+        assertEquals(usuario, registro.idUsuario());
+        assertEquals(dni, registro.idPaciente());
+        assertEquals(ConsultaInformes.TIPO_DATO, registro.tipoDatoClinico());
+        assertEquals(AHORA, registro.fechaHora());
+        if (autorizado) {
+            assertTrue(registro.autorizado());
+            assertFalse(registro.motivoAcceso().startsWith("Acceso denegado"));
+        } else {
+            assertFalse(registro.autorizado());
+            assertTrue(registro.motivoAcceso().startsWith("Acceso denegado: "));
+        }
+        return registro;
     }
 
     private static String relacion(String medico, String dni) {
