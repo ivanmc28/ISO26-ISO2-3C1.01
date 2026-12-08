@@ -387,10 +387,10 @@ class ServicioInformesTest {
     @DisplayName("CP-CU15-15 · Flujo en el registro compartido de solicitudes")
     void informaEnElMismoRegistroQueUsoLaRealizacion() {
         SolicitudPrueba citada = solicitudes.marcarCitada(ID);
+        assertEquals(EstadoSolicitud.CITADA, citada.getEstado());
         SolicitudPrueba realizada = solicitudes.registrarRealizacion(ID, REALIZACION);
 
         InformePrueba borrador = informes.guardarBorrador(MEDICO, realizada.getId(), "Informe clínico");
-        assertEquals(EstadoSolicitud.CITADA, citada.getEstado());
         assertEquals(EstadoSolicitud.REALIZADA, realizada.getEstado());
         assertSame(realizada, solicitudes.buscarPorId(ID));
         assertEquals(citada.getId(), borrador.idSolicitud());

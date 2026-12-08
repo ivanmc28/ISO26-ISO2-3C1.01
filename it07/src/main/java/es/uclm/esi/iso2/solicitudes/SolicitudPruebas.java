@@ -23,6 +23,12 @@ public class SolicitudPruebas {
 
     public SolicitudPrueba solicitar(String dniPaciente, String tipoPrueba, String indicacionClinica,
             String justificacion, Prioridad prioridad) {
+        return solicitar(null, dniPaciente, tipoPrueba, indicacionClinica, justificacion, prioridad);
+    }
+
+    /** Registra una solicitud pendiente a nombre del médico indicado ({@code null} si no tiene médico). */
+    public synchronized SolicitudPrueba solicitar(String idMedico, String dniPaciente, String tipoPrueba,
+            String indicacionClinica, String justificacion, Prioridad prioridad) {
         exigirTexto(dniPaciente, "El DNI del paciente");
         exigirTexto(tipoPrueba, "El tipo de prueba");
         exigirTexto(indicacionClinica, "La indicación clínica");
@@ -36,48 +42,15 @@ public class SolicitudPruebas {
             throw new IllegalStateException("El paciente no está dado de alta");
         }
 
-        return guardarSolicitud(dni, tipoPrueba.strip(), indicacionClinica.strip(), justificacion.strip(),
-                prioridad);
-    }
-
-    private synchronized SolicitudPrueba guardarSolicitud(String dni, String tipoPrueba,
-            String indicacionClinica, String justificacion, Prioridad prioridad) {
-        SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, dni, tipoPrueba,
-                indicacionClinica, justificacion, prioridad, EstadoSolicitud.PENDIENTE,
+        SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, idMedico, dni, tipoPrueba.strip(),
+                indicacionClinica.strip(), justificacion.strip(), prioridad, EstadoSolicitud.PENDIENTE,
                 LocalDateTime.now());
         solicitudesPorId.put(solicitud.getId(), solicitud);
         return solicitud;
     }
 
-    public synchronized SolicitudPrueba marcarCitada(long id) {
-        SolicitudPrueba actual = solicitudesPorId.get(id);
-
-        if (actual == null) {
-            throw new IllegalArgumentException("Solicitud inexistente");
-        }
-
-        if (actual.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new IllegalStateException("La solicitud no esta pendiente");
-        }
-
-        SolicitudPrueba citada = new SolicitudPrueba(
-                actual.getId(),
-                actual.getDniPaciente(),
-                actual.getTipoPrueba(),
-                actual.getIndicacionClinica(),
-                actual.getJustificacion(),
-                actual.getPrioridad(),
-                EstadoSolicitud.CITADA,
-                actual.getFecha()
-        );
-
-        solicitudesPorId.put(id, citada);
-        return citada;
-    }
-    public SolicitudPrueba buscarPorId(long id) {
-        synchronized (this) {
-            return solicitudesPorId.get(id);
-        }
+    public synchronized SolicitudPrueba buscarPorId(long id) {
+        return solicitudesPorId.get(id);
     }
 
     public synchronized List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
@@ -95,17 +68,57 @@ public class SolicitudPruebas {
         return resultado;
     }
 
-    public synchronized SolicitudPrueba registrarRealizacion(long id, Instant fechaRealizacion) {
-        SolicitudPrueba solicitud = obtenerSolicitud(id);
-        SolicitudPrueba realizada = solicitud.registrarRealizacion(fechaRealizacion);
-        solicitudesPorId.put(id, realizada);
-        return realizada;
+    /**
+     * Solicitudes del médico indicado, en orden de alta. Con {@code estado} nulo se devuelven todas;
+     * con un estado, solo las que están en él. Un médico nulo o en blanco no tiene solicitudes.
+     */
+    public synchronized List<SolicitudPrueba> solicitudesDeMedico(String idMedico, EstadoSolicitud estado) {
+        List<SolicitudPrueba> resultado = new ArrayList<>();
+        if (idMedico == null || idMedico.isBlank()) {
+            return resultado;
+        }
+        for (SolicitudPrueba solicitud : solicitudesPorId.values()) {
+            if (idMedico.equals(solicitud.getIdMedico())
+                    && (estado == null || solicitud.getEstado() == estado)) {
+                resultado.add(solicitud);
+            }
+        }
+        resultado.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        return resultado;
     }
 
+    /** PENDIENTE a CITADA: lo invocará la asignación de citas (CU23). */
+    public synchronized SolicitudPrueba marcarCitada(long id) {
+        return transitar(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
+    }
+
+    /** CITADA a REALIZADA con la fecha y hora actuales. */
+    public synchronized SolicitudPrueba marcarRealizada(long id) {
+        return registrarRealizacion(id, Instant.now());
+    }
+
+    /** CITADA a REALIZADA, registrando el instante en que se realizó la prueba (CU17). */
+    public synchronized SolicitudPrueba registrarRealizacion(long id, Instant fechaRealizacion) {
+        SolicitudPrueba solicitud = obtenerSolicitud(id);
+        solicitud.registrarRealizacion(fechaRealizacion);
+        return solicitud;
+    }
+
+    /** REALIZADA a CON_INFORME: lo invoca la finalización del informe (CU15). */
     public synchronized SolicitudPrueba marcarConInforme(long id) {
-        SolicitudPrueba conInforme = obtenerSolicitud(id).marcarConInforme();
-        solicitudesPorId.put(id, conInforme);
-        return conInforme;
+        return transitar(id, EstadoSolicitud.REALIZADA, EstadoSolicitud.CON_INFORME);
+    }
+
+    private SolicitudPrueba transitar(long id, EstadoSolicitud esperado, EstadoSolicitud nuevo) {
+        SolicitudPrueba solicitud = solicitudesPorId.get(id);
+        if (solicitud == null) {
+            throw new IllegalArgumentException("La solicitud no existe");
+        }
+        if (solicitud.getEstado() != esperado) {
+            throw new IllegalStateException("La solicitud no está en estado " + esperado);
+        }
+        solicitud.cambiarEstado(nuevo);
+        return solicitud;
     }
 
     private SolicitudPrueba obtenerSolicitud(long id) {
