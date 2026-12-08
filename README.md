@@ -22,10 +22,11 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | Ruta | Contenido |
 |---|---|
 | `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
-| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), estado de solicitudes (CU13) y auditoría de accesos clínicos (CU36) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), estado de solicitudes (CU13), auditoría de accesos clínicos (CU36) e informes e imágenes de pacientes (CU16) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
+| `it10/` | Realización e informes clínicos: consulta de informes e imágenes de sus pacientes con auditoría de accesos (CU16) |
 | `it12/` | Informes de ocupación de agendas (CU30) |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
@@ -84,6 +85,23 @@ mvn -pl cliente javafx:run "-Djavafx.mainClass=auditoria.AplicacionAccesosClinic
 ```
 
 El visor consulta `http://127.0.0.1:8084/accesos-clinicos` con el usuario simulado `admin-demo`. Pulsa «Consultar accesos» para ver la traza creada por la consulta HCE.
+
+### Informes e imágenes de pacientes (CU16)
+
+Desde la raíz del repositorio, prepara y arranca el servidor en una primera terminal:
+
+```powershell
+mvn -B -pl it10 -am package
+java -cp "it10\target\classes;it07\target\classes;it03\target\classes;integracion\target\classes" es.uclm.esi.iso2.informes.consulta.ServidorInformes
+```
+
+El servidor incluye datos simulados: el médico `medico-demo` tiene relación asistencial con el paciente `12345678Z`, que tiene una radiografía con el informe finalizado y dos imágenes en RIS/PACS. En una segunda terminal, arranca la pantalla JavaFX:
+
+```powershell
+mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformes"
+```
+
+La pantalla consulta `http://127.0.0.1:8086/informes` como `medico-demo`. Escribe `12345678Z` y pulsa «Consultar» para ver el informe y sus imágenes. Cada consulta queda registrada en la auditoría de accesos clínicos (D-027 y D-029).
 
 ## Flujo de trabajo con Git
 
