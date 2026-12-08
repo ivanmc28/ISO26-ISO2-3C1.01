@@ -6,24 +6,21 @@ import java.util.Objects;
 
 public class SolicitudPrueba {
     private final long id;
+    private final String idMedico;
     private final String dniPaciente;
     private final String tipoPrueba;
     private final String indicacionClinica;
     private final String justificacion;
     private final Prioridad prioridad;
-    private final EstadoSolicitud estado;
+    private volatile EstadoSolicitud estado;
     private final LocalDateTime fecha;
-    private final Instant fechaRealizacion;
+    private volatile Instant fechaRealizacion;
 
-    public SolicitudPrueba(long id, String dniPaciente, String tipoPrueba, String indicacionClinica,
-            String justificacion, Prioridad prioridad, EstadoSolicitud estado, LocalDateTime fecha) {
-        this(id, dniPaciente, tipoPrueba, indicacionClinica, justificacion, prioridad, estado, fecha, null);
-    }
-
-    SolicitudPrueba(long id, String dniPaciente, String tipoPrueba, String indicacionClinica,
-            String justificacion, Prioridad prioridad, EstadoSolicitud estado, LocalDateTime fecha,
-            Instant fechaRealizacion) {
+    public SolicitudPrueba(long id, String idMedico, String dniPaciente, String tipoPrueba,
+            String indicacionClinica, String justificacion, Prioridad prioridad, EstadoSolicitud estado,
+            LocalDateTime fecha) {
         this.id = id;
+        this.idMedico = idMedico;
         this.dniPaciente = dniPaciente;
         this.tipoPrueba = tipoPrueba;
         this.indicacionClinica = indicacionClinica;
@@ -31,22 +28,15 @@ public class SolicitudPrueba {
         this.prioridad = prioridad;
         this.estado = estado;
         this.fecha = fecha;
-        this.fechaRealizacion = fechaRealizacion;
-    }
-
-    SolicitudPrueba registrarRealizacion(Instant instante) {
-        if (estado == EstadoSolicitud.PENDIENTE) {
-            throw new IllegalStateException("La prueba carece de cita vigente");
-        }
-        if (estado != EstadoSolicitud.CITADA) {
-            throw new IllegalStateException("La prueba ya está realizada");
-        }
-        return new SolicitudPrueba(id, dniPaciente, tipoPrueba, indicacionClinica, justificacion,
-                prioridad, EstadoSolicitud.REALIZADA, fecha, Objects.requireNonNull(instante));
     }
 
     public long getId() {
         return id;
+    }
+
+    /** Identificador del médico que la solicitó, o {@code null} si no tiene médico asignado. */
+    public String getIdMedico() {
+        return idMedico;
     }
 
     public String getDniPaciente() {
@@ -77,7 +67,25 @@ public class SolicitudPrueba {
         return fecha;
     }
 
+    /** Instante en que se realizó la prueba, o {@code null} si todavía no se ha realizado. */
     public Instant getFechaRealizacion() {
         return fechaRealizacion;
+    }
+
+    void cambiarEstado(EstadoSolicitud nuevo) {
+        this.estado = nuevo;
+    }
+
+    void registrarRealizacion(Instant instante) {
+        Objects.requireNonNull(instante);
+        if (estado == EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La prueba carece de cita vigente");
+        }
+        if (estado != EstadoSolicitud.CITADA) {
+            throw new IllegalStateException("La prueba ya está realizada");
+        }
+        // La fecha se fija antes que el estado para que nadie vea REALIZADA sin fecha.
+        this.fechaRealizacion = instante;
+        this.estado = EstadoSolicitud.REALIZADA;
     }
 }

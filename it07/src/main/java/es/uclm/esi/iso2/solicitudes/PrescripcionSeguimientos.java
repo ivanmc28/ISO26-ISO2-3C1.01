@@ -91,13 +91,18 @@ public class PrescripcionSeguimientos {
     }
 
     public synchronized List<Seguimiento> activosDe(String dniPaciente) {
+        return activosConProximaRevision(dniPaciente).stream().map(SeguimientoActivo::seguimiento).toList();
+    }
+
+    /** Seguimientos activos del paciente con su próxima revisión, calculados en una única operación. */
+    public synchronized List<SeguimientoActivo> activosConProximaRevision(String dniPaciente) {
         if (dniPaciente == null) {
             return List.of();
         }
         String dni = normalizar(dniPaciente);
         return seguimientos.values().stream()
                 .filter(s -> s.dniPaciente().equals(dni))
-                .filter(s -> proximaRevision(s.id()).isPresent())
+                .flatMap(s -> proximaRevision(s.id()).map(proxima -> new SeguimientoActivo(s, proxima)).stream())
                 .toList();
     }
 

@@ -42,21 +42,22 @@ class RegistroRealizacionTest {
     @DisplayName("CP-CU17-01 · Registrar y volver a consultar")
     void registraUnaPruebaCitadaYConservaLosDatosAlConsultar() {
         SolicitudPrueba citada = solicitudes.marcarCitada(pendiente.getId());
+        assertEquals(EstadoSolicitud.CITADA, citada.getEstado());
+        assertNull(citada.getFechaRealizacion());
+        var fechaSolicitud = citada.getFecha();
 
         SolicitudPrueba realizada = registro.registrarRealizacion(citada.getId());
 
-        assertEquals(1, citada.getId());
-        assertNull(citada.getFechaRealizacion());
+        assertEquals(1, realizada.getId());
         assertEquals(EstadoSolicitud.REALIZADA, realizada.getEstado());
         assertEquals(REALIZACION, realizada.getFechaRealizacion());
-        assertEquals(citada.getFecha(), realizada.getFecha());
-        assertEquals(citada.getId(), realizada.getId());
-        assertEquals(citada.getDniPaciente(), realizada.getDniPaciente());
-        assertEquals(citada.getTipoPrueba(), realizada.getTipoPrueba());
-        assertEquals(citada.getIndicacionClinica(), realizada.getIndicacionClinica());
-        assertEquals(citada.getJustificacion(), realizada.getJustificacion());
-        assertEquals(citada.getPrioridad(), realizada.getPrioridad());
-        assertSame(realizada, solicitudes.buscarPorId(citada.getId()));
+        assertEquals(fechaSolicitud, realizada.getFecha());
+        assertEquals(DNI, realizada.getDniPaciente());
+        assertEquals("TAC", realizada.getTipoPrueba());
+        assertEquals("Control", realizada.getIndicacionClinica());
+        assertEquals("Seguimiento", realizada.getJustificacion());
+        assertEquals(Prioridad.ORDINARIO, realizada.getPrioridad());
+        assertSame(realizada, solicitudes.buscarPorId(realizada.getId()));
         assertSame(realizada, solicitudes.solicitudesDe(DNI).getFirst());
     }
 
