@@ -21,7 +21,7 @@ class RegistroCitasEnMemoriaTest {
 
     private SolicitudPrueba solicitud(long id) {
         return new SolicitudPrueba(
-                id, "12345678Z", "Resonancia",
+                id, null, "12345678Z", "Resonancia",
                 "Indicacion", "Justificacion",
                 Prioridad.values()[0],
                 EstadoSolicitud.PENDIENTE,

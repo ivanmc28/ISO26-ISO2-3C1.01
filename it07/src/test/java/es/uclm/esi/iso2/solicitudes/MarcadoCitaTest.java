@@ -25,8 +25,8 @@ class MarcadoCitaTest {
         SolicitudPruebas servicio = crearServicio();
         SolicitudPrueba pendiente = crearSolicitud(servicio);
 
-        SolicitudPrueba citada =
-                servicio.marcarCitada(pendiente.getId());
+        servicio.marcarCitada(pendiente.getId());
+        SolicitudPrueba citada = servicio.buscarPorId(pendiente.getId());
 
         assertEquals(EstadoSolicitud.CITADA, citada.getEstado());
 

@@ -37,7 +37,7 @@ class HuecosLibresConCitasTest {
 
     private SolicitudPrueba solicitud(EstadoSolicitud estado) {
         return new SolicitudPrueba(
-                1L, "12345678Z", "Resonancia",
+                1L, null, "12345678Z", "Resonancia",
                 "Indicacion", "Justificacion",
                 Prioridad.values()[0], estado,
                 LocalDateTime.of(2026, 12, 1, 10, 0));

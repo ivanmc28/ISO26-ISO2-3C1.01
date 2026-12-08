@@ -67,7 +67,8 @@ public class RegistroCitasEnMemoria {
                     solicitud, hueco, jornada,
                     huecosDisponibles, new ArrayList<>(citas.values()));
 
-            SolicitudPrueba citada = solicitudes.marcarCitada(idSolicitud);
+            solicitudes.marcarCitada(idSolicitud);
+            SolicitudPrueba citada = solicitudes.buscarPorId(idSolicitud);
             Cita nueva = new Cita(citada, hueco);
             citas.put(idSolicitud, nueva);
 
