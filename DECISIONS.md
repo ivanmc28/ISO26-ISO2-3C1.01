@@ -367,3 +367,24 @@
 **Motivo:** Partir de `develop` respeta Git Flow y no bloquea CU16 a la espera de la revisión de CU15. Copiar las clases sin cambios hace que Git las integre sin conflicto cuando llegue CU15.
 
 **Consecuencias:** Ninguna clase copiada de CU15 se modifica en `feature/CU16`. Si CU15 cambia durante su revisión, hay que volver a copiarlas. Se espera un conflicto en `it10/pom.xml`, porque CU15 y CU17 lo crean con versiones distintas (`0.2.0` y `0.1.0`) y CU16 añade la dependencia de `it03`. La versión de `it10` que fije CU16 queda pendiente del criterio de incremento del equipo. Los identificadores D-025 y D-026 están reservados por las ramas de CU15 y CU17.
+
+## D-029 · Servidor HTTP en `it10` y pantalla JavaFX en `cliente` para CU16
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El médico necesita una interfaz para consultar los informes e imágenes de sus pacientes. Las interfaces gráficas del proyecto se hacen con JavaFX, y CU12, CU13 y CU36 separan el servicio, expuesto por HTTP, de la pantalla, situada en `cliente` (D-019, D-021 y D-024).
+
+**Decisión:** Añadir a `it10` el servidor HTTP `ServidorInformes`, que expone `GET /informes` en el puerto de demostración `8086`. La operación recibe exactamente uno de estos parámetros: `paciente=DNI` o `solicitud=N`. Requiere sesión Bearer y responde con un informe por línea, con los campos codificados como formulario y un campo `imagen` por cada imagen. Los errores se traducen así:
+- `401`: sesión ausente o no válida.
+- `403`: el usuario no es médico o no tiene relación asistencial con el paciente.
+- `404`: la solicitud no existe o no tiene informe finalizado.
+- `400`: los parámetros no son válidos.
+- `405`: el método no es `GET`.
+
+Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `informes.AplicacionInformes`. La pantalla consulta por DNI, lista los informes finalizados y muestra el texto y las imágenes del informe seleccionado.
+
+**Alternativas:** Hacer la pantalla en `it10` llamando directamente a `ConsultaInformes`, o mostrar los informes en una página HTML servida por `it10`.
+
+**Motivo:** Mantener el mismo reparto entre servicio y pantalla que en CU12, CU13 y CU36 deja la interfaz desacoplada por HTTP y evita que `cliente` dependa de los módulos de iteración. Codificar el texto del informe como formulario permite transmitir saltos de línea y separadores sin romper el formato de una línea por informe.
+
+**Consecuencias:** La auditoría y el control de acceso siguen en `ConsultaInformes`, así que el servidor no añade reglas propias. `cliente` incorpora el paquete `informes`. Su incremento de versión, igual que el de `it10`, queda pendiente del criterio del equipo (D-028).
