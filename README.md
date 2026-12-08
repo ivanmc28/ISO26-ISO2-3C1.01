@@ -22,7 +22,7 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | Ruta | Contenido |
 |---|---|
 | `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
-| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), estado de solicitudes (CU13) y auditoría de accesos clínicos (CU36) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), solicitud de pruebas (CU11), estado de solicitudes (CU13) y auditoría de accesos clínicos (CU36) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
@@ -84,6 +84,17 @@ mvn -pl cliente javafx:run "-Djavafx.mainClass=auditoria.AplicacionAccesosClinic
 ```
 
 El visor consulta `http://127.0.0.1:8084/accesos-clinicos` con el usuario simulado `admin-demo`. Pulsa «Consultar accesos» para ver la traza creada por la consulta HCE.
+
+### Solicitar pruebas (CU11) y ver su estado (CU13)
+
+```powershell
+mvn -B -pl it07 -am package
+java -cp "it07\target\classes;integracion\target\classes" es.uclm.esi.iso2.solicitudes.ServidorSolicitudes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitarPrueba"   # otra terminal
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitudes"       # estado de las solicitudes
+```
+
+Las dos pantallas usan `http://127.0.0.1:8083/solicitudes` con el médico simulado `medico-demo`. El paciente de ejemplo es `12345678Z`.
 
 ## Flujo de trabajo con Git
 
