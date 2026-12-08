@@ -216,4 +216,29 @@ class PrescripcionSeguimientosTest {
         assertTrue(seguimientos.activosDe(DNI).isEmpty());
         assertTrue(seguimientos.proximaRevision(99).isEmpty());
     }
+
+    @Test
+    @DisplayName("CP12-30 activos con su próxima revisión en una sola consulta")
+    void activosConProxima() {
+        Seguimiento a = prescribir(DNI, INICIO, SEMESTRE, 2);
+        Seguimiento b = prescribir(DNI, INICIO.plusDays(10), SEMESTRE, 2);
+        prescribir(OTRO, INICIO, SEMESTRE, 2);
+        seguimientos.generarNecesidades(INICIO);
+
+        assertEquals(List.of(new SeguimientoActivo(a, INICIO.plusMonths(6)),
+                new SeguimientoActivo(b, INICIO.plusDays(10))), seguimientos.activosConProximaRevision(" 12345678z "));
+        assertTrue(seguimientos.activosConProximaRevision(null).isEmpty());
+    }
+
+    @Test
+    @DisplayName("CP12-31 el seguimiento terminado no aparece entre los activos")
+    void terminadoNoApareceConProxima() {
+        Seguimiento s = prescribir(DNI, INICIO, SEMESTRE, 1);
+        assertEquals(1, seguimientos.activosConProximaRevision(DNI).size());
+
+        seguimientos.generarNecesidades(INICIO);
+
+        assertTrue(seguimientos.activosConProximaRevision(DNI).isEmpty());
+        assertTrue(seguimientos.proximaRevision(s.id()).isEmpty());
+    }
 }

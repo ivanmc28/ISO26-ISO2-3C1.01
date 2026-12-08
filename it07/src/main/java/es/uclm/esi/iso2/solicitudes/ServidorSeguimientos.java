@@ -106,10 +106,10 @@ public final class ServidorSeguimientos {
         if (dni == null || dni.isBlank()) {
             throw new IllegalArgumentException("El DNI es obligatorio");
         }
-        String cuerpo = seguimientos.activosDe(dni).stream()
-                .map(s -> "tipoPrueba=" + codificar(s.tipoPrueba())
-                        + "&prioridad=" + s.prioridad()
-                        + "&proxima=" + seguimientos.proximaRevision(s.id()).orElseThrow())
+        String cuerpo = seguimientos.activosConProximaRevision(dni).stream()
+                .map(a -> "tipoPrueba=" + codificar(a.seguimiento().tipoPrueba())
+                        + "&prioridad=" + a.seguimiento().prioridad()
+                        + "&proxima=" + a.proximaRevision())
                 .collect(Collectors.joining("\n"));
         responder(intercambio, 200, cuerpo);
     }

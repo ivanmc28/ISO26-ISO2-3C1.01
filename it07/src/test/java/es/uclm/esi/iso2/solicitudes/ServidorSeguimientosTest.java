@@ -14,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -103,6 +104,20 @@ class ServidorSeguimientosTest {
 
         assertEquals(201, prescribir(campos).statusCode());
         assertEquals(2, seguimientos.activosDe(DNI).get(0).totalRevisiones());
+    }
+
+    @Test
+    @DisplayName("CP12-32 la consulta no falla cuando el seguimiento termina su última revisión")
+    void consultaTrasUltimaRevision() throws Exception {
+        Map<String, String> campos = validos();
+        campos.put("revisiones", "1");
+        assertEquals(201, prescribir(campos).statusCode());
+        seguimientos.generarNecesidades(LocalDate.of(2027, 2, 1));
+
+        HttpResponse<String> lista = enviar("GET", base + "?dni=" + DNI, "Bearer MEDICO", "");
+
+        assertEquals(200, lista.statusCode());
+        assertEquals("", lista.body());
     }
 
     @Test
