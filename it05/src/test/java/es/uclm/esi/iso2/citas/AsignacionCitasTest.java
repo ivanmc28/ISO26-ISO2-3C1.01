@@ -116,6 +116,50 @@ class AsignacionCitasTest {
         assertTrue(servicios.registro().avisosDe("87654321X").isEmpty());
     }
 
+    @Test
+    void cancelarDevuelveLaSolicitudAPendienteYConservaElMotivo() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = servicios.asignacion().asignar(adm, id, hueco);
+        assertThrows(IllegalArgumentException.class, () -> servicios.cancelar(adm, id, " "));
+        assertThrows(AccesoDenegadoException.class, () -> servicios.cancelar(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), id, "Viaje"));
+        assertEquals(cita, servicios.registro().buscar(id).orElseThrow());
+        servicios.cancelar(adm, id, " Viaje ");
+        assertThrows(IllegalStateException.class, () -> servicios.cancelar(adm, id, "Duplicada"));
+        var pendiente = solicitudes.buscarPorId(id);
+        assertEquals(EstadoSolicitud.PENDIENTE, pendiente.getEstado());
+        assertEquals(cita.solicitud().getDniPaciente(), pendiente.getDniPaciente());
+        assertEquals(cita.solicitud().getTipoPrueba(), pendiente.getTipoPrueba());
+        assertEquals(cita.solicitud().getPrioridad(), pendiente.getPrioridad());
+        assertEquals(cita.solicitud().getFecha(), pendiente.getFecha());
+        assertTrue(servicios.registro().buscar(id).isEmpty());
+        assertEquals(java.util.List.of(hueco), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.Cancelacion(cita, "Viaje")),
+                servicios.registro().cancelaciones());
+        var reasignada = servicios.asignacion().asignar(adm, id, hueco);
+        servicios.cancelar(adm, id, "Enfermedad");
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.Cancelacion(cita, "Viaje"),
+                new RegistroCitasEnMemoria.Cancelacion(reasignada, "Enfermedad")),
+                servicios.registro().cancelaciones());
+    }
+
+    @Test
+    void cancelarConsultaElEstadoVigenteAntesDeLiberarElHueco() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = servicios.asignacion().asignar(adm, id, hueco);
+        var pendiente = solicitudes.devolverAPendiente(id);
+
+        assertThrows(IllegalStateException.class, () -> servicios.cancelar(adm, id, "Viaje"));
+        assertSame(pendiente, solicitudes.buscarPorId(id));
+        assertSame(cita, servicios.registro().buscar(id).orElseThrow());
+        assertTrue(servicios.consulta().consultarDisponibles(adm, "m1", FECHA).isEmpty());
+        assertTrue(servicios.registro().cancelaciones().isEmpty());
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,

@@ -99,6 +99,11 @@ public final class ServiciosCitas {
         }
     }
 
+    public void cancelar(UsuarioAutenticado usuario, long idSolicitud, String motivo) {
+        Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
+        registro.cancelar(solicitudes, idSolicitud, motivo);
+    }
+
     public AsignacionCitas asignacion() {
         return asignacion;
     }
