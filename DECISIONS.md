@@ -335,3 +335,17 @@
 **Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
 
 **Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
+
+## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
+
+**Fecha:** 09/12 · It. 10 · Acta: pendiente
+
+**Contexto:** CU18 se implementa en el módulo `it10`, que solo existe en `feature/CU16`. El PR de CU16 sigue abierto y no hay fecha prevista para integrarlo en `develop`. Según Git Flow, las ramas `feature/` deben salir de `develop`.
+
+**Decisión:** Crear `feature/CU18` desde `develop` y copiar literalmente de `feature/CU16`, sin modificarlos, el `pom.xml` raíz (la línea `<module>it10</module>`), `it10/pom.xml` y el contrato `AccesoAsistencial`, como se hizo en D-028. El código de CU18 va en el paquete `es.uclm.esi.iso2.informes.incidencias` y no modifica ninguna clase de CU15 ni de CU16.
+
+**Alternativas:** Esperar a que se integre CU16 para crear la rama desde `develop`, o crear `feature/CU18` desde `feature/CU16`.
+
+**Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
+
+**Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).
