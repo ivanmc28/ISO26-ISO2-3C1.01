@@ -146,7 +146,7 @@ class AplicacionSeguimientosTest {
         private Map<String, String> enviados;
 
         ClienteControlado() {
-            super(URI.create("http://127.0.0.1:8086/seguimientos"), "medico");
+            super(URI.create("http://127.0.0.1:8088/seguimientos"), "medico");
         }
 
         @Override
