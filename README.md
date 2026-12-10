@@ -26,7 +26,7 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
-| `it12/` | Informes de ocupación de agendas (CU30) |
+| `it12/` | Informes de ocupación de agendas (CU30), con su servidor HTTP y pantalla JavaFX en `cliente/informes` |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
 | `.github/` | Plantilla de issues y workflow de integración continua |
@@ -61,6 +61,16 @@ mvn -pl cliente javafx:run                                                      
 ```
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
+
+### Informe de ocupación de agendas (CU30)
+
+```powershell
+mvn -B -pl it12 -am package
+java -cp "it12\target\classes;integracion\target\classes" es.uclm.esi.iso2.informes.ServidorInformes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformesOcupacion"    # otra terminal
+```
+
+La pantalla consulta `http://127.0.0.1:8085/informes/ocupacion` con el usuario simulado `administrativo-demo` (personal administrativo). El servidor trae tres agendas de demostración con franjas en las dos semanas anteriores y posteriores al día de hoy. «Exportar CSV» guarda el informe mostrado.
 
 ### Visor de auditoría de accesos clínicos (CU36)
 
