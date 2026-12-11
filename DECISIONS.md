@@ -363,3 +363,17 @@
 **Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
 
 **Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).
+
+## D-031 · Ciclo de vida y trazabilidad de los informes de pruebas
+
+**Fecha:** 07/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El CU15 exige que los informes se creen sobre pruebas realizadas, se guarden como borrador hasta su finalización y conserven el rastro de cualquier modificación posterior. El CU16 necesita recuperar el informe correspondiente a la misma prueba y al mismo paciente.
+
+**Decisión:** Mantener un informe por solicitud, identificado mediante `idSolicitud`. Un médico con acceso asistencial puede guardar y retomar el borrador mientras la solicitud está en `REALIZADA`. El borrador admite guardados vacíos o parciales y el informe usa un único campo de texto clínico. Al finalizar, el texto debe contener algún carácter distinto de espacio en blanco y la solicitud pasa a `CON_INFORME` en la misma operación. El CU16 consulta la versión finalizada vigente. Un médico con acceso asistencial puede corregirla mediante una operación que conserva la versión anterior completa y registra su identidad, la fecha y hora y el motivo de la corrección.
+
+**Alternativas:** Dividir el contenido en campos clínicos obligatorios o reservar las correcciones al autor del informe.
+
+**Motivo:** El identificador compartido permite recuperar el informe desde la prueba registrada por el CU17. Un único campo cubre la redacción que describe la ficha. Las correcciones por médicos con acceso asistencial permiten mantener el informe actualizado y conservar quién cambió qué, cuándo y por qué.
+
+**Consecuencias:** El CU15 reutiliza el registro de solicitudes de `it07` y debe guardar la finalización y el cambio de estado como una sola operación. Las correcciones mantienen el estado `CON_INFORME`. El CU16 recupera la versión finalizada vigente mediante el mismo `idSolicitud`. El contrato se documenta en la [issue #45](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/45).

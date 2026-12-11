@@ -1,11 +1,13 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 public class SolicitudPruebas {
     private final ServicioPacientes servicioPacientes;
@@ -86,21 +88,28 @@ public class SolicitudPruebas {
     }
 
     /** PENDIENTE a CITADA: lo invocará la asignación de citas (CU23). */
-    public synchronized void marcarCitada(long id) {
-        transitar(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
+    public synchronized SolicitudPrueba marcarCitada(long id) {
+        return transitar(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
     }
 
-    /** CITADA a REALIZADA: lo invocará el registro de la realización de la prueba. */
-    public synchronized void marcarRealizada(long id) {
-        transitar(id, EstadoSolicitud.CITADA, EstadoSolicitud.REALIZADA);
+    /** CITADA a REALIZADA con la fecha y hora actuales. */
+    public synchronized SolicitudPrueba marcarRealizada(long id) {
+        return registrarRealizacion(id, Instant.now());
     }
 
-    /** REALIZADA a CON_INFORME: lo invocará el registro del informe. */
-    public synchronized void marcarConInforme(long id) {
-        transitar(id, EstadoSolicitud.REALIZADA, EstadoSolicitud.CON_INFORME);
+    /** CITADA a REALIZADA, registrando el instante en que se realizó la prueba (CU17). */
+    public synchronized SolicitudPrueba registrarRealizacion(long id, Instant fechaRealizacion) {
+        SolicitudPrueba solicitud = obtenerSolicitud(id);
+        solicitud.registrarRealizacion(fechaRealizacion);
+        return solicitud;
     }
 
-    private void transitar(long id, EstadoSolicitud esperado, EstadoSolicitud nuevo) {
+    /** REALIZADA a CON_INFORME: lo invoca la finalización del informe (CU15). */
+    public synchronized SolicitudPrueba marcarConInforme(long id) {
+        return transitar(id, EstadoSolicitud.REALIZADA, EstadoSolicitud.CON_INFORME);
+    }
+
+    private SolicitudPrueba transitar(long id, EstadoSolicitud esperado, EstadoSolicitud nuevo) {
         SolicitudPrueba solicitud = solicitudesPorId.get(id);
         if (solicitud == null) {
             throw new IllegalArgumentException("La solicitud no existe");
@@ -109,6 +118,18 @@ public class SolicitudPruebas {
             throw new IllegalStateException("La solicitud no está en estado " + esperado);
         }
         solicitud.cambiarEstado(nuevo);
+        return solicitud;
+    }
+
+    private SolicitudPrueba obtenerSolicitud(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El identificador de la solicitud debe ser positivo");
+        }
+        SolicitudPrueba solicitud = solicitudesPorId.get(id);
+        if (solicitud == null) {
+            throw new NoSuchElementException("Solicitud inexistente");
+        }
+        return solicitud;
     }
 
     private static void exigirTexto(String valor, String mensaje) {
