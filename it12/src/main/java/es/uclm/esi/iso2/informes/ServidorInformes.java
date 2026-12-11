@@ -21,15 +21,25 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-/** CU30: informe de ocupación de agendas para el personal administrativo. */
+/**
+ * Informes de gestión para el personal administrativo: ocupación de agendas (CU30), tiempos de espera
+ * (CU31) y cancelaciones (CU32).
+ */
 public final class ServidorInformes {
     private static final String RUTA = "/informes/ocupacion";
+    private static final String RUTA_ESPERAS = "/informes/esperas";
 
-    private final InformeOcupacion informe;
+    /** Genera la respuesta de un informe a partir de la consulta de la petición. */
+    private interface Generador {
+        Respuesta generar(String consulta);
+    }
+
+    private record Respuesta(String tipo, String cuerpo, String fichero) {
+    }
+
     private final ServicioSso sso;
 
-    private ServidorInformes(InformeOcupacion informe, ServicioSso sso) {
-        this.informe = Objects.requireNonNull(informe);
+    private ServidorInformes(ServicioSso sso) {
         this.sso = Objects.requireNonNull(sso);
     }
 
@@ -38,9 +48,26 @@ public final class ServidorInformes {
         SsoSimulado sso = new SsoSimulado();
         sso.registrar("administrativo-demo",
                 new UsuarioAutenticado("adm-01", "Personal administrativo", Rol.ADMINISTRATIVO));
-        List<DatosAgenda> agendas = demostracion(LocalDate.now());
-        HttpServer servidor = iniciar(8085, new InformeOcupacion(() -> agendas), sso);
-        System.out.println("Informe de ocupación: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
+        LocalDate hoy = LocalDate.now();
+        List<DatosAgenda> agendas = demostracion(hoy);
+        List<SolicitudEspera> solicitudes = solicitudesDemostracion(hoy);
+        HttpServer servidor = iniciar(8085, new InformeOcupacion(() -> agendas),
+                new InformeTiemposEspera(() -> solicitudes), sso);
+        String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
+        System.out.println("Informe de ocupación: " + base + RUTA);
+        System.out.println("Informe de tiempos de espera: " + base + RUTA_ESPERAS);
+    }
+
+    /** Solicitudes de demostración del último mes: unas con cita y otras todavía en espera. */
+    static List<SolicitudEspera> solicitudesDemostracion(LocalDate hoy) {
+        String[] tipos = {"TAC", "Resonancia", "Ecografía"};
+        List<SolicitudEspera> solicitudes = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            LocalDate pedida = hoy.minusDays(30L - i);
+            LocalDate cita = i % 4 == 3 ? null : pedida.plusDays(3L + (i * 7L) % 12);
+            solicitudes.add(new SolicitudEspera("S-" + (i + 1), tipos[i % tipos.length], pedida, cita));
+        }
+        return List.copyOf(solicitudes);
     }
 
     /** Tres agendas con franjas de 30 minutos durante las dos semanas anteriores y posteriores a {@code hoy}. */
@@ -62,17 +89,28 @@ public final class ServidorInformes {
     }
 
     static HttpServer iniciar(int puerto, InformeOcupacion informe, ServicioSso sso) throws IOException {
-        ServidorInformes web = new ServidorInformes(informe, sso);
+        return iniciar(puerto, informe, new InformeTiemposEspera(List::of), sso);
+    }
+
+    static HttpServer iniciar(int puerto, InformeOcupacion ocupacion, InformeTiemposEspera esperas,
+            ServicioSso sso) throws IOException {
+        Objects.requireNonNull(ocupacion);
+        Objects.requireNonNull(esperas);
+        ServidorInformes web = new ServidorInformes(sso);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
-        servidor.createContext(RUTA, web::atender);
+        servidor.createContext(RUTA, i -> web.atender(i, RUTA, "informes de ocupación",
+                consulta -> ocupacion(ocupacion, consulta)));
+        servidor.createContext(RUTA_ESPERAS, i -> web.atender(i, RUTA_ESPERAS, "informes de tiempos de espera",
+                consulta -> esperas(esperas, consulta)));
         servidor.start();
         return servidor;
     }
 
-    private void atender(HttpExchange intercambio) throws IOException {
+    private void atender(HttpExchange intercambio, String ruta, String informe, Generador generador)
+            throws IOException {
         try (intercambio) {
             try {
-                if (!RUTA.equals(intercambio.getRequestURI().getPath())) {
+                if (!ruta.equals(intercambio.getRequestURI().getPath())) {
                     responder(intercambio, 404, "text/plain", "Página no encontrada");
                     return;
                 }
@@ -84,10 +122,15 @@ public final class ServidorInformes {
                 UsuarioAutenticado usuario = autenticar(intercambio);
                 if (usuario.rol() != Rol.ADMINISTRATIVO) {
                     responder(intercambio, 403, "text/plain",
-                            "Solo el personal administrativo puede generar informes de ocupación");
+                            "Solo el personal administrativo puede generar " + informe);
                     return;
                 }
-                generar(intercambio);
+                Respuesta respuesta = generador.generar(intercambio.getRequestURI().getRawQuery());
+                if (respuesta.fichero() != null) {
+                    intercambio.getResponseHeaders().set("Content-Disposition",
+                            "attachment; filename=\"" + respuesta.fichero() + "\"");
+                }
+                responder(intercambio, 200, respuesta.tipo(), respuesta.cuerpo());
             } catch (AutenticacionException error) {
                 intercambio.getResponseHeaders().set("WWW-Authenticate", "Bearer");
                 responder(intercambio, 401, "text/plain", error.getMessage());
@@ -97,26 +140,40 @@ public final class ServidorInformes {
         }
     }
 
-    private void generar(HttpExchange intercambio) throws IOException {
-        String consulta = intercambio.getRequestURI().getRawQuery();
-        String formato = valor(consulta, "formato");
-        if (formato != null && !"csv".equals(formato)) {
-            throw new IllegalArgumentException("El formato no es válido");
-        }
+    private static Respuesta ocupacion(InformeOcupacion informe, String consulta) {
+        boolean csv = csv(consulta);
         List<OcupacionAgenda> filas = informe.generar(fecha(valor(consulta, "desde"), "inicial"),
                 fecha(valor(consulta, "hasta"), "final"));
-        if ("csv".equals(formato)) {
-            intercambio.getResponseHeaders().set("Content-Disposition",
-                    "attachment; filename=\"ocupacion-agendas.csv\"");
-            responder(intercambio, 200, "text/csv", informe.exportarCsv(filas));
-            return;
+        if (csv) {
+            return new Respuesta("text/csv", informe.exportarCsv(filas), "ocupacion-agendas.csv");
         }
         String cuerpo = filas.stream()
                 .map(o -> "id=" + codificar(o.id()) + "&nombre=" + codificar(o.nombre())
                         + "&franjas=" + o.franjasTotales() + "&ocupadas=" + o.franjasOcupadas()
                         + "&porcentaje=" + String.format(Locale.ROOT, "%.2f", o.porcentaje()))
                 .collect(Collectors.joining("\n"));
-        responder(intercambio, 200, "text/plain", cuerpo);
+        return new Respuesta("text/plain", cuerpo, null);
+    }
+
+    private static Respuesta esperas(InformeTiemposEspera informe, String consulta) {
+        boolean csv = csv(consulta);
+        ResultadoEsperas r = informe.generar(fecha(valor(consulta, "desde"), "inicial"),
+                fecha(valor(consulta, "hasta"), "final"), valor(consulta, "tipo"));
+        if (csv) {
+            return new Respuesta("text/csv", informe.exportarCsv(r), "tiempos-espera.csv");
+        }
+        return new Respuesta("text/plain", "solicitudes=" + r.solicitudes() + "&conCita=" + r.conCita()
+                + "&medio=" + String.format(Locale.ROOT, "%.2f", r.medioDias()) + "&maximo=" + r.maximoDias(),
+                null);
+    }
+
+    /** {@code true} si se pide el CSV; cualquier otro formato es un error. */
+    private static boolean csv(String consulta) {
+        String formato = valor(consulta, "formato");
+        if (formato != null && !"csv".equals(formato)) {
+            throw new IllegalArgumentException("El formato no es válido");
+        }
+        return formato != null;
     }
 
     private static LocalDate fecha(String valor, String cual) {
