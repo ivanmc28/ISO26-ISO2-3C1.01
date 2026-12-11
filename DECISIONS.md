@@ -350,6 +350,20 @@
 
 **Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
 
+## D-026 · Integrar la realización de pruebas con solicitudes y citas
+
+**Fecha:** 07/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El CU17 exige una cita previa y que el estado y la fecha y hora de realización sigan disponibles al volver a consultar la prueba. CU23 ya actualiza la solicitud a `CITADA` en `it07` al asignar la cita en su rama de desarrollo.
+
+**Decisión:** Crear `it10` con el nombre Maven «Realización e informes clínicos». El servicio del CU17 usará el registro compartido de solicitudes de `it07`. Ese registro aplicará como una sola operación la transición de `CITADA` a `REALIZADA` y guardará la fecha y hora de realización junto a la solicitud.
+
+**Alternativas:** Guardar el estado de realización en un registro independiente de `it10` y combinar ambos registros en cada consulta.
+
+**Motivo:** La asignación, la realización y la consulta usan el mismo identificador y comparten el estado de la solicitud. Una única actualización conserva juntos el estado y su fecha y protege el registro frente a intentos simultáneos.
+
+**Consecuencias:** `it10` empieza en `0.1.0-SNAPSHOT` y depende de `it07`. CU23 debe marcar `CITADA` al guardar la cita y CU25 debe retirar ese estado al cancelar la cita vigente. Citas y realización compartirán la instancia del registro y la sincronización de sus transiciones. La prueba integrada de asignar y realizar se ejecutará al reunir ambas implementaciones. El contrato se documenta en el apartado «Contratos e interfaces» de la [issue #47](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/47).
+
 ## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
 
 **Fecha:** 09/12 · It. 10 · Acta: pendiente
