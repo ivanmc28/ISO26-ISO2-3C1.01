@@ -336,7 +336,35 @@
 
 **Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
 
-## D-025 · Ciclo de vida y trazabilidad de los informes de pruebas
+## D-025 · Servidor HTTP y pantalla JavaFX del informe de ocupación (CU30)
+
+**Fecha:** 08/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU30 se adelantó a la v0.1.0 solo con el cálculo del informe (`InformeOcupacion` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX.
+
+**Decisión:** Añadir a `it12` el servidor HTTP `ServidorInformes` en `/informes/ocupacion` (puerto 8085, solo `Rol.ADMINISTRATIVO`, con `formato=csv` para la exportación), autenticado con el SSO simulado de `integracion:0.1.0`. El cliente HTTP y la pantalla JavaFX van en `cliente`, en el paquete `informes`, igual que en D-019 y D-024.
+
+**Alternativas:** Que la pantalla calcule el informe llamando directamente a `it12`, sin servidor.
+
+**Motivo:** Se mantiene el patrón cliente-servidor del resto de pantallas y el control de acceso por rol queda en el servidor.
+
+**Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
+
+## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
+
+**Fecha:** 09/12 · It. 10 · Acta: pendiente
+
+**Contexto:** CU18 se implementa en el módulo `it10`, que solo existe en `feature/CU16`. El PR de CU16 sigue abierto y no hay fecha prevista para integrarlo en `develop`. Según Git Flow, las ramas `feature/` deben salir de `develop`.
+
+**Decisión:** Crear `feature/CU18` desde `develop` y copiar literalmente de `feature/CU16`, sin modificarlos, el `pom.xml` raíz (la línea `<module>it10</module>`), `it10/pom.xml` y el contrato `AccesoAsistencial`, como se hizo en D-028. El código de CU18 va en el paquete `es.uclm.esi.iso2.informes.incidencias` y no modifica ninguna clase de CU15 ni de CU16.
+
+**Alternativas:** Esperar a que se integre CU16 para crear la rama desde `develop`, o crear `feature/CU18` desde `feature/CU16`.
+
+**Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
+
+**Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).
+
+## D-031 · Ciclo de vida y trazabilidad de los informes de pruebas
 
 **Fecha:** 07/12 · It. 10 · Acta: pendiente
 
