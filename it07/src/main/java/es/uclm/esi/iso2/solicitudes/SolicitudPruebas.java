@@ -29,10 +29,10 @@ public class SolicitudPruebas {
     /** Registra una solicitud pendiente a nombre del médico indicado ({@code null} si no tiene médico). */
     public synchronized SolicitudPrueba solicitar(String idMedico, String dniPaciente, String tipoPrueba,
             String indicacionClinica, String justificacion, Prioridad prioridad) {
-        exigirTexto(dniPaciente, "El DNI del paciente");
-        exigirTexto(tipoPrueba, "El tipo de prueba");
-        exigirTexto(indicacionClinica, "La indicación clínica");
-        exigirTexto(justificacion, "La justificación");
+        exigirTexto(dniPaciente, "El DNI del paciente es obligatorio");
+        exigirTexto(tipoPrueba, "El tipo de prueba es obligatorio");
+        exigirTexto(indicacionClinica, "La indicación clínica es obligatoria");
+        exigirTexto(justificacion, "La justificación es obligatoria");
         if (prioridad == null) {
             throw new IllegalArgumentException("La prioridad es obligatoria");
         }
@@ -132,9 +132,9 @@ public class SolicitudPruebas {
         return solicitud;
     }
 
-    private static void exigirTexto(String valor, String campo) {
+    private static void exigirTexto(String valor, String mensaje) {
         if (valor == null || valor.isBlank()) {
-            throw new IllegalArgumentException(campo + " es obligatorio");
+            throw new IllegalArgumentException(mensaje);
         }
     }
 }

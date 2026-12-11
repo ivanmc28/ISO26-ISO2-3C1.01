@@ -20,6 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -165,10 +166,84 @@ class ServidorSolicitudesTest {
     @Test
     @DisplayName("CP13-18 método y ruta")
     void metodoYRuta() throws Exception {
-        HttpResponse<String> metodo = enviar("POST", base, "Bearer MEDICO");
+        HttpResponse<String> metodo = enviar("PUT", base, "Bearer MEDICO");
         assertEquals(405, metodo.statusCode());
-        assertEquals("GET", metodo.headers().firstValue("Allow").orElse(""));
+        assertEquals("GET, POST", metodo.headers().firstValue("Allow").orElse(""));
         assertEquals(405, enviar("DELETE", base, "Bearer MEDICO").statusCode());
         assertEquals(404, enviar("GET", base + "/otra", "Bearer MEDICO").statusCode());
+    }
+
+    private static final String FORMULARIO = "dni=12345678z&tipoPrueba=TAC+de+t%C3%B3rax"
+            + "&indicacion=Dolor+tor%C3%A1cico&justificacion=Descartar+embolia&prioridad=PREFERENTE";
+
+    private HttpResponse<String> solicitarPorWeb(String formulario, String autorizacion) throws Exception {
+        HttpRequest.Builder peticion = HttpRequest.newBuilder(URI.create(base))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(formulario));
+        if (autorizacion != null) {
+            peticion.header("Authorization", autorizacion);
+        }
+        return http.send(peticion.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    @DisplayName("CP11-10 el médico registra una solicitud preferente a su nombre")
+    void registraSolicitud() throws Exception {
+        HttpResponse<String> r = solicitarPorWeb(FORMULARIO, "Bearer MEDICO");
+
+        assertEquals(201, r.statusCode());
+        assertEquals("id=1&estado=PENDIENTE", r.body());
+        SolicitudPrueba guardada = solicitudes.buscarPorId(1);
+        assertEquals("MEDICO", guardada.getIdMedico());
+        assertEquals(DNI, guardada.getDniPaciente());
+        assertEquals("TAC de tórax", guardada.getTipoPrueba());
+        assertEquals("Dolor torácico", guardada.getIndicacionClinica());
+        assertEquals("Descartar embolia", guardada.getJustificacion());
+        assertEquals(Prioridad.PREFERENTE, guardada.getPrioridad());
+        assertEquals(1, lineas(enviar("GET", base, "Bearer MEDICO")).size());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "dni, El DNI del paciente es obligatorio",
+        "tipoPrueba, El tipo de prueba es obligatorio",
+        "indicacion, La indicación clínica es obligatoria",
+        "justificacion, La justificación es obligatoria",
+        "prioridad, La prioridad es obligatoria"})
+    @DisplayName("CP11-11 cada campo es obligatorio y no se registra nada")
+    void camposObligatorios(String campo, String mensaje) throws Exception {
+        String formulario = FORMULARIO.replaceAll(campo + "=[^&]*", campo + "=");
+
+        HttpResponse<String> r = solicitarPorWeb(formulario, "Bearer MEDICO");
+
+        assertEquals(400, r.statusCode());
+        assertEquals(mensaje, r.body());
+        assertEquals(List.of(), solicitudes.solicitudesDe(DNI));
+    }
+
+    @Test
+    @DisplayName("CP11-12 prioridad no válida y paciente que no está de alta")
+    void prioridadYPaciente() throws Exception {
+        HttpResponse<String> prioridad = solicitarPorWeb(FORMULARIO.replace("PREFERENTE", "ALTA"), "Bearer MEDICO");
+        assertEquals(400, prioridad.statusCode());
+        assertEquals("La prioridad no es válida", prioridad.body());
+
+        HttpResponse<String> paciente = solicitarPorWeb(FORMULARIO.replace("12345678z", "00000000T"),
+                "Bearer MEDICO");
+        assertEquals(409, paciente.statusCode());
+        assertEquals("El paciente no está dado de alta", paciente.body());
+        assertEquals(List.of(), solicitudes.solicitudesDe(DNI));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Rol.class, mode = EnumSource.Mode.EXCLUDE, names = "MEDICO")
+    @DisplayName("CP11-13 solo un médico con sesión puede solicitar pruebas")
+    void soloMedicosSolicitan(Rol rol) throws Exception {
+        HttpResponse<String> r = solicitarPorWeb(FORMULARIO, "Bearer " + rol.name());
+        assertEquals(403, r.statusCode());
+        assertEquals("Solo un médico puede solicitar pruebas", r.body());
+
+        assertEquals(401, solicitarPorWeb(FORMULARIO, null).statusCode());
+        assertEquals(List.of(), solicitudes.solicitudesDe(DNI));
     }
 }

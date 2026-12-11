@@ -1,6 +1,8 @@
 package solicitudes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -20,6 +22,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 class ClienteSolicitudesTest {
     private final AtomicReference<String> autorizacion = new AtomicReference<>();
     private final AtomicReference<String> consulta = new AtomicReference<>();
+    private final AtomicReference<String> metodo = new AtomicReference<>();
+    private final AtomicReference<String> formulario = new AtomicReference<>();
     private volatile int codigo = 200;
     private volatile String cuerpo = "";
     private HttpServer servidor;
@@ -32,6 +36,8 @@ class ClienteSolicitudesTest {
             try (intercambio) {
                 autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
                 consulta.set(String.valueOf(intercambio.getRequestURI().getRawQuery()));
+                metodo.set(intercambio.getRequestMethod());
+                formulario.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                 byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
                 intercambio.sendResponseHeaders(codigo, bytes.length == 0 ? -1 : bytes.length);
                 if (bytes.length > 0) {
@@ -95,5 +101,36 @@ class ClienteSolicitudesTest {
         assertEquals(403, denegado.codigo());
         assertEquals(cuerpo, denegado.mensaje());
         assertEquals(List.of(), denegado.solicitudes());
+    }
+
+    @Test
+    @DisplayName("CP11-14 envía el formulario con la sesión y da el número de la solicitud")
+    void solicitar() throws Exception {
+        codigo = 201;
+        cuerpo = "id=7&estado=PENDIENTE";
+
+        var respuesta = cliente.solicitar(" 12345678Z ", "TAC de tórax", "Dolor & fiebre", "Descartar embolia",
+                "PREFERENTE").get(5, TimeUnit.SECONDS);
+
+        assertTrue(respuesta.registrada());
+        assertEquals("Solicitud registrada con el número 7 (pendiente)", respuesta.mensaje());
+        assertEquals("POST", metodo.get());
+        assertEquals("Bearer medico", autorizacion.get());
+        assertEquals("dni=12345678Z&tipoPrueba=TAC+de+t%C3%B3rax&indicacion=Dolor+%26+fiebre"
+                + "&justificacion=Descartar+embolia&prioridad=PREFERENTE", formulario.get());
+    }
+
+    @Test
+    @DisplayName("CP11-14 un rechazo del servidor llega con su mensaje y los nulos viajan vacíos")
+    void solicitudRechazada() throws Exception {
+        codigo = 409;
+        cuerpo = "El paciente no está dado de alta";
+
+        var respuesta = cliente.solicitar("00000000T", "RM", "a", "b", null).get(5, TimeUnit.SECONDS);
+
+        assertFalse(respuesta.registrada());
+        assertEquals(409, respuesta.codigo());
+        assertEquals(cuerpo, respuesta.mensaje());
+        assertTrue(formulario.get().endsWith("&prioridad="));
     }
 }

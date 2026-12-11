@@ -17,7 +17,7 @@ import javafx.stage.Stage;
 
 public class AplicacionSolicitudes extends Application {
 
-    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8083/solicitudes");
+    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8087/solicitudes");
     private static final String TODOS = "Todos";
 
     private final ClienteSolicitudes cliente;
