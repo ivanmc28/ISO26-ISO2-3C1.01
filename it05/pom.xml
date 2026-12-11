@@ -1,9 +1,9 @@
-﻿<project>
+<project>
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.3.0-SNAPSHOT</version>
+    <version>0.3.0</version>
   </parent>
   <artifactId>it05</artifactId>
   <version>0.2.0-SNAPSHOT</version>
@@ -11,12 +11,12 @@
 <dependency>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>agendas</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 <dependency>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>it07</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 </dependency>
 <dependency>
     <groupId>es.uclm.esi.iso2</groupId>
