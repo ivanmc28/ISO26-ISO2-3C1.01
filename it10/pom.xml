@@ -3,7 +3,7 @@
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.3.0-SNAPSHOT</version>
+    <version>0.3.0</version>
   </parent>
   <artifactId>it10</artifactId>
   <version>0.2.0</version>
@@ -12,7 +12,7 @@
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
       <artifactId>it07</artifactId>
-      <version>0.2.0-SNAPSHOT</version>
+      <version>0.2.0</version>
     </dependency>
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
@@ -22,7 +22,7 @@
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
       <artifactId>it03</artifactId>
-      <version>0.2.0-SNAPSHOT</version>
+      <version>0.2.0</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
