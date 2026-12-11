@@ -43,7 +43,7 @@ class ServidorInformesEsperasTest {
                 new SolicitudEspera("S-4", "TAC", LocalDate.of(2027, 1, 11), null),
                 new SolicitudEspera("S-5", "TAC", LocalDate.of(2027, 1, 12), LocalDate.of(2027, 1, 13)));
         servidor = ServidorInformes.iniciar(0, new InformeOcupacion(List::of),
-                new InformeTiemposEspera(() -> solicitudes), sso);
+                new InformeTiemposEspera(() -> solicitudes), new InformeCancelaciones(List::of), sso);
         base = "http://127.0.0.1:" + servidor.getAddress().getPort() + "/informes/esperas";
     }
 
