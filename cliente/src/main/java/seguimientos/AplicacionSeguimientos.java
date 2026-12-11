@@ -24,7 +24,7 @@ import javafx.stage.Stage;
 
 public class AplicacionSeguimientos extends Application {
 
-    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8082/seguimientos");
+    private static final URI URI_POR_DEFECTO = URI.create("http://127.0.0.1:8088/seguimientos");
     private final ClienteSeguimientos cliente;
 
     public AplicacionSeguimientos() {

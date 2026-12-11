@@ -1,4 +1,4 @@
-# Decisiones del proyecto
+﻿# Decisiones del proyecto
 
 ## D-001 · Crear el proyecto en Maven
 
@@ -298,7 +298,7 @@
 **Motivo:** El patrón decorador (`HceAuditada`) respeta el principio abierto/cerrado sin modificar `integracion:0.1.0`, garantiza que todo acceso autorizado o denegado a la HCE quede registrado, y situar la vista de revisión en `cliente` mantiene la coherencia con D-011 y D-019.
 
 **Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
-## D-023 · Aplicar el procedimiento docente de cierre de releases
+## D-022 · Aplicar el procedimiento docente de cierre de releases
 
 **Fecha:** 07/12 · It. pendiente · Acta: pendiente
 
@@ -311,3 +311,55 @@
 **Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
 
 **Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
+## D-023 · Replanificación por retraso de 3 días en CU23
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+
+**Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
+
+**Motivo:** Priorizar la calidad del producto y el cumplimiento de la definición de terminado (implementación completa, pruebas unitarias y de interfaz con cobertura superior al 75 % y documentación actualizada) frente a un cierre parcial que introduciría deuda técnica.
+
+**Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
+## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
+**Fecha:** 07/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
+
+**Decisión:** Añadir a `SolicitudPrueba` el identificador del médico solicitante, tomado del usuario autenticado por el SSO simulado de `integracion`. El estado avanza solo en el orden PENDIENTE → CITADA → REALIZADA → CON_INFORME mediante `marcarCitada`, `marcarRealizada` y `marcarConInforme` de `SolicitudPruebas`, que invocarán los casos de uso de citas, realización e informes. La consulta y el servidor HTTP `/solicitudes` (solo `Rol.MEDICO`) van en `it07` y la pantalla JavaFX con filtro, en `cliente`, igual que en D-019 para CU12.
+
+**Alternativas:** Filtrar las solicitudes por paciente en lugar de por médico, o dejar los estados fijos hasta que existan los casos de uso que los cambian.
+
+**Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
+
+**Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
+
+## D-025 · Servidor HTTP y pantalla JavaFX del informe de ocupación (CU30)
+
+**Fecha:** 08/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU30 se adelantó a la v0.1.0 solo con el cálculo del informe (`InformeOcupacion` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX.
+
+**Decisión:** Añadir a `it12` el servidor HTTP `ServidorInformes` en `/informes/ocupacion` (puerto 8085, solo `Rol.ADMINISTRATIVO`, con `formato=csv` para la exportación), autenticado con el SSO simulado de `integracion:0.1.0`. El cliente HTTP y la pantalla JavaFX van en `cliente`, en el paquete `informes`, igual que en D-019 y D-024.
+
+**Alternativas:** Que la pantalla calcule el informe llamando directamente a `it12`, sin servidor.
+
+**Motivo:** Se mantiene el patrón cliente-servidor del resto de pantallas y el control de acceso por rol queda en el servidor.
+
+**Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
+
+## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
+
+**Fecha:** 09/12 · It. 10 · Acta: pendiente
+
+**Contexto:** CU18 se implementa en el módulo `it10`, que solo existe en `feature/CU16`. El PR de CU16 sigue abierto y no hay fecha prevista para integrarlo en `develop`. Según Git Flow, las ramas `feature/` deben salir de `develop`.
+
+**Decisión:** Crear `feature/CU18` desde `develop` y copiar literalmente de `feature/CU16`, sin modificarlos, el `pom.xml` raíz (la línea `<module>it10</module>`), `it10/pom.xml` y el contrato `AccesoAsistencial`, como se hizo en D-028. El código de CU18 va en el paquete `es.uclm.esi.iso2.informes.incidencias` y no modifica ninguna clase de CU15 ni de CU16.
+
+**Alternativas:** Esperar a que se integre CU16 para crear la rama desde `develop`, o crear `feature/CU18` desde `feature/CU16`.
+
+**Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
+
+**Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).

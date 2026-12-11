@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.3.0-SNAPSHOT</version>
+    <version>0.3.0</version>
     <packaging>pom</packaging>
     <url>https://example.org/radiodiagnostico</url>
     <distributionManagement>
@@ -11,7 +11,7 @@
             <url>file:///tmp/radiodiagnostico-sitio</url>
         </site>
     </distributionManagement>
-    <modules>
+     <modules>
         <module>servidor</module>
         <module>cliente</module>
         <module>integracion</module>
@@ -20,6 +20,8 @@
         <module>it12</module>
         <module>it07</module>
         <module>it05</module>
+        <module>it11</module>
+        <module>it10</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

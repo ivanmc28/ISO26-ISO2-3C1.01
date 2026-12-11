@@ -46,7 +46,7 @@ public final class ServidorSeguimientos {
         sso.registrar("medico-demo", new UsuarioAutenticado("medico-01", "Médico", Rol.MEDICO));
         PrescripcionSeguimientos seguimientos =
                 new PrescripcionSeguimientos(pacientes, new SolicitudPruebas(pacientes));
-        HttpServer servidor = iniciar(8082, seguimientos, sso, Clock.systemDefaultZone());
+        HttpServer servidor = iniciar(8088, seguimientos, sso, Clock.systemDefaultZone());
         Executors.newSingleThreadScheduledExecutor()
                 .scheduleAtFixedRate(() -> seguimientos.generarNecesidades(LocalDate.now()), 1, 1, TimeUnit.DAYS);
         System.out.println("Servicio de seguimientos: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
@@ -106,10 +106,10 @@ public final class ServidorSeguimientos {
         if (dni == null || dni.isBlank()) {
             throw new IllegalArgumentException("El DNI es obligatorio");
         }
-        String cuerpo = seguimientos.activosDe(dni).stream()
-                .map(s -> "tipoPrueba=" + codificar(s.tipoPrueba())
-                        + "&prioridad=" + s.prioridad()
-                        + "&proxima=" + seguimientos.proximaRevision(s.id()).orElseThrow())
+        String cuerpo = seguimientos.activosConProximaRevision(dni).stream()
+                .map(a -> "tipoPrueba=" + codificar(a.seguimiento().tipoPrueba())
+                        + "&prioridad=" + a.seguimiento().prioridad()
+                        + "&proxima=" + a.proximaRevision())
                 .collect(Collectors.joining("\n"));
         responder(intercambio, 200, cuerpo);
     }
