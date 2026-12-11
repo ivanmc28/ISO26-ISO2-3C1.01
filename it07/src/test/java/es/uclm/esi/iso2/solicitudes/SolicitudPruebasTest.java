@@ -120,4 +120,20 @@ class SolicitudPruebasTest {
     void servicioDePacientesObligatorio() {
         assertThrows(IllegalArgumentException.class, () -> new SolicitudPruebas(null));
     }
+
+    @Test
+    void permiteCancelarUnaCitaYNoCancelarUnaSolicitudPendiente() {
+        SolicitudPrueba solicitud = solicitudes.solicitar(
+                "12345678Z", "TAC", "Indic", "Justif", Prioridad.URGENTE);
+
+        assertThrows(IllegalStateException.class,
+                () -> solicitudes.marcarCancelada(solicitud.getId()));
+
+        solicitudes.marcarCitada(solicitud.getId());
+        solicitudes.marcarCancelada(solicitud.getId());
+
+        assertEquals(EstadoSolicitud.CANCELADA, solicitud.getEstado());
+        assertThrows(IllegalStateException.class,
+                () -> solicitudes.marcarRealizada(solicitud.getId()));
+    }
 }
