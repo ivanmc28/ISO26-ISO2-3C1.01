@@ -202,7 +202,7 @@
 
 ## D-015 · Modificar todos los datos del paciente, incluido el DNI
 
-**Fecha:** 23/11 · It. 4 · Acta: pendiente
+**Fecha:** 23/11 · It. 4 · Acta: 07/12
 
 **Contexto:** CU21 permite corregir y actualizar una ficha. Los pacientes se localizan mediante su DNI, que debe ser único.
 
@@ -216,7 +216,7 @@
 
 ## D-016 · Mantener la estructura Maven de admisión para CU22
 
-**Fecha:** 03/12 · It. 4 · Acta: pendiente
+**Fecha:** 03/12 · It. 4 · Acta: 07/12
 
 **Contexto:** El issue #26 sitúa CU22 en la iteración 4 e indica el módulo `it04`. En el repositorio, CU20 y CU21 ya se reparten entre `servidor` y `cliente`, y ambos usan el mismo flujo de admisión.
 
@@ -228,10 +228,9 @@
 
 **Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
 
-**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
 ## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
 
-**Fecha:** 04/12 · It. 4 · Acta: pendiente
+**Fecha:** 04/12 · It. 4 · Acta: 07/12
 
 **Contexto:** La `v0.1.0` se publicó el 30/11 como hito intermedio de la iteración 4 e incluyó CU20. Con CU21 y CU22 integrados en `develop`, se completa el alcance previsto de Pacientes. `develop` también incorpora CU35 de Auditoría. Las iteraciones 2 y 3 tienen casos de uso pendientes.
 
@@ -245,7 +244,7 @@
 
 ## D-018 · Ubicación de CU33 en servidor y cliente (Iteración 2)
 
-**Fecha:** 04/12 · It. 2 · Acta: pendiente
+**Fecha:** 04/12 · It. 2 · Acta: 07/12
 
 **Contexto:** El issue de CU33 sitúa el caso de uso en la iteración 2 e indica el módulo `it02` conforme a D-005. Sin embargo, CU34 (el otro caso de uso de la iteración 2, según D-004 y D-009) ya se encuentra implementado en `servidor` y `cliente` con interfaz gráfica JavaFX (D-012) y comunicación HTTP autenticada.
 
@@ -255,10 +254,12 @@
 
 **Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
 
+**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
+
 
 ## D-019 · Reparto de CU12 entre it07 y cliente
 
-**Fecha:** 04/12 · It. 7 · Acta: pendiente
+**Fecha:** 04/12 · It. 7 · Acta: 07/12
 
 **Contexto:** CU12 pertenece a la iteración 7 (`it07`). Las interfaces gráficas del proyecto son JavaFX y el equipo las reúne en el módulo `cliente`, que habla con el servidor por HTTP.
 
@@ -273,7 +274,7 @@
 
 ## D-020 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
 
-**Fecha:** 17/11 · It. 8 · Acta: pendiente
+**Fecha:** 17/11 · It. 8 · Acta: 07/12
 
 **Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
 
@@ -287,7 +288,7 @@
 
 ## D-021 · Registro inmutable, decorador HCE y visor JavaFX de accesos clínicos (CU36)
 
-**Fecha:** 07/12 · It. 3 · Acta: pendiente
+**Fecha:** 07/12 · It. 3 · Acta: 07/12
 
 **Contexto:** El RF36 exige registrar cada acceso a datos clínicos, permitir consultarlo por paciente y usuario sin posibilidad de borrar registros, y facilitar su revisión al administrador. El módulo `it03` ya contiene CU35 (`auditoria`).
 
@@ -300,7 +301,7 @@
 **Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
 ## D-022 · Aplicar el procedimiento docente de cierre de releases
 
-**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+**Fecha:** 07/12 · It. pendiente · Acta: 07/12
 
 **Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
 
@@ -312,11 +313,11 @@
 
 **Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
 ## D-023 · Replanificación por retraso de 3 días en CU23
-**Fecha:** 07/12 · It. 3 · Acta: pendiente
+**Fecha:** 07/12 · It. 5 · Acta: 07/12
 
-**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 5.
 
-**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 5, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
 
 **Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
 
@@ -324,7 +325,7 @@
 
 **Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
 ## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
-**Fecha:** 07/12 · It. 7 · Acta: pendiente
+**Fecha:** 07/12 · It. 7 · Acta: 07/12
 
 **Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
 
