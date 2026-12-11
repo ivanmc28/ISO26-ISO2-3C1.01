@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 import pacientes.RegistroPacientes;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 public class AsignacionCitas {
 
@@ -21,6 +22,7 @@ public class AsignacionCitas {
     private final HuecosLibres huecosLibres;
     private final RegistroCitasEnMemoria citas;
     private final VinculosEspera vinculosEspera;
+    private final BiConsumer<Hueco, String> comprobarTipo;
 
     public AsignacionCitas(
             RegistroPacientes pacientes,
@@ -38,7 +40,13 @@ public class AsignacionCitas {
             HuecosLibres huecosLibres,
             RegistroCitasEnMemoria citas,
             VinculosEspera vinculosEspera) {
+        this(pacientes, solicitudes, jornadas, huecosLibres, citas, vinculosEspera, (hueco, tipo) -> {});
+    }
 
+    AsignacionCitas(RegistroPacientes pacientes, SolicitudPruebas solicitudes, ServicioJornadas jornadas,
+            HuecosLibres huecosLibres, RegistroCitasEnMemoria citas, VinculosEspera vinculosEspera,
+            BiConsumer<Hueco, String> comprobarTipo) {
+        this.comprobarTipo = comprobarTipo;
         this.pacientes = Objects.requireNonNull(pacientes);
         this.solicitudes = Objects.requireNonNull(solicitudes);
         this.jornadas = Objects.requireNonNull(jornadas);
@@ -97,12 +105,13 @@ public class AsignacionCitas {
                     ).orElseThrow(() ->
                             new IllegalStateException("Jornada inexistente"));
 
-                    List<Hueco> disponibles = huecosLibres.huecosLibres(
-                            hueco.idMedico(), hueco.fecha());
-
-                    return citas.asignarDesdeSolicitud(
-                            solicitudes, idSolicitud, hueco,
-                            jornada, disponibles);
+                    synchronized (citas) {
+                        comprobarTipo.accept(hueco, solicitud.getTipoPrueba());
+                        List<Hueco> disponibles = huecosLibres.huecosLibres(
+                                hueco.idMedico(), hueco.fecha());
+                        return citas.asignarDesdeSolicitud(
+                                solicitudes, idSolicitud, hueco, jornada, disponibles);
+                    }
                 }
         );
     }
