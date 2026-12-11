@@ -228,6 +228,7 @@
 
 **Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
 
+**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
 ## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
 
 **Fecha:** 04/12 · It. 4 · Acta: pendiente
@@ -241,3 +242,96 @@
 **Motivo:** La release identifica la primera versión del producto que reúne todo el alcance de Pacientes y permite publicar el avance de Auditoría ya integrado.
 
 **Consecuencias:** El producto pasa a `0.2.0`. Los módulos `cliente` y `servidor` pasan a `1.2.0` con CU21 y CU22. El módulo `it03` publica su primera versión, `0.1.0`, con CU35. Se prepara `release/0.2.0`, se integra mediante PR en `main` y se publica la Release de GitHub con la etiqueta `v0.2.0`. La planificación registra el cierre de la iteración 4 y la publicación de CU35. Las iteraciones 2 y 3 siguen abiertas hasta completar y verificar su alcance.
+
+## D-018 · Ubicación de CU33 en servidor y cliente (Iteración 2)
+
+**Fecha:** 04/12 · It. 2 · Acta: pendiente
+
+**Contexto:** El issue de CU33 sitúa el caso de uso en la iteración 2 e indica el módulo `it02` conforme a D-005. Sin embargo, CU34 (el otro caso de uso de la iteración 2, según D-004 y D-009) ya se encuentra implementado en `servidor` y `cliente` con interfaz gráfica JavaFX (D-012) y comunicación HTTP autenticada.
+
+**Decisión:** Implementar CU33 en los módulos existentes `servidor` (paquetes `configuracion` y `configuracion.web`) y `cliente` (paquete `configuracion`), manteniendo el patrón cliente HTTP + JavaFX y reutilizando `ServicioSso` del módulo `integracion`.
+
+**Alternativas:** Crear un módulo Maven `it02` independiente para CU33 y trasladar o dejar separado CU34.
+
+**Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
+
+
+## D-019 · Reparto de CU12 entre it07 y cliente
+
+**Fecha:** 04/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU12 pertenece a la iteración 7 (`it07`). Las interfaces gráficas del proyecto son JavaFX y el equipo las reúne en el módulo `cliente`, que habla con el servidor por HTTP.
+
+**Decisión:** Las reglas de seguimiento y el servidor HTTP van en `it07`, con la autenticación SSO simulada de `integracion`. La pantalla JavaFX va en `cliente`. `it07` pasa a `0.2.0-SNAPSHOT` y `cliente` a `1.3.0-SNAPSHOT`.
+
+**Alternativas:** Poner la pantalla en `it07` y añadirle las dependencias de JavaFX.
+
+**Motivo:** Se mantiene el patrón ya usado en admisión y en roles y permisos.
+
+**Consecuencias:** El alta de pacientes se simula en `it07` hasta integrar el registro de Admisión. Los datos de los seguimientos se guardan en memoria. La planificación prevé la iteración 7 del 05/12 al 07/12 y CU12 se empieza el 04/12, dentro del solapamiento que permite D-013.
+
+
+## D-020 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
+
+**Fecha:** 17/11 · It. 8 · Acta: pendiente
+
+**Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
+
+**Decisión:** CU23 y CU24 comprobarán los solapamientos mediante una regla compartida y respetarán la jornada del médico. CU26 gestionará las jornadas y rechazará cambios que dejen citas activas fuera del horario o eliminen una jornada con citas activas. Las operaciones rechazadas conservarán el estado anterior.
+
+**Alternativas:** Concentrar la comprobación de solapamientos en CU26.
+
+**Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
+
+**Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
+
+## D-021 · Registro inmutable, decorador HCE y visor JavaFX de accesos clínicos (CU36)
+
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El RF36 exige registrar cada acceso a datos clínicos, permitir consultarlo por paciente y usuario sin posibilidad de borrar registros, y facilitar su revisión al administrador. El módulo `it03` ya contiene CU35 (`auditoria`).
+
+**Decisión:** Ampliar `it03` (`0.2.0-SNAPSHOT`, con dependencia de `integracion:0.1.0`) con el contrato `AuditoriaAccesosClinicos`, el registro inmutable `RegistroAccesoClinico`, el servicio *append-only* `ServicioAuditoriaAccesos`, el decorador `HceAuditada` sobre `ServicioHce` y el servidor HTTP `ServidorAccesosClinicos` en `/accesos-clinicos` (solo `Rol.ADMINISTRADOR` en `GET`, rechazo `405` a `DELETE`/`PUT`). Añadir en `cliente` el cliente HTTP `ClienteAccesosClinicos` y la pantalla JavaFX de solo lectura `AplicacionAccesosClinicos`.
+
+**Alternativas:** Integrar el registro de accesos directamente dentro de `HceSimulada` en `integracion` o implementar la interfaz de revisión en HTML dentro de `it03`.
+
+**Motivo:** El patrón decorador (`HceAuditada`) respeta el principio abierto/cerrado sin modificar `integracion:0.1.0`, garantiza que todo acceso autorizado o denegado a la HCE quede registrado, y situar la vista de revisión en `cliente` mantiene la coherencia con D-011 y D-019.
+
+**Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
+## D-022 · Aplicar el procedimiento docente de cierre de releases
+
+**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
+
+**Decisión:** Aplicar el procedimiento de la diapositiva «Cómo cerrar una release» a cada cierre. Tras publicar una release desde `main`, integrar su rama en `develop` y abrir un segundo PR desde una rama `chore/` para avanzar el POM padre y las referencias al padre a la siguiente versión `-SNAPSHOT`.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
+
+**Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
+## D-023 · Replanificación por retraso de 3 días en CU23
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+
+**Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
+
+**Motivo:** Priorizar la calidad del producto y el cumplimiento de la definición de terminado (implementación completa, pruebas unitarias y de interfaz con cobertura superior al 75 % y documentación actualizada) frente a un cierre parcial que introduciría deuda técnica.
+
+**Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
+## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
+**Fecha:** 07/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
+
+**Decisión:** Añadir a `SolicitudPrueba` el identificador del médico solicitante, tomado del usuario autenticado por el SSO simulado de `integracion`. El estado avanza solo en el orden PENDIENTE → CITADA → REALIZADA → CON_INFORME mediante `marcarCitada`, `marcarRealizada` y `marcarConInforme` de `SolicitudPruebas`, que invocarán los casos de uso de citas, realización e informes. La consulta y el servidor HTTP `/solicitudes` (solo `Rol.MEDICO`) van en `it07` y la pantalla JavaFX con filtro, en `cliente`, igual que en D-019 para CU12.
+
+**Alternativas:** Filtrar las solicitudes por paciente en lugar de por médico, o dejar los estados fijos hasta que existan los casos de uso que los cambian.
+
+**Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
+
+**Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.

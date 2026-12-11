@@ -4,17 +4,20 @@ import java.time.LocalDateTime;
 
 public class SolicitudPrueba {
     private final long id;
+    private final String idMedico;
     private final String dniPaciente;
     private final String tipoPrueba;
     private final String indicacionClinica;
     private final String justificacion;
     private final Prioridad prioridad;
-    private final EstadoSolicitud estado;
+    private volatile EstadoSolicitud estado;
     private final LocalDateTime fecha;
 
-    public SolicitudPrueba(long id, String dniPaciente, String tipoPrueba, String indicacionClinica,
-            String justificacion, Prioridad prioridad, EstadoSolicitud estado, LocalDateTime fecha) {
+    public SolicitudPrueba(long id, String idMedico, String dniPaciente, String tipoPrueba,
+            String indicacionClinica, String justificacion, Prioridad prioridad, EstadoSolicitud estado,
+            LocalDateTime fecha) {
         this.id = id;
+        this.idMedico = idMedico;
         this.dniPaciente = dniPaciente;
         this.tipoPrueba = tipoPrueba;
         this.indicacionClinica = indicacionClinica;
@@ -26,6 +29,11 @@ public class SolicitudPrueba {
 
     public long getId() {
         return id;
+    }
+
+    /** Identificador del médico que la solicitó, o {@code null} si no tiene médico asignado. */
+    public String getIdMedico() {
+        return idMedico;
     }
 
     public String getDniPaciente() {
@@ -54,5 +62,9 @@ public class SolicitudPrueba {
 
     public LocalDateTime getFecha() {
         return fecha;
+    }
+
+    void cambiarEstado(EstadoSolicitud nuevo) {
+        this.estado = nuevo;
     }
 }

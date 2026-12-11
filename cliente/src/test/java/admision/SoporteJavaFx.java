@@ -5,13 +5,13 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import javafx.application.Platform;
 
-final class SoporteJavaFx {
+public final class SoporteJavaFx {
     private static boolean iniciado;
 
     private SoporteJavaFx() {
     }
 
-    static synchronized void iniciar() throws Exception {
+    public static synchronized void iniciar() throws Exception {
         if (iniciado) {
             return;
         }
@@ -27,7 +27,7 @@ final class SoporteJavaFx {
         iniciado = true;
     }
 
-    static void ejecutar(Runnable accion) throws Exception {
+    public static void ejecutar(Runnable accion) throws Exception {
         FutureTask<Void> tarea = new FutureTask<>(accion, null);
         Platform.runLater(tarea);
         tarea.get(5, TimeUnit.SECONDS);
