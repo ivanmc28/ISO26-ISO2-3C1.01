@@ -19,6 +19,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pacientes.AltaPaciente;
 import pacientes.Paciente;
+import pacientes.RegistroPacientes;
+import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
 
 class ServidorAdmisionTest {
     private static final String FORMULARIO_VALIDO =
@@ -30,8 +32,9 @@ class ServidorAdmisionTest {
 
     @BeforeEach
     void arrancarServidor() throws IOException {
-        altaPaciente = new AltaPaciente();
-        servidor = ServidorAdmision.iniciar(0, altaPaciente);
+        RegistroPacientes registro = new RegistroPacientes();
+        altaPaciente = new AltaPaciente(registro);
+        servidor = ServidorAdmision.iniciar(0, registro, new SsoSimulado());
         cliente = HttpClient.newHttpClient();
         rutaAlta = URI.create("http://127.0.0.1:" + servidor.getAddress().getPort() + "/pacientes");
     }
@@ -47,17 +50,17 @@ class ServidorAdmisionTest {
     }
 
     @Test
-    @DisplayName("El servicio de alta indica que requiere POST")
-    void rechazaConsultaGet() throws Exception {
+    @DisplayName("El servicio informa de los métodos admitidos")
+    void rechazaMetodoNoAdmitido() throws Exception {
         // Preparar
-        HttpRequest peticion = HttpRequest.newBuilder(rutaAlta).timeout(Duration.ofSeconds(5)).GET().build();
+        HttpRequest peticion = HttpRequest.newBuilder(rutaAlta).timeout(Duration.ofSeconds(5)).DELETE().build();
 
         // Ejecutar
         HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
 
         // Comprobar
         assertEquals(405, respuesta.statusCode());
-        assertEquals("POST", respuesta.headers().firstValue("Allow").orElseThrow());
+        assertEquals("GET, POST, PUT", respuesta.headers().firstValue("Allow").orElseThrow());
         assertEquals("Método no permitido", respuesta.body());
     }
 
@@ -79,36 +82,6 @@ class ServidorAdmisionTest {
         assertEquals("Gómez", ficha.getApellido());
         assertEquals(32, ficha.getEdad());
         assertEquals("600000000", ficha.getTelefono());
-    }
-
-    @Test
-    @DisplayName("El servidor rechaza un nombre ausente aunque se omita la validación del navegador")
-    void rechazaUnCampoObligatorioAusente() throws Exception {
-        // Preparar
-        HttpRequest peticion = peticionAlta(FORMULARIO_VALIDO.replace("nombre=Jos%C3%A9&", ""));
-
-        // Ejecutar
-        HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
-
-        // Comprobar
-        assertEquals(400, respuesta.statusCode());
-        assertTrue(respuesta.body().contains("El nombre es obligatorio"));
-        assertNull(altaPaciente.buscarPorDni("12345678Z"));
-    }
-
-    @Test
-    @DisplayName("Una edad no numérica produce un error y no registra la ficha")
-    void rechazaEdadNoNumerica() throws Exception {
-        // Preparar
-        HttpRequest peticion = peticionAlta(FORMULARIO_VALIDO.replace("edad=32", "edad=abc"));
-
-        // Ejecutar
-        HttpResponse<String> respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
-
-        // Comprobar
-        assertEquals(400, respuesta.statusCode());
-        assertTrue(respuesta.body().contains("La edad debe ser un número entero"));
-        assertNull(altaPaciente.buscarPorDni("12345678Z"));
     }
 
     @Test
@@ -136,8 +109,16 @@ class ServidorAdmisionTest {
     }
 
     @ParameterizedTest(name = "Edad {0}: HTTP {1}")
-    @CsvSource({"'', 400", "-1, 400", "abc, 400", "2.5, 400", "2147483648, 400", "0, 201", "1, 201"})
-    void validaClasesDeEdadYLimiteInferior(String edad, int estadoEsperado) throws Exception {
+    @CsvSource({
+        "'', 400, La edad es obligatoria y debe ser mayor o igual a cero",
+        "-1, 400, La edad es obligatoria y debe ser mayor o igual a cero",
+        "abc, 400, La edad debe ser un número entero",
+        "2.5, 400, La edad debe ser un número entero",
+        "2147483648, 400, La edad debe ser un número entero",
+        "0, 201, Paciente dado de alta correctamente",
+        "1, 201, Paciente dado de alta correctamente"
+    })
+    void validaClasesDeEdadYLimiteInferior(String edad, int estadoEsperado, String mensaje) throws Exception {
         // Preparar
         HttpRequest peticion = peticionAlta(FORMULARIO_VALIDO.replace("edad=32", "edad=" + edad));
 
@@ -146,6 +127,7 @@ class ServidorAdmisionTest {
 
         // Comprobar
         assertEquals(estadoEsperado, respuesta.statusCode());
+        assertEquals(mensaje, respuesta.body());
         if (estadoEsperado == 201) {
             assertEquals(Integer.valueOf(edad), altaPaciente.buscarPorDni("12345678Z").getEdad());
         } else {

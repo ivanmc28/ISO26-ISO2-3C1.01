@@ -38,7 +38,7 @@
 
 ## D-004 · Varios casos de uso por iteración
 
-**Fecha:** 09/11 · It. 0 · Acta: pendiente
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
 
 **Contexto:** D-003 fija 1 RF = 1 CU. El enunciado recomienda además 1 CU = 1 iteración, pero no lo exige. Con 41 casos de uso, seguir ese 1:1 daría 41 iteraciones, y la práctica se entrega el 15/12.
 
@@ -52,7 +52,7 @@
 
 ## D-005 · Un módulo Maven por iteración
 
-**Fecha:** 09/11 · It. 0 · Acta: pendiente
+**Fecha:** 09/11 · It. 0 · Acta: 09/11
 
 **Contexto:** D-002 definió dos módulos (`servidor` y `cliente`), pero el enunciado pide que cada iteración genere un componente, es decir, un módulo Maven.
 
@@ -92,37 +92,9 @@
 
 **Consecuencias:** El plan de gestión de calidad define métricas y actividades de control para esas seis características. Se derivan requisitos no funcionales adicionales a los R1 a R6 actuales.
 
-
-## D-009 · Reparto de los casos de uso
-
-**Fecha:** 12/11 · It. 0 · Acta: pendiente
-
-**Contexto:** Hay 41 casos de uso en 13 iteraciones y hay que asignarlos a las 6 personas del equipo con un issue cada uno (#9).
-
-**Decisión:** Cada persona lleva 7 casos de uso, menos el coordinador, que lleva 6 porque se encarga de las entregas y los merges a `main`. Cada iteración tiene un responsable de módulo; solo las iteraciones 8 y 9 se reparten entre dos personas. El reparto está en `docs/reparto-casos-de-uso.md`.
-
-**Alternativas:** Repartir por rol; dar iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
-
-**Motivo:** Que la carga sea parecida y que todos tengan trabajo al principio y al final.
-
-**Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
-
-## D-010 · CU23 se hace antes que CU11
-
-**Fecha:** 12/11 · It. 0 · Acta: pendiente
-
-**Contexto:** En la planificación, asignar citas (CU23, iteración 5) va antes que solicitar pruebas (CU11, iteración 7), pero para dar una cita hace falta una solicitud.
-
-**Decisión:** No se cambia el orden. En la iteración 5 las solicitudes se simulan con datos de prueba y en la 7 se sustituyen por las reales.
-
-**Alternativas:** Adelantar la iteración 7.
-
-**Motivo:** Cambiar el orden obligaría a rehacer fechas y costes ya aprobados en D-006.
-
-**Consecuencias:** Al llegar a la iteración 7 hay que revisar las pruebas de la iteración 5.
 ## D-008 · Centralizar los informes de pruebas en el POM principal
 
-**Fecha:** 16/11 · It. pendiente · Acta: pendiente
+**Fecha:** 16/11 · It. pendiente · Acta: 30/11
 
 **Contexto:** La práctica S.04.02 requiere informes HTML de pruebas y cobertura para `cliente` y `servidor`, accesibles desde un sitio local.
 
@@ -134,9 +106,25 @@
 
 **Consecuencias:** `mvn clean install site site:stage` prepara el sitio local en `target/staging` con los informes de cada módulo.
 
+
+## D-009 · Reparto de los casos de uso
+
+**Fecha:** 12/11 · It. 0 · Acta: 30/11
+
+**Contexto:** Hay 41 casos de uso en 13 iteraciones y hay que asignarlos a las 6 personas del equipo con un issue cada uno (#9).
+
+**Decisión:** Cada persona lleva 7 casos de uso, menos el coordinador, que lleva 6 porque se encarga de las entregas y los merges a `main`. Cada iteración tiene un responsable de módulo; solo las iteraciones 8 y 9 se reparten entre dos personas. El reparto está en `docs/reparto-casos-de-uso.md`.
+
+**Alternativas:** Repartir por rol; dar iteraciones enteras, que deja cargas de 6 a 8 casos de uso.
+
+**Motivo:** Que la carga sea parecida y que todos tengan trabajo al principio y al final.
+
+**Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
+
+
 ## D-009 · Formulario web para el alta de pacientes
 
-**Fecha:** 16/11 · It. 1 · Acta: pendiente
+**Fecha:** 16/11 · It. 4 · Acta: 30/11
 
 **Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
 
@@ -148,9 +136,23 @@
 
 **Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
 
+## D-010 · CU23 se hace antes que CU11
+
+**Fecha:** 12/11 · It. 5 y 7 · Acta: 30/11
+
+**Contexto:** En la planificación, asignar citas (CU23, iteración 5) va antes que solicitar pruebas (CU11, iteración 7), pero para dar una cita hace falta una solicitud.
+
+**Decisión:** No se cambia el orden. En la iteración 5 las solicitudes se simulan con datos de prueba y en la 7 se sustituyen por las reales.
+
+**Alternativas:** Adelantar la iteración 7.
+
+**Motivo:** Cambiar el orden obligaría a rehacer fechas y costes ya aprobados en D-006.
+
+**Consecuencias:** Al llegar a la iteración 7 hay que revisar las pruebas de la iteración 5.
+
 ## D-011 · Interfaz JavaFX para el alta de pacientes
 
-**Fecha:** 23/11 · It. pendiente · Acta: pendiente
+**Fecha:** 23/11 · It. 4 · Acta: 30/11
 
 **Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
 
@@ -163,9 +165,188 @@
 **Consecuencias:** Crear la pantalla JavaFX, adaptar su conexión con el servidor y actualizar las pruebas y la documentación del CU20. Queda pendiente aclarar con los profesores cómo se aplica el acceso web mencionado en el enunciado.
 
 ## D-012 · Interfaz JavaFX para gestión de roles y permisos (CU34)
-**Fecha:** 25/11 · It. 2
+**Fecha:** 25/11 · It. 2 · Acta: 30/11
 **Contexto:** La issue #70 requiere sustituir el formulario HTML de roles y permisos por una interfaz gráfica JavaFX conectada con el servicio.
 **Decisión:** Implementar `ClienteRolesPermisos` y `AplicacionRolesPermisos` en el módulo `cliente` comunicándose por HTTP con `ServidorSeguridad`, eliminar `roles-permisos.html` y verificar la interfaz con JUnit 6 y Monocle.
 **Alternativas:** Acoplar directamente el módulo `cliente` a las clases de `servidor`.
 **Motivo:** Mantener la separación de procesos y el mismo patrón cliente HTTP + JavaFX utilizado en admisión (`ClienteAltaPacientes` y `AplicacionAdmision`).
 **Consecuencias:** Permite gestionar roles y permisos desde JavaFX manteniendo intacta la lógica de negocio y la API HTTP del servidor.
+
+## D-013 · Actualizar la planificación y adelantar la primera release
+
+**Fecha:** 30/11 · It. 4 · Acta: 30/11
+
+**Contexto:** La planificación anterior no reflejaba el trabajo en paralelo. El CU20 ya estaba en marcha antes de que hubiera actividad en la iteración de auditoría, y también se adelantaron casos de uso de solicitudes, agendas e informes. El Trabajo teórico 1 situaba la release 0.1.0 al cierre de Elaboración y todavía no se ha publicado una versión en `main`.
+
+**Decisión:** Adoptamos la planificación revisada del 30/11. Permitimos el solapamiento entre iteraciones cuando sus tareas puedan avanzar de forma independiente o los contratos necesarios estén definidos. Fijamos el cierre previsto de Elaboración para el 04/12, el de Construcción para el 11/12 y el de Transición para el 14/12, con entrega el 15/12. Adelantamos la release 0.1.0 a un hito intermedio de la iteración 4, con fecha objetivo del 30/11 y publicación tras verificar el incremento.
+
+**Alternativas:** Ejecutar todas las iteraciones de forma estrictamente secuencial. Esperar al cierre de Elaboración para publicar la primera release, como se había previsto en el Trabajo teórico 1.
+
+**Motivo:** La nueva planificación refleja el avance real y permite que el trabajo de pacientes y el de auditoría progresen en paralelo donde sus dependencias lo permitan. Adelantar la primera release permite fijar en `main` una versión reproducible y empezar a registrar qué casos de uso y versiones de los módulos contiene cada entrega.
+
+**Consecuencias:** Se actualiza la planificación de la wiki y se enlaza esta decisión en las iteraciones afectadas. La 0.1.0 se prepara en `release/0.1.0` desde un commit verificado de `develop`. Tras integrar el PR en `main`, se etiqueta el commit con `v0.1.0` y se publica la Release con los casos de uso y las versiones de los módulos incluidos. El POM padre identifica el producto como `0.1.0`. Según D-005, los módulos conservan su numeración propia. `cliente` y `servidor` se cierran en `1.1.0` porque incorporan CU34 además de CU20. `integracion`, `it07` e `it12` se cierran en `0.1.0` como primera versión de esos módulos. Las fechas reales de cierre se registran por iteración cuando se completa y verifica su alcance.
+
+## D-014 · Mantener la agrupación de los casos de uso adelantados
+
+**Fecha:** 30/11 · It. 4 · Acta: 30/11
+
+**Contexto:** Parte del trabajo avanzó antes de las fechas de inicio que fija la planificación revisada. CU20, CU11 y CU30 ya se incluyeron en `v0.1.0`. CU14, CU26 y CU27 tenían avances en la rama de agendas, y CU10 en su rama de seguimiento.
+
+**Decisión:** Mantener cada caso de uso en la iteración funcional a la que está asignado, conforme a D-004. La tabla de planificación recoge las fechas previstas del calendario revisado en la columna «Inicio», con una referencia a esta decisión para el trabajo adelantado.
+
+**Alternativas:** Crear una iteración anterior que agrupe los casos de uso adelantados y dejar sus iteraciones actuales con el trabajo restante.
+
+**Motivo:** La agrupación funcional mantiene juntos los casos de uso relacionados y facilita seguir la evolución del módulo. Agrupar por fecha mezclaría solicitudes, agendas, seguimiento e informes.
+
+**Consecuencias:** Los adelantos quedan documentados en los issues, PR y commits correspondientes. La versión `v0.1.0` sigue vinculada a los casos de uso que incluye. El fin real de una iteración se anota al completar y verificar todo su alcance.
+
+## D-015 · Modificar todos los datos del paciente, incluido el DNI
+
+**Fecha:** 23/11 · It. 4 · Acta: pendiente
+
+**Contexto:** CU21 permite corregir y actualizar una ficha. Los pacientes se localizan mediante su DNI, que debe ser único.
+
+**Decisión:** Permitir modificar DNI, nombre, apellido, edad y teléfono. La operación identifica la ficha por su DNI actual. Un cambio de DNI actualiza también la clave con la que se recupera el paciente.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** Permitir corregir cualquiera de los datos registrados, incluidos errores en el documento de identidad.
+
+**Consecuencias:** Comprobar que el paciente existe, reutilizar las validaciones del alta e impedir un DNI perteneciente a otro paciente. Ante un rechazo se conserva la ficha original. Añadir pruebas de búsqueda por el nuevo DNI y de ausencia por el anterior.
+
+## D-016 · Mantener la estructura Maven de admisión para CU22
+
+**Fecha:** 03/12 · It. 4 · Acta: pendiente
+
+**Contexto:** El issue #26 sitúa CU22 en la iteración 4 e indica el módulo `it04`. En el repositorio, CU20 y CU21 ya se reparten entre `servidor` y `cliente`, y ambos usan el mismo flujo de admisión.
+
+**Decisión:** Implementar CU22 en los módulos existentes. Las reglas de baja y la operación HTTP irán en `servidor`. La pantalla JavaFX y el cliente HTTP irán en `cliente`. CU22 conserva su asignación a la iteración 4 en la planificación.
+
+**Alternativas:** Crear un módulo Maven `it04` y trasladar allí el conjunto de funcionalidades de admisión para aplicar D-005 a esta iteración.
+
+**Motivo:** La baja actúa sobre el mismo registro de pacientes que el alta y la modificación. Mantener el reparto actual permite reutilizar ese registro, la búsqueda por DNI y la aplicación JavaFX sin reorganizar los casos de uso ya integrados.
+
+**Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
+
+**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
+## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
+
+**Fecha:** 04/12 · It. 4 · Acta: pendiente
+
+**Contexto:** La `v0.1.0` se publicó el 30/11 como hito intermedio de la iteración 4 e incluyó CU20. Con CU21 y CU22 integrados en `develop`, se completa el alcance previsto de Pacientes. `develop` también incorpora CU35 de Auditoría. Las iteraciones 2 y 3 tienen casos de uso pendientes.
+
+**Decisión:** Publicar la `v0.2.0` como release de cierre de la iteración 4 desde un incremento verificado de `develop`. La release incorpora CU21 y CU22 de la iteración 4 y CU35 de la iteración 3.
+
+**Alternativas:** Pendientes de documentar en el acta.
+
+**Motivo:** La release identifica la primera versión del producto que reúne todo el alcance de Pacientes y permite publicar el avance de Auditoría ya integrado.
+
+**Consecuencias:** El producto pasa a `0.2.0`. Los módulos `cliente` y `servidor` pasan a `1.2.0` con CU21 y CU22. El módulo `it03` publica su primera versión, `0.1.0`, con CU35. Se prepara `release/0.2.0`, se integra mediante PR en `main` y se publica la Release de GitHub con la etiqueta `v0.2.0`. La planificación registra el cierre de la iteración 4 y la publicación de CU35. Las iteraciones 2 y 3 siguen abiertas hasta completar y verificar su alcance.
+
+## D-018 · Ubicación de CU33 en servidor y cliente (Iteración 2)
+
+**Fecha:** 04/12 · It. 2 · Acta: pendiente
+
+**Contexto:** El issue de CU33 sitúa el caso de uso en la iteración 2 e indica el módulo `it02` conforme a D-005. Sin embargo, CU34 (el otro caso de uso de la iteración 2, según D-004 y D-009) ya se encuentra implementado en `servidor` y `cliente` con interfaz gráfica JavaFX (D-012) y comunicación HTTP autenticada.
+
+**Decisión:** Implementar CU33 en los módulos existentes `servidor` (paquetes `configuracion` y `configuracion.web`) y `cliente` (paquete `configuracion`), manteniendo el patrón cliente HTTP + JavaFX y reutilizando `ServicioSso` del módulo `integracion`.
+
+**Alternativas:** Crear un módulo Maven `it02` independiente para CU33 y trasladar o dejar separado CU34.
+
+**Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
+
+
+## D-019 · Reparto de CU12 entre it07 y cliente
+
+**Fecha:** 04/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU12 pertenece a la iteración 7 (`it07`). Las interfaces gráficas del proyecto son JavaFX y el equipo las reúne en el módulo `cliente`, que habla con el servidor por HTTP.
+
+**Decisión:** Las reglas de seguimiento y el servidor HTTP van en `it07`, con la autenticación SSO simulada de `integracion`. La pantalla JavaFX va en `cliente`. `it07` pasa a `0.2.0-SNAPSHOT` y `cliente` a `1.3.0-SNAPSHOT`.
+
+**Alternativas:** Poner la pantalla en `it07` y añadirle las dependencias de JavaFX.
+
+**Motivo:** Se mantiene el patrón ya usado en admisión y en roles y permisos.
+
+**Consecuencias:** El alta de pacientes se simula en `it07` hasta integrar el registro de Admisión. Los datos de los seguimientos se guardan en memoria. La planificación prevé la iteración 7 del 05/12 al 07/12 y CU12 se empieza el 04/12, dentro del solapamiento que permite D-013.
+
+
+## D-020 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
+
+**Fecha:** 17/11 · It. 8 · Acta: pendiente
+
+**Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
+
+**Decisión:** CU23 y CU24 comprobarán los solapamientos mediante una regla compartida y respetarán la jornada del médico. CU26 gestionará las jornadas y rechazará cambios que dejen citas activas fuera del horario o eliminen una jornada con citas activas. Las operaciones rechazadas conservarán el estado anterior.
+
+**Alternativas:** Concentrar la comprobación de solapamientos en CU26.
+
+**Motivo:** La asignación y reprogramación modifican los intervalos ocupados por las citas. La edición de jornadas modifica el horario que las contiene. Cada operación debe comprobar las restricciones sobre los datos que modifica.
+
+**Consecuencias:** Actualizar los issues CU26, CU23 y CU24, definir el contrato para consultar las citas existentes y añadir pruebas de conflictos, límites y conservación del estado tras un rechazo.
+
+## D-021 · Registro inmutable, decorador HCE y visor JavaFX de accesos clínicos (CU36)
+
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El RF36 exige registrar cada acceso a datos clínicos, permitir consultarlo por paciente y usuario sin posibilidad de borrar registros, y facilitar su revisión al administrador. El módulo `it03` ya contiene CU35 (`auditoria`).
+
+**Decisión:** Ampliar `it03` (`0.2.0-SNAPSHOT`, con dependencia de `integracion:0.1.0`) con el contrato `AuditoriaAccesosClinicos`, el registro inmutable `RegistroAccesoClinico`, el servicio *append-only* `ServicioAuditoriaAccesos`, el decorador `HceAuditada` sobre `ServicioHce` y el servidor HTTP `ServidorAccesosClinicos` en `/accesos-clinicos` (solo `Rol.ADMINISTRADOR` en `GET`, rechazo `405` a `DELETE`/`PUT`). Añadir en `cliente` el cliente HTTP `ClienteAccesosClinicos` y la pantalla JavaFX de solo lectura `AplicacionAccesosClinicos`.
+
+**Alternativas:** Integrar el registro de accesos directamente dentro de `HceSimulada` en `integracion` o implementar la interfaz de revisión en HTML dentro de `it03`.
+
+**Motivo:** El patrón decorador (`HceAuditada`) respeta el principio abierto/cerrado sin modificar `integracion:0.1.0`, garantiza que todo acceso autorizado o denegado a la HCE quede registrado, y situar la vista de revisión en `cliente` mantiene la coherencia con D-011 y D-019.
+
+**Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
+## D-022 · Aplicar el procedimiento docente de cierre de releases
+
+**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
+
+**Decisión:** Aplicar el procedimiento de la diapositiva «Cómo cerrar una release» a cada cierre. Tras publicar una release desde `main`, integrar su rama en `develop` y abrir un segundo PR desde una rama `chore/` para avanzar el POM padre y las referencias al padre a la siguiente versión `-SNAPSHOT`.
+
+**Alternativas:** Pendientes de documentar.
+
+**Motivo:** La convención docente permite identificar en Maven la versión publicada y la que se está desarrollando.
+
+**Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
+## D-023 · Replanificación por retraso de 3 días en CU23
+**Fecha:** 07/12 · It. 3 · Acta: pendiente
+
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+
+**Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
+
+**Motivo:** Priorizar la calidad del producto y el cumplimiento de la definición de terminado (implementación completa, pruebas unitarias y de interfaz con cobertura superior al 75 % y documentación actualizada) frente a un cierre parcial que introduciría deuda técnica.
+
+**Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
+## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
+**Fecha:** 07/12 · It. 7 · Acta: pendiente
+
+**Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
+
+**Decisión:** Añadir a `SolicitudPrueba` el identificador del médico solicitante, tomado del usuario autenticado por el SSO simulado de `integracion`. El estado avanza solo en el orden PENDIENTE → CITADA → REALIZADA → CON_INFORME mediante `marcarCitada`, `marcarRealizada` y `marcarConInforme` de `SolicitudPruebas`, que invocarán los casos de uso de citas, realización e informes. La consulta y el servidor HTTP `/solicitudes` (solo `Rol.MEDICO`) van en `it07` y la pantalla JavaFX con filtro, en `cliente`, igual que en D-019 para CU12.
+
+**Alternativas:** Filtrar las solicitudes por paciente en lugar de por médico, o dejar los estados fijos hasta que existan los casos de uso que los cambian.
+
+**Motivo:** Sin el médico solicitante no se puede cumplir el criterio «solo ve sus propias solicitudes», y fijar ya las transiciones evita que los demás casos de uso cambien el estado de forma incoherente.
+
+**Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
+
+## D-025 · Servidor HTTP y pantalla JavaFX del informe de ocupación (CU30)
+
+**Fecha:** 08/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU30 se adelantó a la v0.1.0 solo con el cálculo del informe (`InformeOcupacion` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX.
+
+**Decisión:** Añadir a `it12` el servidor HTTP `ServidorInformes` en `/informes/ocupacion` (puerto 8085, solo `Rol.ADMINISTRATIVO`, con `formato=csv` para la exportación), autenticado con el SSO simulado de `integracion:0.1.0`. El cliente HTTP y la pantalla JavaFX van en `cliente`, en el paquete `informes`, igual que en D-019 y D-024.
+
+**Alternativas:** Que la pantalla calcule el informe llamando directamente a `it12`, sin servidor.
+
+**Motivo:** Se mantiene el patrón cliente-servidor del resto de pantallas y el control de acceso por rol queda en el servidor.
+
+**Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
+

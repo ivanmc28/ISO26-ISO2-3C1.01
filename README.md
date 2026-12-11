@@ -21,14 +21,17 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 
 | Ruta | Contenido |
 |---|---|
-| `servidor/` | Servidor: alta de pacientes (CU20), con un servicio HTTP local (`pacientes.web.ServidorAdmision`) |
-| `cliente/` | Cliente JavaFX: ventana de alta de pacientes (CU20) |
+| `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), solicitud de pruebas (CU11), estado de solicitudes (CU13) y auditoría de accesos clínicos (CU36) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
+| `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
+| `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
+| `it12/` | Informes de ocupación de agendas (CU30), con su servidor HTTP y pantalla JavaFX en `cliente/informes` |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
 | `.github/` | Plantilla de issues y workflow de integración continua |
 
-D-005 prevé un módulo Maven por iteración; de momento solo existen los tres módulos anteriores.
+D-005 prevé un módulo Maven por iteración. D-013 registra las versiones incluidas en la entrega `0.1.0`.
 
 ## Tecnologías
 
@@ -49,19 +52,63 @@ mvn clean install site site:stage          # informes de pruebas y cobertura en 
 
 ## Ejecutar
 
-Solo está implementado el alta de pacientes (CU20), en dos terminales desde la raíz:
+Para ejecutar el alta de pacientes (CU20), usa dos terminales desde la raíz:
 
 ```bash
 mvn package
-java -cp servidor/target/servidor-1.0.0-SNAPSHOT.jar pacientes.web.ServidorAdmision   # terminal 1
+java -cp servidor/target/servidor-1.1.0.jar pacientes.web.ServidorAdmision   # terminal 1
 mvn -pl cliente javafx:run                                                             # terminal 2
 ```
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
 
+### Informe de ocupación de agendas (CU30)
+
+```powershell
+mvn -B -pl it12 -am package
+java -cp "it12\target\classes;integracion\target\classes" es.uclm.esi.iso2.informes.ServidorInformes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformesOcupacion"    # otra terminal
+```
+
+La pantalla consulta `http://127.0.0.1:8085/informes/ocupacion` con el usuario simulado `administrativo-demo` (personal administrativo). El servidor trae tres agendas de demostración con franjas en las dos semanas anteriores y posteriores al día de hoy. «Exportar CSV» guarda el informe mostrado.
+
+### Visor de auditoría de accesos clínicos (CU36)
+
+Desde la raíz del repositorio, prepara y arranca el servidor en una primera terminal:
+
+```powershell
+mvn -B -pl it03 -am package
+java -cp "it03\target\classes;integracion\target\classes" auditoria.ServidorAccesosClinicos
+```
+
+El servidor incluye una HCE simulada con el paciente de ejemplo `12345678Z`. Para generar una traza consultando esa HCE —el servicio decide si autoriza y el cliente no envía ese resultado—, envía el POST desde otra terminal:
+
+```powershell
+Invoke-WebRequest -Uri "http://127.0.0.1:8084/accesos-clinicos" -Method Post -Headers @{ Authorization = "Bearer medico-demo" } -ContentType "application/x-www-form-urlencoded" -Body "paciente=12345678Z"
+```
+
+En una segunda terminal, arranca el visor JavaFX:
+
+```powershell
+mvn -pl cliente javafx:run "-Djavafx.mainClass=auditoria.AplicacionAccesosClinicos"
+```
+
+El visor consulta `http://127.0.0.1:8084/accesos-clinicos` con el usuario simulado `admin-demo`. Pulsa «Consultar accesos» para ver la traza creada por la consulta HCE.
+
+### Solicitar pruebas (CU11) y ver su estado (CU13)
+
+```powershell
+mvn -B -pl it07 -am package
+java -cp "it07\target\classes;integracion\target\classes" es.uclm.esi.iso2.solicitudes.ServidorSolicitudes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitarPrueba"   # otra terminal
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitudes"       # estado de las solicitudes
+```
+
+Las dos pantallas usan `http://127.0.0.1:8087/solicitudes` con el médico simulado `medico-demo`. El paciente de ejemplo es `12345678Z`.
+
 ## Flujo de trabajo con Git
 
-- `main` recibe solo versiones entregables, mediante merge desde `develop`.
+- Las versiones se preparan en `release/<versión>` a partir de `develop` y se integran en `main` mediante un PR. La etiqueta se crea sobre el commit integrado en `main`.
 - `develop` es la rama de integración: no se trabaja en ella directamente.
 - Cada caso de uso se desarrolla en una rama `feature/CU<número>` (por ejemplo `feature/CU11`) que sale de `develop`, una rama por caso de uso; también se usan `fix/<descripción>` y `docs/<descripción>`.
 - Todo entra en `develop` mediante pull request con el check de Maven en verde y al menos un revisor distinto del autor.
@@ -74,7 +121,7 @@ El detalle está en la página Plan de gestión de configuración de la wiki, qu
 
 - Iteración 0 (estructura Maven, plantilla de issues, decisiones y plan de configuración): completada según D-006.
 - Replanificación (D-006): iteraciones 1 a 13 entre el 16/11 y el 11/12; iteración 14 hasta el 14/12.
-- En `develop` están integrados el módulo `integracion` con las simulaciones de los CU37 a CU40 (iteración 1) y el CU20 (iteración 4), en servidor y cliente JavaFX.
+- La versión `0.1.0` incluye las integraciones simuladas (CU37 a CU40), el alta de pacientes (CU20), la gestión de roles y permisos (CU34), la solicitud de pruebas diagnósticas (CU11) y el informe de ocupación de agendas (CU30).
 - El resto de casos de uso está pendiente; su seguimiento está en los issues.
 
 ## Documentación y seguimiento
