@@ -22,12 +22,12 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | Ruta | Contenido |
 |---|---|
 | `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
-| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), estado de solicitudes (CU13), auditoría de accesos clínicos (CU36) e informes e imágenes de pacientes (CU16) |
+| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), solicitud de pruebas (CU11), estado de solicitudes (CU13), auditoría de accesos clínicos (CU36) e informes e imágenes de pacientes (CU16) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
 | `it10/` | Realización e informes clínicos: consulta de informes e imágenes de sus pacientes con auditoría de accesos (CU16) |
-| `it12/` | Informes de ocupación de agendas (CU30) |
+| `it12/` | Informes de ocupación de agendas (CU30), con su servidor HTTP y pantalla JavaFX en `cliente/informes` |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
 | `.github/` | Plantilla de issues y workflow de integración continua |
@@ -63,6 +63,16 @@ mvn -pl cliente javafx:run                                                      
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
 
+### Informe de ocupación de agendas (CU30)
+
+```powershell
+mvn -B -pl it12 -am package
+java -cp "it12\target\classes;integracion\target\classes" es.uclm.esi.iso2.informes.ServidorInformes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformesOcupacion"    # otra terminal
+```
+
+La pantalla consulta `http://127.0.0.1:8085/informes/ocupacion` con el usuario simulado `administrativo-demo` (personal administrativo). El servidor trae tres agendas de demostración con franjas en las dos semanas anteriores y posteriores al día de hoy. «Exportar CSV» guarda el informe mostrado.
+
 ### Visor de auditoría de accesos clínicos (CU36)
 
 Desde la raíz del repositorio, prepara y arranca el servidor en una primera terminal:
@@ -85,6 +95,17 @@ mvn -pl cliente javafx:run "-Djavafx.mainClass=auditoria.AplicacionAccesosClinic
 ```
 
 El visor consulta `http://127.0.0.1:8084/accesos-clinicos` con el usuario simulado `admin-demo`. Pulsa «Consultar accesos» para ver la traza creada por la consulta HCE.
+
+### Solicitar pruebas (CU11) y ver su estado (CU13)
+
+```powershell
+mvn -B -pl it07 -am package
+java -cp "it07\target\classes;integracion\target\classes" es.uclm.esi.iso2.solicitudes.ServidorSolicitudes
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitarPrueba"   # otra terminal
+mvn -pl cliente javafx:run "-Djavafx.mainClass=solicitudes.AplicacionSolicitudes"       # estado de las solicitudes
+```
+
+Las dos pantallas usan `http://127.0.0.1:8087/solicitudes` con el médico simulado `medico-demo`. El paciente de ejemplo es `12345678Z`.
 
 ### Informes e imágenes de pacientes (CU16)
 

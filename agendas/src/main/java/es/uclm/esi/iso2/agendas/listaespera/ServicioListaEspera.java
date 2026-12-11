@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.agendas.listaespera;
 
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import java.util.List;
+import java.util.function.Supplier;
 
 /** CU27: gestionar las listas de espera. Solo personal administrativo. */
 public interface ServicioListaEspera {
@@ -10,6 +11,16 @@ public interface ServicioListaEspera {
 
     /** Devuelve true si la entrada existía. */
     boolean retirar(UsuarioAutenticado solicitante, String idPaciente, String idPrueba);
+
+    /**
+     * Confirma la cita y retira su entrada bajo el mismo bloqueo de lista.
+     * Si confirmar falla, conserva la entrada. La función debe terminar al confirmar
+     * la cita y no puede modificar la lista de espera.
+     */
+    default <T> T retirarAlConfirmar(UsuarioAutenticado solicitante, String idPaciente,
+            String idPrueba, Supplier<T> confirmar) {
+        throw new UnsupportedOperationException("La lista no admite retirada coordinada con citas");
+    }
 
     /** Ordenada por prioridad, luego por fecha de solicitud (más antigua primero). */
     List<EntradaEspera> listar(UsuarioAutenticado solicitante);
