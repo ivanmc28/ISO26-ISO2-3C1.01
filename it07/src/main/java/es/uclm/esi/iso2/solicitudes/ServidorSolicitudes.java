@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Consulta del estado de las solicitudes de pruebas del médico autenticado (CU13). */
+/** Alta (CU11) y consulta del estado (CU13) de las solicitudes de pruebas del médico autenticado. */
 public final class ServidorSolicitudes {
     private static final String RUTA = "/solicitudes";
 
@@ -39,7 +39,7 @@ public final class ServidorSolicitudes {
         long citada = solicitudes.solicitar("medico-01", "12345678Z", "Radiografía", "Tos", "Valorar neumonía",
                 Prioridad.ORDINARIO).getId();
         solicitudes.marcarCitada(citada);
-        HttpServer servidor = iniciar(8083, solicitudes, sso);
+        HttpServer servidor = iniciar(8087, solicitudes, sso);
         System.out.println("Servicio de solicitudes: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
     }
 
@@ -58,22 +58,31 @@ public final class ServidorSolicitudes {
                     responder(intercambio, 404, "Página no encontrada");
                     return;
                 }
-                if (!"GET".equals(intercambio.getRequestMethod())) {
-                    intercambio.getResponseHeaders().set("Allow", "GET");
+                String metodo = intercambio.getRequestMethod();
+                if (!"GET".equals(metodo) && !"POST".equals(metodo)) {
+                    intercambio.getResponseHeaders().set("Allow", "GET, POST");
                     responder(intercambio, 405, "Método no permitido");
                     return;
                 }
                 UsuarioAutenticado usuario = autenticar(intercambio);
                 if (usuario.rol() != Rol.MEDICO) {
-                    responder(intercambio, 403, "Solo un médico puede consultar sus solicitudes");
+                    responder(intercambio, 403, "GET".equals(metodo)
+                            ? "Solo un médico puede consultar sus solicitudes"
+                            : "Solo un médico puede solicitar pruebas");
                     return;
                 }
-                listar(intercambio, usuario);
+                if ("GET".equals(metodo)) {
+                    listar(intercambio, usuario);
+                } else {
+                    registrar(intercambio, usuario);
+                }
             } catch (AutenticacionException error) {
                 intercambio.getResponseHeaders().set("WWW-Authenticate", "Bearer");
                 responder(intercambio, 401, error.getMessage());
             } catch (IllegalArgumentException error) {
                 responder(intercambio, 400, error.getMessage());
+            } catch (IllegalStateException error) {
+                responder(intercambio, 409, error.getMessage());
             }
         }
     }
@@ -99,6 +108,27 @@ public final class ServidorSolicitudes {
         responder(intercambio, 200, cuerpo);
     }
 
+    /** CU11: registra la solicitud enviada en un formulario {@code application/x-www-form-urlencoded}. */
+    private void registrar(HttpExchange intercambio, UsuarioAutenticado medico) throws IOException {
+        String formulario = new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        SolicitudPrueba solicitud = solicitudes.solicitar(medico.id(), valor(formulario, "dni"),
+                valor(formulario, "tipoPrueba"), valor(formulario, "indicacion"),
+                valor(formulario, "justificacion"), prioridad(valor(formulario, "prioridad")));
+        responder(intercambio, 201, "id=" + solicitud.getId() + "&estado=" + solicitud.getEstado());
+    }
+
+    private static Prioridad prioridad(String valor) {
+        if (valor == null) {
+            return null;
+        }
+        for (Prioridad p : Prioridad.values()) {
+            if (p.name().equals(valor)) {
+                return p;
+            }
+        }
+        throw new IllegalArgumentException("La prioridad no es válida");
+    }
+
     private static EstadoSolicitud estado(String valor) {
         if (valor == null) {
             return null;
@@ -111,7 +141,7 @@ public final class ServidorSolicitudes {
         throw new IllegalArgumentException("El estado no es válido");
     }
 
-    /** Valor de un parámetro de la consulta; un parámetro vacío cuenta como ausente. */
+    /** Valor de un parámetro de la consulta o del formulario; un parámetro vacío cuenta como ausente. */
     private static String valor(String consulta, String nombre) {
         if (consulta == null) {
             return null;

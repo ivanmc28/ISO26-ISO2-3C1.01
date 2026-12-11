@@ -336,6 +336,20 @@
 
 **Consecuencias:** Las solicitudes que genera automáticamente CU12 no tienen médico asignado y no aparecen en CU13 hasta que el seguimiento registre quién lo prescribió. `it07` y `cliente` mantienen las versiones `0.2.0-SNAPSHOT` y `1.3.0-SNAPSHOT` de D-019.
 
+## D-025 · Servidor HTTP y pantalla JavaFX del informe de ocupación (CU30)
+
+**Fecha:** 08/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU30 se adelantó a la v0.1.0 solo con el cálculo del informe (`InformeOcupacion` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX.
+
+**Decisión:** Añadir a `it12` el servidor HTTP `ServidorInformes` en `/informes/ocupacion` (puerto 8085, solo `Rol.ADMINISTRATIVO`, con `formato=csv` para la exportación), autenticado con el SSO simulado de `integracion:0.1.0`. El cliente HTTP y la pantalla JavaFX van en `cliente`, en el paquete `informes`, igual que en D-019 y D-024.
+
+**Alternativas:** Que la pantalla calcule el informe llamando directamente a `it12`, sin servidor.
+
+**Motivo:** Se mantiene el patrón cliente-servidor del resto de pantallas y el control de acceso por rol queda en el servidor.
+
+**Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
+
 ## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
 
 **Fecha:** 09/12 · It. 10 · Acta: pendiente

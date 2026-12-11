@@ -1,4 +1,4 @@
-<project>
+﻿<project>
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
@@ -11,7 +11,7 @@
             <url>file:///tmp/radiodiagnostico-sitio</url>
         </site>
     </distributionManagement>
-    <modules>
+     <modules>
         <module>servidor</module>
         <module>cliente</module>
         <module>integracion</module>
@@ -19,6 +19,8 @@
         <module>it03</module>
         <module>it12</module>
         <module>it07</module>
+        <module>it05</module>
+        <module>it11</module>
         <module>it10</module>
     </modules>
     <properties>
