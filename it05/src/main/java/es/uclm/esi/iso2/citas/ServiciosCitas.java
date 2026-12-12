@@ -16,7 +16,7 @@ import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
 public final class ServiciosCitas {
 
     private final ServicioJornadas jornadas;
-    private final HuecosLibres huecosBase;
+    private final GestionHuecos gestionHuecos;
     private final SolicitudPruebas solicitudes;
     private final RegistroCitasEnMemoria registro;
     private final AsignacionCitas asignacion;
@@ -44,20 +44,17 @@ public final class ServiciosCitas {
         Objects.requireNonNull(huecosBase);
 
         this.jornadas = jornadas;
-        this.huecosBase = huecosBase;
+
         this.solicitudes = solicitudes;
         this.registro = new RegistroCitasEnMemoria();
+        this.gestionHuecos = new GestionHuecos(jornadas, registro, huecosBase);
         this.vinculosEspera = vinculosEspera;
-
-        HuecosLibres huecosDisponibles =
-                new HuecosLibresConCitas(huecosBase, registro);
 
         this.asignacion = new AsignacionCitas(
                 pacientes, solicitudes, jornadas,
-                huecosBase, registro, vinculosEspera);
+                gestionHuecos::sinBloqueos, registro, vinculosEspera, gestionHuecos::comprobarTipo);
 
-        this.consulta = new ConsultaAgendasImpl(
-                jornadas, huecosDisponibles);
+        this.consulta = new ConsultaAgendasImpl(jornadas, gestionHuecos);
     }
 
     public static ServiciosCitas conListaEspera(
@@ -93,10 +90,20 @@ public final class ServiciosCitas {
                 if (actual == null || actual.getEstado() != EstadoSolicitud.CITADA) {
                     throw new IllegalStateException("La solicitud no tiene una cita vigente");
                 }
+                gestionHuecos.comprobarTipo(destino, actual.getTipoPrueba());
                 return registro.reprogramar(idSolicitud, destino, jornada,
-                        huecosBase.huecosLibres(destino.idMedico(), destino.fecha()));
+                        gestionHuecos.sinBloqueos(destino.idMedico(), destino.fecha()));
             }
         }
+    }
+
+    public void cancelar(UsuarioAutenticado usuario, long idSolicitud, String motivo) {
+        Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
+        registro.cancelar(solicitudes, idSolicitud, motivo);
+    }
+
+    public GestionHuecos gestionHuecos() {
+        return gestionHuecos;
     }
 
     public AsignacionCitas asignacion() {
