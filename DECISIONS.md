@@ -202,7 +202,7 @@
 
 ## D-015 · Modificar todos los datos del paciente, incluido el DNI
 
-**Fecha:** 23/11 · It. 4 · Acta: pendiente
+**Fecha:** 23/11 · It. 4 · Acta: 07/12
 
 **Contexto:** CU21 permite corregir y actualizar una ficha. Los pacientes se localizan mediante su DNI, que debe ser único.
 
@@ -216,7 +216,7 @@
 
 ## D-016 · Mantener la estructura Maven de admisión para CU22
 
-**Fecha:** 03/12 · It. 4 · Acta: pendiente
+**Fecha:** 03/12 · It. 4 · Acta: 07/12
 
 **Contexto:** El issue #26 sitúa CU22 en la iteración 4 e indica el módulo `it04`. En el repositorio, CU20 y CU21 ya se reparten entre `servidor` y `cliente`, y ambos usan el mismo flujo de admisión.
 
@@ -228,10 +228,9 @@
 
 **Consecuencias:** El código y las pruebas de CU22 se incorporarán a `servidor` y `cliente` según su responsabilidad. El incremento de versión de ambos módulos se acordará al preparar el PR de CU22.
 
-**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
 ## D-017 · Publicar la v0.2.0 al cerrar la iteración 4
 
-**Fecha:** 04/12 · It. 4 · Acta: pendiente
+**Fecha:** 04/12 · It. 4 · Acta: 07/12
 
 **Contexto:** La `v0.1.0` se publicó el 30/11 como hito intermedio de la iteración 4 e incluyó CU20. Con CU21 y CU22 integrados en `develop`, se completa el alcance previsto de Pacientes. `develop` también incorpora CU35 de Auditoría. Las iteraciones 2 y 3 tienen casos de uso pendientes.
 
@@ -245,7 +244,7 @@
 
 ## D-018 · Ubicación de CU33 en servidor y cliente (Iteración 2)
 
-**Fecha:** 04/12 · It. 2 · Acta: pendiente
+**Fecha:** 04/12 · It. 2 · Acta: 07/12
 
 **Contexto:** El issue de CU33 sitúa el caso de uso en la iteración 2 e indica el módulo `it02` conforme a D-005. Sin embargo, CU34 (el otro caso de uso de la iteración 2, según D-004 y D-009) ya se encuentra implementado en `servidor` y `cliente` con interfaz gráfica JavaFX (D-012) y comunicación HTTP autenticada.
 
@@ -255,10 +254,12 @@
 
 **Motivo:** Mantener la coherencia estructural dentro de la Iteración 2 junto a CU34 y seguir el mismo criterio adoptado en D-016 para evitar fragmentación innecesaria entre el backend HTTP y la aplicación JavaFX.
 
+**Consecuencias:** El dominio, las validaciones previas, la instantánea inmutable de parámetros, el historial de cambios y el servidor HTTP `/parametros` residen en `servidor`; el cliente HTTP y la pantalla JavaFX residen en `cliente`. El incremento de versión de ambos módulos se acordará al preparar la siguiente release.
+
 
 ## D-019 · Reparto de CU12 entre it07 y cliente
 
-**Fecha:** 04/12 · It. 7 · Acta: pendiente
+**Fecha:** 04/12 · It. 7 · Acta: 07/12
 
 **Contexto:** CU12 pertenece a la iteración 7 (`it07`). Las interfaces gráficas del proyecto son JavaFX y el equipo las reúne en el módulo `cliente`, que habla con el servidor por HTTP.
 
@@ -273,7 +274,7 @@
 
 ## D-020 · Repartir las validaciones de jornadas y citas entre CU26, CU23 y CU24
 
-**Fecha:** 17/11 · It. 8 · Acta: pendiente
+**Fecha:** 17/11 · It. 8 · Acta: 07/12
 
 **Contexto:** El issue CU26 incluye impedir solapamientos entre citas, mientras que CU23 y CU24 realizan la asignación y reprogramación.
 
@@ -287,7 +288,7 @@
 
 ## D-021 · Registro inmutable, decorador HCE y visor JavaFX de accesos clínicos (CU36)
 
-**Fecha:** 07/12 · It. 3 · Acta: pendiente
+**Fecha:** 07/12 · It. 3 · Acta: 07/12
 
 **Contexto:** El RF36 exige registrar cada acceso a datos clínicos, permitir consultarlo por paciente y usuario sin posibilidad de borrar registros, y facilitar su revisión al administrador. El módulo `it03` ya contiene CU35 (`auditoria`).
 
@@ -300,7 +301,7 @@
 **Consecuencias:** `it03` pasa a `0.2.0-SNAPSHOT` incorporando la dependencia de `integracion`. El cliente HTTP y la pantalla JavaFX de auditoría quedan en `cliente` (`1.3.0-SNAPSHOT`) desacoplados por HTTP.
 ## D-022 · Aplicar el procedimiento docente de cierre de releases
 
-**Fecha:** 07/12 · It. pendiente · Acta: pendiente
+**Fecha:** 07/12 · It. pendiente · Acta: 07/12
 
 **Contexto:** La v0.2.0 ya está publicada y el POM padre de `develop` conserva la misma versión que `main`.
 
@@ -312,11 +313,11 @@
 
 **Consecuencias:** Para el cierre de la v0.2.0, ya incorporada a `develop` mediante el PR #84, el cambio de mantenimiento propone `0.3.0-SNAPSHOT` como versión de desarrollo. En cada cierre se conserva la rama de release y se registran en la tabla de iteraciones la fecha real de fin, las versiones y el enlace a la Release, además de registrar el cierre en el acta.
 ## D-023 · Replanificación por retraso de 3 días en CU23
-**Fecha:** 07/12 · It. 3 · Acta: pendiente
+**Fecha:** 07/12 · It. 5 · Acta: 07/12
 
-**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 3.
+**Contexto:** El desarrollo, integración y verificación completa de CU23 ha requerido 3 días adicionales respecto a la fecha de fin prevista en la planificación de la iteración 5.
 
-**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 3, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
+**Decisión:** Ampliar en 3 días el plazo de cierre de CU23 en la planificación de la iteración 5, manteniendo íntegros tanto el alcance funcional como los criterios de aceptación y cobertura de pruebas exigidos.
 
 **Alternativas:** Cerrar el caso de uso en la fecha prevista recortando casos de prueba o dejando pendiente la integración completa para una iteración posterior.
 
@@ -324,7 +325,7 @@
 
 **Consecuencias:** Se actualiza la fecha de fin real en la tabla de planificación de la Wiki dejando constancia de esta desviación (`D-023`). El resto de casos de uso dependientes mantienen su planificación sin comprometer la estabilidad de `develop`.
 ## D-024 · Registrar el médico solicitante y los estados de la solicitud (CU13)
-**Fecha:** 07/12 · It. 7 · Acta: pendiente
+**Fecha:** 07/12 · It. 7 · Acta: 07/12
 
 **Contexto:** CU13 exige que cada médico consulte solo sus propias solicitudes y vea su estado (pendiente, citada, realizada, con informe), con filtro por estado. `SolicitudPrueba` no guardaba quién la había solicitado y su estado no podía cambiar.
 
@@ -349,6 +350,59 @@
 **Motivo:** Se mantiene el patrón cliente-servidor del resto de pantallas y el control de acceso por rol queda en el servidor.
 
 **Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
+
+## D-027 · Consulta de informes e imágenes con auditoría de accesos (CU16)
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El RF16 exige que el médico consulte los informes y las imágenes de las pruebas de sus pacientes, solo cuando tenga relación asistencial con ellos, y que cada acceso quede registrado para la auditoría. CU15 ya define en `it10` el informe (`InformePrueba`), su ciclo de vida y el puerto `AccesoAsistencial`. `integracion` ofrece las imágenes simuladas mediante `ServicioRisPacs`, y `it03` el registro de accesos clínicos de D-021.
+
+**Decisión:** Implementar en `it10`, en el paquete `es.uclm.esi.iso2.informes.consulta`, el servicio `ConsultaInformes`, que devuelve un `InformeConImagenes` (informe e imágenes asociadas). Su alcance es el siguiente:
+- Solo se muestran informes en estado `FINALIZADO`. Los borradores quedan en el ámbito de CU15.
+- La relación asistencial se comprueba con `AccesoAsistencial`, igual que en CU15.
+- Cada acceso, autorizado o denegado, se registra en `AuditoriaAccesosClinicos` de `it03` con el tipo de dato `INFORME_PRUEBA`. Por eso `it10` pasa a depender de `it03:0.2.0`.
+- Las imágenes se relacionan con la prueba mediante `ImagenEstudio.idPrueba = String.valueOf(idSolicitud)`, sin modificar `integracion:0.1.0`.
+
+**Alternativas:** Mostrar también los borradores marcados como tales. Definir en `it10` un puerto de auditoría propio en lugar de reutilizar el de `it03`. Añadir a `ImagenEstudio` un identificador numérico de solicitud. Ubicar las clases nuevas en el paquete `es.uclm.esi.iso2.informes`.
+
+**Motivo:** Un borrador puede cambiar y no constituye un resultado clínico consultable. Reutilizar la auditoría de `it03` mantiene en un solo registro todos los accesos a datos clínicos, que es lo que revisa el administrador en CU36. Usar el identificador de la solicitud como texto evita publicar una nueva versión de `integracion`. El subpaquete `consulta` evita añadir más clases al paquete `es.uclm.esi.iso2.informes`, que ya usa también `it12`.
+
+**Consecuencias:** `it10` depende de `it03`, `it07` e `integracion`. El paquete `es.uclm.esi.iso2.informes`, compartido entre `it10` (CU15) y `it12`, queda como deuda técnica pendiente de resolver por el equipo. El contrato se documenta en el apartado «Contratos e interfaces» de la [issue #46](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/46).
+
+## D-028 · Desarrollar CU16 desde `develop` mientras CU15 y CU17 siguen en revisión
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** CU16 necesita las clases de informes de CU15, pero los PR de CU15 y CU17 siguen abiertos y `develop` todavía no contiene el módulo `it10`. Según Git Flow, las ramas `feature/` deben salir de `develop`.
+
+**Decisión:** Crear `feature/CU16` desde `develop`. Incorporar el módulo `it10` y copiar literalmente, sin modificarlas, las clases de producción de CU15 que necesita CU16 (`InformePrueba`, `CorreccionInforme`, `AccesoAsistencial` y `ServicioInformes`). Cuando se integren CU15 y CU17, integrar `develop` en `feature/CU16` y resolver los conflictos antes de revisar su PR.
+
+**Alternativas:** Crear `feature/CU16` desde `feature/CU15`, o esperar a que se integre CU15 para empezar CU16.
+
+**Motivo:** Partir de `develop` respeta Git Flow y no bloquea CU16 a la espera de la revisión de CU15. Copiar las clases sin cambios hace que Git las integre sin conflicto cuando llegue CU15.
+
+**Consecuencias:** Ninguna clase copiada de CU15 se modifica en `feature/CU16`. Si CU15 cambia durante su revisión, hay que volver a copiarlas. Se espera un conflicto en `it10/pom.xml`, porque CU15 y CU17 lo crean con versiones distintas (`0.2.0` y `0.1.0`) y CU16 añade la dependencia de `it03`. La versión de `it10` que fije CU16 queda pendiente del criterio de incremento del equipo. Los identificadores D-025 y D-026 están reservados por las ramas de CU15 y CU17.
+
+## D-029 · Servidor HTTP en `it10` y pantalla JavaFX en `cliente` para CU16
+
+**Fecha:** 08/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El médico necesita una interfaz para consultar los informes e imágenes de sus pacientes. Las interfaces gráficas del proyecto se hacen con JavaFX, y CU12, CU13 y CU36 separan el servicio, expuesto por HTTP, de la pantalla, situada en `cliente` (D-019, D-021 y D-024).
+
+**Decisión:** Añadir a `it10` el servidor HTTP `ServidorInformes`, que expone `GET /informes` en el puerto de demostración `8086`. La operación recibe exactamente uno de estos parámetros: `paciente=DNI` o `solicitud=N`. Requiere sesión Bearer y responde con un informe por línea, con los campos codificados como formulario y un campo `imagen` por cada imagen. Los errores se traducen así:
+- `401`: sesión ausente o no válida.
+- `403`: el usuario no es médico o no tiene relación asistencial con el paciente.
+- `404`: la solicitud no existe o no tiene informe finalizado.
+- `400`: los parámetros no son válidos.
+- `405`: el método no es `GET`.
+
+Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `informes.AplicacionInformes`. La pantalla consulta por DNI, lista los informes finalizados y muestra el texto y las imágenes del informe seleccionado.
+
+**Alternativas:** Hacer la pantalla en `it10` llamando directamente a `ConsultaInformes`, o mostrar los informes en una página HTML servida por `it10`.
+
+**Motivo:** Mantener el mismo reparto entre servicio y pantalla que en CU12, CU13 y CU36 deja la interfaz desacoplada por HTTP y evita que `cliente` dependa de los módulos de iteración. Codificar el texto del informe como formulario permite transmitir saltos de línea y separadores sin romper el formato de una línea por informe.
+
+**Consecuencias:** La auditoría y el control de acceso siguen en `ConsultaInformes`, así que el servidor no añade reglas propias. `cliente` incorpora el paquete `informes`. Su incremento de versión, igual que el de `it10`, queda pendiente del criterio del equipo (D-028).
 
 ## D-030 · Desarrollar CU18 desde `develop` reutilizando el módulo `it10` de CU16
 
@@ -377,3 +431,50 @@
 **Motivo:** El identificador compartido permite recuperar el informe desde la prueba registrada por el CU17. Un único campo cubre la redacción que describe la ficha. Las correcciones por médicos con acceso asistencial permiten mantener el informe actualizado y conservar quién cambió qué, cuándo y por qué.
 
 **Consecuencias:** El CU15 reutiliza el registro de solicitudes de `it07` y debe guardar la finalización y el cambio de estado como una sola operación. Las correcciones mantienen el estado `CON_INFORME`. El CU16 recupera la versión finalizada vigente mediante el mismo `idSolicitud`. El contrato se documenta en la [issue #45](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/45).
+
+## D-032 · Servidor HTTP y pantalla JavaFX del informe de tiempos de espera (CU31)
+
+**Fecha:** 11/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU31 entró en la `v0.3.0` solo con el cálculo del informe (`InformeTiemposEspera` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX, y CU30 ya tiene su pantalla (D-025).
+
+**Decisión:** Añadir a `ServidorInformes` la ruta `/informes/esperas` en el mismo puerto 8085, con los parámetros `desde`, `hasta`, `tipo` (opcional) y `formato=csv`, y el mismo control de acceso que CU30 (solo `Rol.ADMINISTRATIVO`). El cliente HTTP y la pantalla van en el paquete `informes` de `cliente`, como los de CU30.
+
+**Alternativas:** Un servidor propio para CU31 en otro puerto.
+
+**Motivo:** Los informes de gestión son del mismo actor y del mismo módulo. Un solo servidor evita repetir la autenticación y el arranque, y las rutas de CU30 no cambian.
+
+**Consecuencias:** Las solicitudes se simulan en el servidor hasta integrar las de las iteraciones 5 y 7. El método `iniciar` anterior se conserva para que las pruebas de CU30 no cambien.
+
+## D-033 · Ruta y pantalla JavaFX del informe de cancelaciones (CU32)
+
+**Fecha:** 11/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU32 está en `develop` solo con el cálculo del informe (`InformeCancelaciones` en `it12`), sin interfaz.
+
+**Decisión:** Seguir D-032: añadir a `ServidorInformes` la ruta `/informes/cancelaciones` (parámetros `desde`, `hasta` y `formato=csv`, solo `Rol.ADMINISTRATIVO`) y su cliente y pantalla en el paquete `informes` de `cliente`. El texto devuelve una línea por motivo, ordenada alfabéticamente; el total lo calcula la pantalla.
+
+**Alternativas:** Incluir una línea de total en la respuesta, como en el CSV.
+
+**Motivo:** Cada línea tiene el mismo formato y el total se deduce de ellas sin ambigüedad.
+
+**Consecuencias:** Las cancelaciones se simulan en el servidor hasta integrar las de CU25.
+
+## D-034 · Correspondencia entre la solicitud y su entrada de lista de espera (CU23–CU27)
+
+**Fecha:** 12/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** `VinculosEspera.vincular` (CU23, PR #97) comprobaba que la entrada de espera de CU27 existiera y que fuera del mismo paciente, pero no que correspondiera a la solicitud. Una solicitud podía vincularse a la entrada de otra solicitud del mismo paciente. Al confirmar la cita se retiraba la entrada equivocada: la otra solicitud seguía pendiente y se quedaba sin su entrada ([issue #99](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/99)). `EntradaEspera` identifica la prueba con un `idPrueba` de texto, y la solicitud tiene un `tipoPrueba`. Faltaba fijar cómo se relacionan.
+
+**Decisión:** El `idPrueba` de una entrada de lista de espera es el tipo de prueba, como describe el plan de pruebas de CU27. Una entrada solo puede vincularse a una solicitud si su `idPrueba` coincide con el `tipoPrueba` de la solicitud. No se distinguen mayúsculas ni espacios en los extremos, igual que con el DNI. Si no coinciden, `vincular` lanza `IllegalArgumentException` y no crea el vínculo. Las solicitudes, la lista de espera y los huecos quedan sin cambios. La corrección se hace en la rama `bugfix/99-vinculo-espera-cruzado`.
+
+**Alternativas:** Usar como `idPrueba` el identificador de la solicitud (`String.valueOf(idSolicitud)`), como en D-027 para las imágenes. Pendiente de registrar si el equipo valoró otras.
+
+**Motivo:** CU27 ya trata `idPrueba` como tipo de prueba: sus pruebas y su lista usan el par paciente–prueba e impiden dos entradas del mismo paciente para la misma prueba. Además, las entradas pueden existir antes de que haya una solicitud concreta. Usar el identificador de la solicitud obligaría a cambiar CU27 y no permitiría registrar entradas sin solicitud. Comparar sin distinguir mayúsculas ni espacios sigue el criterio que ya se aplica al DNI en el mismo vínculo.
+
+**Consecuencias:**
+- Las pruebas de `it05` usan entradas cuyo `idPrueba` es el tipo de la solicitud (`Resonancia`, `TAC`).
+- Se añaden las pruebas CP99-01 a CP99-04 en `VinculosEsperaTest` y `ServiciosCitasListaEsperaTest`, incluida la regresión con la misma instancia de lista que usa CU27.
+- Si un paciente tiene dos solicitudes del mismo tipo, solo una puede vincularse, porque CU27 admite una única entrada por paciente y prueba.
+- Las pantallas o adaptadores de CU27 deben registrar como `idPrueba` el mismo texto de tipo de prueba que usan las solicitudes.
+- Hay que añadir la trazabilidad a `docs/pruebas/CU23.md`.

@@ -116,6 +116,114 @@ class AsignacionCitasTest {
         assertTrue(servicios.registro().avisosDe("87654321X").isEmpty());
     }
 
+    @Test
+    void cancelarDevuelveLaSolicitudAPendienteYConservaElMotivo() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = servicios.asignacion().asignar(adm, id, hueco);
+        assertThrows(IllegalArgumentException.class, () -> servicios.cancelar(adm, id, " "));
+        assertThrows(AccesoDenegadoException.class, () -> servicios.cancelar(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), id, "Viaje"));
+        assertEquals(cita, servicios.registro().buscar(id).orElseThrow());
+        servicios.cancelar(adm, id, " Viaje ");
+        assertThrows(IllegalStateException.class, () -> servicios.cancelar(adm, id, "Duplicada"));
+        var pendiente = solicitudes.buscarPorId(id);
+        assertEquals(EstadoSolicitud.PENDIENTE, pendiente.getEstado());
+        assertEquals(cita.solicitud().getDniPaciente(), pendiente.getDniPaciente());
+        assertEquals(cita.solicitud().getTipoPrueba(), pendiente.getTipoPrueba());
+        assertEquals(cita.solicitud().getPrioridad(), pendiente.getPrioridad());
+        assertEquals(cita.solicitud().getFecha(), pendiente.getFecha());
+        assertTrue(servicios.registro().buscar(id).isEmpty());
+        assertEquals(java.util.List.of(hueco), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.Cancelacion(cita, "Viaje")),
+                servicios.registro().cancelaciones());
+        var reasignada = servicios.asignacion().asignar(adm, id, hueco);
+        servicios.cancelar(adm, id, "Enfermedad");
+        assertEquals(java.util.List.of(new RegistroCitasEnMemoria.Cancelacion(cita, "Viaje"),
+                new RegistroCitasEnMemoria.Cancelacion(reasignada, "Enfermedad")),
+                servicios.registro().cancelaciones());
+    }
+
+    @Test
+    void cancelarConsultaElEstadoVigenteAntesDeLiberarElHueco() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        long id = nuevaSolicitud().getId();
+        var hueco = nuevoHueco("h1", 10, 11);
+        var cita = servicios.asignacion().asignar(adm, id, hueco);
+        var pendiente = solicitudes.devolverAPendiente(id);
+
+        assertThrows(IllegalStateException.class, () -> servicios.cancelar(adm, id, "Viaje"));
+        assertSame(pendiente, solicitudes.buscarPorId(id));
+        assertSame(cita, servicios.registro().buscar(id).orElseThrow());
+        assertTrue(servicios.consulta().consultarDisponibles(adm, "m1", FECHA).isEmpty());
+        assertTrue(servicios.registro().cancelaciones().isEmpty());
+    }
+
+    @Test
+    void cu14ComparteLaDisponibilidadDeTodaLaGestion() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        var gestion = servicios.gestionHuecos();
+        var primero = new Hueco("h1", "m1", FECHA, LocalTime.of(8, 0), LocalTime.of(9, 0));
+        var segundo = new Hueco("h2", "m1", FECHA, LocalTime.of(14, 0), LocalTime.of(15, 0));
+        var fuera = new Hueco("h3", "m1", FECHA, LocalTime.of(15, 0), LocalTime.of(16, 0));
+        assertThrows(IllegalArgumentException.class, () -> gestion.crear(adm, fuera, "Eco"));
+        assertThrows(AccesoDenegadoException.class, () -> gestion.crear(
+                new UsuarioAutenticado("m1", "Doctor", Rol.MEDICO), primero, "Eco"));
+        gestion.crear(adm, primero, "Resonancia");
+        gestion.crear(adm, segundo, "Resonancia");
+        assertThrows(IllegalStateException.class, () -> gestion.crear(adm, primero, "Eco"));
+        assertTrue(gestion.consultarPorTipo(adm, "Eco", FECHA).isEmpty());
+        assertTrue(gestion.consultarPorTipo(adm, "Resonancia", FECHA.plusDays(1)).isEmpty());
+        long id = nuevaSolicitud().getId();
+        servicios.asignacion().asignar(adm, id, primero);
+        assertThrows(IllegalStateException.class, () -> gestion.bloquear(adm, primero));
+        assertEquals(java.util.List.of(segundo), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        gestion.bloquear(adm, segundo);
+        assertThrows(IllegalStateException.class, () -> servicios.reprogramar(adm, id, segundo));
+        assertTrue(gestion.consultarPorTipo(adm, "Resonancia", FECHA).isEmpty());
+        gestion.liberar(adm, segundo);
+        servicios.reprogramar(adm, id, segundo);
+        assertEquals(java.util.List.of(primero),
+                servicios.consulta().consultarDisponiblesPorTipo(adm, "Resonancia", FECHA));
+        servicios.cancelar(adm, id, "Viaje");
+        assertEquals(java.util.List.of(primero, segundo), servicios.consulta().consultarDisponibles(adm, "m1", FECHA));
+        assertEquals(java.util.List.of(primero, segundo),
+                servicios.consulta().consultarDisponiblesPorTipo(adm, "Resonancia", FECHA));
+    }
+
+    @Test
+    void cu14FiltraPorTipoYJornadaYSoloPermiteCitarEnElTipoCorrecto() {
+        var servicios = new ServiciosCitas(pacientes, solicitudes, jornadas, huecos);
+        var gestion = servicios.gestionHuecos();
+        var consulta = servicios.consulta();
+        var eco = new Hueco("eco", "m1", FECHA, LocalTime.of(9, 0), LocalTime.of(10, 0));
+        var resonancia = new Hueco("res", "m1", FECHA, LocalTime.of(13, 0), LocalTime.of(14, 0));
+        gestion.crear(adm, eco, "Eco");
+        gestion.crear(adm, resonancia, " Resonancia ");
+        long id = nuevaSolicitud().getId();
+
+        assertEquals(java.util.List.of(eco), consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA));
+        assertEquals(java.util.List.of(resonancia),
+                consulta.consultarDisponiblesPorTipo(adm, " Resonancia ", FECHA));
+        assertThrows(IllegalArgumentException.class, () -> consulta.consultarDisponiblesPorTipo(adm, " ", FECHA));
+        assertThrows(IllegalArgumentException.class, () -> servicios.asignacion().asignar(adm, id, eco));
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitudes.buscarPorId(id).getEstado());
+        var cita = servicios.asignacion().asignar(adm, id, resonancia);
+        assertThrows(IllegalArgumentException.class, () -> servicios.reprogramar(adm, id, eco));
+        assertSame(cita, servicios.registro().buscar(id).orElseThrow());
+
+        var solapado = new Hueco("eco2", "m1", FECHA, LocalTime.of(8, 0), LocalTime.of(10, 0));
+        gestion.crear(adm, solapado, "Eco");
+        gestion.bloquear(adm, eco);
+        assertTrue(consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA).isEmpty());
+        gestion.liberar(adm, eco);
+        assertEquals(java.util.List.of(solapado, eco), consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA));
+        jornadas.definir(adm, new Jornada("m1", FECHA, LocalTime.of(9, 30), LocalTime.of(15, 0)));
+        assertThrows(IllegalArgumentException.class, () -> gestion.bloquear(adm, eco));
+        assertTrue(consulta.consultarDisponiblesPorTipo(adm, "Eco", FECHA).isEmpty());
+    }
+
     private SolicitudPrueba nuevaSolicitud() {
         return solicitudes.solicitar(
                 DNI,
@@ -355,13 +463,13 @@ class AsignacionCitasTest {
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t1",
+                        "p1", "Resonancia",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
                         FECHA));
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t2",
+                        "p1", "TAC",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.ORDINARIO,
                         FECHA));
 
@@ -371,7 +479,7 @@ class AsignacionCitasTest {
         SolicitudPrueba solicitud = nuevaSolicitud();
 
         vinculos.vincular(
-                adm, solicitud.getId(), "p1", "t1");
+                adm, solicitud.getId(), "p1", "Resonancia");
 
         Hueco hueco = nuevoHueco("h1", 10, 11);
 
@@ -385,7 +493,7 @@ class AsignacionCitasTest {
                         solicitud.getId()).getEstado());
 
         assertEquals(1, lista.listar(adm).size());
-        assertEquals("t2", lista.listar(adm).get(0).idPrueba());
+        assertEquals("TAC", lista.listar(adm).get(0).idPrueba());
 
         assertTrue(vinculos.buscar(solicitud.getId()).isEmpty());
     }
@@ -403,7 +511,7 @@ class AsignacionCitasTest {
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t1",
+                        "p1", "Resonancia",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
                         FECHA));
 
@@ -413,7 +521,7 @@ class AsignacionCitasTest {
         SolicitudPrueba solicitud = nuevaSolicitud();
 
         vinculos.vincular(
-                adm, solicitud.getId(), "p1", "t1");
+                adm, solicitud.getId(), "p1", "Resonancia");
 
         Hueco fueraDeJornada = nuevoHueco("h1", 14, 16);
 
@@ -428,7 +536,7 @@ class AsignacionCitasTest {
 
         assertTrue(registro.listar().isEmpty());
         assertEquals(1, lista.listar(adm).size());
-        assertEquals("t1", lista.listar(adm).get(0).idPrueba());
+        assertEquals("Resonancia", lista.listar(adm).get(0).idPrueba());
 
         assertTrue(vinculos.buscar(solicitud.getId()).isPresent());
     }

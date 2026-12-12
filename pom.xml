@@ -1,8 +1,8 @@
-﻿<project>
+<project>
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <url>https://example.org/radiodiagnostico</url>
     <distributionManagement>
@@ -20,6 +20,7 @@
         <module>it12</module>
         <module>it07</module>
         <module>it05</module>
+        <module>it09</module>
         <module>it11</module>
         <module>it10</module>
     </modules>
