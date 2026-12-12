@@ -22,6 +22,22 @@ public class ConsultaAgendasImpl implements ServicioConsultaAgendas {
     }
 
     @Override
+    public List<Hueco> consultarDisponiblesPorTipo(UsuarioAutenticado solicitante, String tipoPrueba,
+            LocalDate fecha) {
+        Permisos.exigir(solicitante, Rol.MEDICO, Rol.ADMINISTRATIVO);
+        if (tipoPrueba == null || tipoPrueba.isBlank() || fecha == null) {
+            throw new IllegalArgumentException("El tipo de prueba y la fecha son obligatorios");
+        }
+        return huecos.huecosLibresPorTipo(tipoPrueba.strip(), fecha).stream()
+                .filter(h -> h.fecha().equals(fecha))
+                .filter(h -> jornadas.consultar(solicitante, h.idMedico(), fecha)
+                        .filter(j -> !h.inicio().isBefore(j.inicio()) && !h.fin().isAfter(j.fin()))
+                        .isPresent())
+                .sorted(Comparator.comparing(Hueco::inicio).thenComparing(Hueco::id))
+                .toList();
+    }
+
+    @Override
     public List<Hueco> consultarDisponibles(UsuarioAutenticado solicitante, String idMedico, LocalDate fecha) {
         Permisos.exigir(solicitante, Rol.MEDICO, Rol.ADMINISTRATIVO);
         if (idMedico == null || idMedico.isBlank()) {
