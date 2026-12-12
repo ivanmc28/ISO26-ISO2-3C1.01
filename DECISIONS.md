@@ -417,3 +417,17 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
 
 **Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).
+
+## D-032 · Servidor HTTP y pantalla JavaFX del informe de tiempos de espera (CU31)
+
+**Fecha:** 11/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU31 entró en la `v0.3.0` solo con el cálculo del informe (`InformeTiemposEspera` en `it12`), sin interfaz. La profesora pidió las interfaces en JavaFX, y CU30 ya tiene su pantalla (D-025).
+
+**Decisión:** Añadir a `ServidorInformes` la ruta `/informes/esperas` en el mismo puerto 8085, con los parámetros `desde`, `hasta`, `tipo` (opcional) y `formato=csv`, y el mismo control de acceso que CU30 (solo `Rol.ADMINISTRATIVO`). El cliente HTTP y la pantalla van en el paquete `informes` de `cliente`, como los de CU30.
+
+**Alternativas:** Un servidor propio para CU31 en otro puerto.
+
+**Motivo:** Los informes de gestión son del mismo actor y del mismo módulo. Un solo servidor evita repetir la autenticación y el arranque, y las rutas de CU30 no cambian.
+
+**Consecuencias:** Las solicitudes se simulan en el servidor hasta integrar las de las iteraciones 5 y 7. El método `iniciar` anterior se conserva para que las pruebas de CU30 no cambien.
