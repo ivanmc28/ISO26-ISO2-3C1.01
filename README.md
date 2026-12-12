@@ -57,11 +57,13 @@ mvn clean install site site:stage          # informes de pruebas y cobertura en 
 
 Para ejecutar el alta de pacientes (CU20), usa dos terminales desde la raíz:
 
-```bash
-mvn package
-java -cp servidor/target/servidor-1.1.0.jar pacientes.web.ServidorAdmision   # terminal 1
-mvn -pl cliente javafx:run                                                             # terminal 2
+```powershell
+mvn -B install
+java -cp "servidor\target\classes;integracion\target\classes" pacientes.web.ServidorAdmision   # terminal 1
+mvn -pl cliente javafx:run                                                                     # terminal 2
 ```
+
+Sin `-Djavafx.mainClass`, `javafx:run` abre la pantalla de admisión. Las demás pantallas se eligen con esa propiedad, como se indica en cada apartado.
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
 
