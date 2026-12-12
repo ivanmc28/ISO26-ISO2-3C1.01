@@ -431,3 +431,17 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** Los informes de gestión son del mismo actor y del mismo módulo. Un solo servidor evita repetir la autenticación y el arranque, y las rutas de CU30 no cambian.
 
 **Consecuencias:** Las solicitudes se simulan en el servidor hasta integrar las de las iteraciones 5 y 7. El método `iniciar` anterior se conserva para que las pruebas de CU30 no cambien.
+
+## D-033 · Ruta y pantalla JavaFX del informe de cancelaciones (CU32)
+
+**Fecha:** 11/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU32 está en `develop` solo con el cálculo del informe (`InformeCancelaciones` en `it12`), sin interfaz.
+
+**Decisión:** Seguir D-032: añadir a `ServidorInformes` la ruta `/informes/cancelaciones` (parámetros `desde`, `hasta` y `formato=csv`, solo `Rol.ADMINISTRATIVO`) y su cliente y pantalla en el paquete `informes` de `cliente`. El texto devuelve una línea por motivo, ordenada alfabéticamente; el total lo calcula la pantalla.
+
+**Alternativas:** Incluir una línea de total en la respuesta, como en el CSV.
+
+**Motivo:** Cada línea tiene el mismo formato y el total se deduce de ellas sin ambigüedad.
+
+**Consecuencias:** Las cancelaciones se simulan en el servidor hasta integrar las de CU25.

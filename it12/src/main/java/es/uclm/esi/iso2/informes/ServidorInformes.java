@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 public final class ServidorInformes {
     private static final String RUTA = "/informes/ocupacion";
     private static final String RUTA_ESPERAS = "/informes/esperas";
+    private static final String RUTA_CANCELACIONES = "/informes/cancelaciones";
 
     /** Genera la respuesta de un informe a partir de la consulta de la petición. */
     private interface Generador {
@@ -51,11 +53,26 @@ public final class ServidorInformes {
         LocalDate hoy = LocalDate.now();
         List<DatosAgenda> agendas = demostracion(hoy);
         List<SolicitudEspera> solicitudes = solicitudesDemostracion(hoy);
+        List<Cancelacion> cancelaciones = cancelacionesDemostracion(hoy);
         HttpServer servidor = iniciar(8085, new InformeOcupacion(() -> agendas),
-                new InformeTiemposEspera(() -> solicitudes), sso);
+                new InformeTiemposEspera(() -> solicitudes), new InformeCancelaciones(() -> cancelaciones), sso);
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
         System.out.println("Informe de ocupación: " + base + RUTA);
         System.out.println("Informe de tiempos de espera: " + base + RUTA_ESPERAS);
+        System.out.println("Informe de cancelaciones: " + base + RUTA_CANCELACIONES);
+    }
+
+    /** Cancelaciones de demostración del último mes con cuatro motivos distintos. */
+    static List<Cancelacion> cancelacionesDemostracion(LocalDate hoy) {
+        String[] motivos = {"Petición del paciente", "Petición del paciente", "Equipo averiado",
+            "Paciente no apto", "Petición del paciente", "Duplicada"};
+        List<Cancelacion> cancelaciones = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            String motivo = motivos[i % motivos.length];
+            cancelaciones.add(new Cancelacion("C-" + (i + 1), hoy.minusDays(30L - i), motivo,
+                    motivo.startsWith("Petición") ? "Paciente" : "Personal administrativo"));
+        }
+        return List.copyOf(cancelaciones);
     }
 
     /** Solicitudes de demostración del último mes: unas con cita y otras todavía en espera. */
@@ -89,19 +106,22 @@ public final class ServidorInformes {
     }
 
     static HttpServer iniciar(int puerto, InformeOcupacion informe, ServicioSso sso) throws IOException {
-        return iniciar(puerto, informe, new InformeTiemposEspera(List::of), sso);
+        return iniciar(puerto, informe, new InformeTiemposEspera(List::of), new InformeCancelaciones(List::of), sso);
     }
 
     static HttpServer iniciar(int puerto, InformeOcupacion ocupacion, InformeTiemposEspera esperas,
-            ServicioSso sso) throws IOException {
+            InformeCancelaciones cancelaciones, ServicioSso sso) throws IOException {
         Objects.requireNonNull(ocupacion);
         Objects.requireNonNull(esperas);
+        Objects.requireNonNull(cancelaciones);
         ServidorInformes web = new ServidorInformes(sso);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
         servidor.createContext(RUTA, i -> web.atender(i, RUTA, "informes de ocupación",
                 consulta -> ocupacion(ocupacion, consulta)));
         servidor.createContext(RUTA_ESPERAS, i -> web.atender(i, RUTA_ESPERAS, "informes de tiempos de espera",
                 consulta -> esperas(esperas, consulta)));
+        servidor.createContext(RUTA_CANCELACIONES, i -> web.atender(i, RUTA_CANCELACIONES,
+                "informes de cancelaciones", consulta -> cancelaciones(cancelaciones, consulta)));
         servidor.start();
         return servidor;
     }
@@ -165,6 +185,20 @@ public final class ServidorInformes {
         return new Respuesta("text/plain", "solicitudes=" + r.solicitudes() + "&conCita=" + r.conCita()
                 + "&medio=" + String.format(Locale.ROOT, "%.2f", r.medioDias()) + "&maximo=" + r.maximoDias(),
                 null);
+    }
+
+    private static Respuesta cancelaciones(InformeCancelaciones informe, String consulta) {
+        boolean csv = csv(consulta);
+        ResumenCancelaciones r = informe.generar(fecha(valor(consulta, "desde"), "inicial"),
+                fecha(valor(consulta, "hasta"), "final"));
+        if (csv) {
+            return new Respuesta("text/csv", informe.exportarCsv(r), "cancelaciones.csv");
+        }
+        String cuerpo = new TreeMap<>(r.porMotivo()).entrySet().stream()
+                .map(e -> "motivo=" + codificar(e.getKey()) + "&cancelaciones=" + e.getValue() + "&porcentaje="
+                        + String.format(Locale.ROOT, "%.2f", r.porcentajes().get(e.getKey())))
+                .collect(Collectors.joining("\n"));
+        return new Respuesta("text/plain", cuerpo, null);
     }
 
     /** {@code true} si se pide el CSV; cualquier otro formato es un error. */

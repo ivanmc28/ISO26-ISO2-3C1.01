@@ -27,7 +27,7 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
 | `it10/` | Realización e informes clínicos: consulta de informes e imágenes de sus pacientes con auditoría de accesos (CU16) |
-| `it12/` | Informes de ocupación de agendas (CU30) y de tiempos de espera (CU31), con su servidor HTTP y pantallas JavaFX en `cliente/informes` |
+| `it12/` | Informes de ocupación de agendas (CU30), tiempos de espera (CU31) y cancelaciones (CU32), con su servidor HTTP y pantallas JavaFX en `cliente/informes` |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
 | `.github/` | Plantilla de issues y workflow de integración continua |
@@ -82,6 +82,16 @@ mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformesEspera
 ```
 
 La pantalla consulta `http://127.0.0.1:8085/informes/esperas` con el mismo usuario simulado. Muestra cuántas solicitudes hay en el periodo, cuántas tienen cita y la espera media y máxima en días. El tipo de prueba es opcional; si se deja vacío, cuenta todos. El servidor trae 30 solicitudes de demostración del último mes de TAC, resonancia y ecografía, algunas todavía sin cita.
+
+### Informe de cancelaciones (CU32)
+
+Con el mismo servidor de informes arrancado:
+
+```powershell
+mvn -pl cliente javafx:run "-Djavafx.mainClass=informes.AplicacionInformesCancelaciones"
+```
+
+La pantalla consulta `http://127.0.0.1:8085/informes/cancelaciones` con el mismo usuario simulado y muestra, para el periodo elegido, cuántas citas se cancelaron por cada motivo y qué porcentaje del total supone. El servidor trae 24 cancelaciones de demostración del último mes con cuatro motivos.
 
 ### Visor de auditoría de accesos clínicos (CU36)
 
