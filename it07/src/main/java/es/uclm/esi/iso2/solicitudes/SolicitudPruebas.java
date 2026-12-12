@@ -1,5 +1,6 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -9,14 +10,24 @@ import java.util.Map;
 
 public class SolicitudPruebas {
     private final ServicioPacientes servicioPacientes;
+    private final Clock reloj;
     private final Map<Long, SolicitudPrueba> solicitudesPorId = new HashMap<>();
     private long siguienteId = 1;
 
     public SolicitudPruebas(ServicioPacientes servicioPacientes) {
+        this(servicioPacientes, Clock.systemDefaultZone());
+    }
+
+    /** Usa {@code reloj} para fechar las solicitudes, de modo que las pruebas puedan fijar la fecha. */
+    public SolicitudPruebas(ServicioPacientes servicioPacientes, Clock reloj) {
         if (servicioPacientes == null) {
             throw new IllegalArgumentException("El servicio de pacientes es obligatorio");
         }
+        if (reloj == null) {
+            throw new IllegalArgumentException("El reloj es obligatorio");
+        }
         this.servicioPacientes = servicioPacientes;
+        this.reloj = reloj;
     }
 
     public SolicitudPrueba solicitar(String dniPaciente, String tipoPrueba, String indicacionClinica,
@@ -42,13 +53,20 @@ public class SolicitudPruebas {
 
         SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, idMedico, dni, tipoPrueba.strip(),
                 indicacionClinica.strip(), justificacion.strip(), prioridad, EstadoSolicitud.PENDIENTE,
-                LocalDateTime.now());
+                LocalDateTime.now(reloj));
         solicitudesPorId.put(solicitud.getId(), solicitud);
         return solicitud;
     }
 
     public synchronized SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
+    }
+
+    /** Todas las solicitudes registradas, en orden de alta. */
+    public synchronized List<SolicitudPrueba> listar() {
+        List<SolicitudPrueba> resultado = new ArrayList<>(solicitudesPorId.values());
+        resultado.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        return resultado;
     }
 
     public synchronized List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
