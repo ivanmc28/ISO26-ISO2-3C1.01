@@ -122,20 +122,6 @@
 **Consecuencias:** Un issue por caso de uso, asignado a su responsable. Si el equipo quiere cambiar el reparto, se hace en acta.
 
 
-## D-009 · Formulario web para el alta de pacientes
-
-**Fecha:** 16/11 · It. 4 · Acta: 30/11
-
-**Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
-
-**Decisión:** Implementar el formulario del CU20 en HTML. El navegador enviará los datos al servidor y Java procesará el alta con el servicio `AltaPaciente`.
-
-**Alternativas:** Crear una pantalla de escritorio en Java con Swing o usar un formulario HTML con envío gestionado por JavaScript.
-
-**Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
-
-**Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
-
 ## D-010 · CU23 se hace antes que CU11
 
 **Fecha:** 12/11 · It. 5 y 7 · Acta: 30/11
@@ -156,7 +142,7 @@
 
 **Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
 
-**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-009 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
+**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-034 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
 
 **Alternativas:** Mantener el formulario HTML acordado para el CU20.
 
@@ -445,3 +431,20 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** Cada línea tiene el mismo formato y el total se deduce de ellas sin ambigüedad.
 
 **Consecuencias:** Las cancelaciones se simulan en el servidor hasta integrar las de CU25.
+
+
+## D-034 · Formulario web para el alta de pacientes
+
+**Fecha:** 16/11 · It. 4 · Acta: 30/11
+
+**Renumerada:** 12/12. Se aprobó en el acta del 30/11 como D-009, número que ya tenía «Reparto de los casos de uso». Pasa a D-034, el siguiente identificador libre, sin cambios en su contenido.
+
+**Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
+
+**Decisión:** Implementar el formulario del CU20 en HTML. El navegador enviará los datos al servidor y Java procesará el alta con el servicio `AltaPaciente`.
+
+**Alternativas:** Crear una pantalla de escritorio en Java con Swing o usar un formulario HTML con envío gestionado por JavaScript.
+
+**Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
+
+**Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
