@@ -142,7 +142,7 @@
 
 **Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
 
-**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-034 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
+**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-036 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
 
 **Alternativas:** Mantener el formulario HTML acordado para el CU20.
 
@@ -432,12 +432,30 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 
 **Consecuencias:** Las cancelaciones se simulan en el servidor hasta integrar las de CU25.
 
+## D-034 · Correspondencia entre la solicitud y su entrada de lista de espera (CU23–CU27)
 
-## D-034 · Formulario web para el alta de pacientes
+**Fecha:** 12/12 · It. pendiente · Acta: pendiente
+
+**Contexto:** `VinculosEspera.vincular` (CU23, PR #97) comprobaba que la entrada de espera de CU27 existiera y que fuera del mismo paciente, pero no que correspondiera a la solicitud. Una solicitud podía vincularse a la entrada de otra solicitud del mismo paciente. Al confirmar la cita se retiraba la entrada equivocada: la otra solicitud seguía pendiente y se quedaba sin su entrada ([issue #99](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/99)). `EntradaEspera` identifica la prueba con un `idPrueba` de texto, y la solicitud tiene un `tipoPrueba`. Faltaba fijar cómo se relacionan.
+
+**Decisión:** El `idPrueba` de una entrada de lista de espera es el tipo de prueba, como describe el plan de pruebas de CU27. Una entrada solo puede vincularse a una solicitud si su `idPrueba` coincide con el `tipoPrueba` de la solicitud. No se distinguen mayúsculas ni espacios en los extremos, igual que con el DNI. Si no coinciden, `vincular` lanza `IllegalArgumentException` y no crea el vínculo. Las solicitudes, la lista de espera y los huecos quedan sin cambios. La corrección se hace en la rama `bugfix/99-vinculo-espera-cruzado`.
+
+**Alternativas:** Usar como `idPrueba` el identificador de la solicitud (`String.valueOf(idSolicitud)`), como en D-027 para las imágenes. Pendiente de registrar si el equipo valoró otras.
+
+**Motivo:** CU27 ya trata `idPrueba` como tipo de prueba: sus pruebas y su lista usan el par paciente–prueba e impiden dos entradas del mismo paciente para la misma prueba. Además, las entradas pueden existir antes de que haya una solicitud concreta. Usar el identificador de la solicitud obligaría a cambiar CU27 y no permitiría registrar entradas sin solicitud. Comparar sin distinguir mayúsculas ni espacios sigue el criterio que ya se aplica al DNI en el mismo vínculo.
+
+**Consecuencias:**
+- Las pruebas de `it05` usan entradas cuyo `idPrueba` es el tipo de la solicitud (`Resonancia`, `TAC`).
+- Se añaden las pruebas CP99-01 a CP99-04 en `VinculosEsperaTest` y `ServiciosCitasListaEsperaTest`, incluida la regresión con la misma instancia de lista que usa CU27.
+- Si un paciente tiene dos solicitudes del mismo tipo, solo una puede vincularse, porque CU27 admite una única entrada por paciente y prueba.
+- Las pantallas o adaptadores de CU27 deben registrar como `idPrueba` el mismo texto de tipo de prueba que usan las solicitudes.
+- Hay que añadir la trazabilidad a `docs/pruebas/CU23.md`.
+
+## D-036 · Formulario web para el alta de pacientes
 
 **Fecha:** 16/11 · It. 4 · Acta: 30/11
 
-**Renumerada:** 12/12. Se aprobó en el acta del 30/11 como D-009, número que ya tenía «Reparto de los casos de uso». Pasa a D-034, el siguiente identificador libre, sin cambios en su contenido.
+**Renumerada:** 13/12. Se aprobó en el acta del 30/11 como D-009, número que ya tenía «Reparto de los casos de uso». Pasa a D-036, el siguiente identificador libre teniendo en cuenta todas las ramas (D-034 y D-035 ya estaban asignadas), sin cambios en su contenido.
 
 **Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
 

@@ -82,6 +82,11 @@ public final class VinculosEspera {
                     "El paciente no corresponde a la solicitud");
         }
 
+        if (!correspondeALaSolicitud(idPrueba, solicitud)) {
+            throw new IllegalArgumentException(
+                    "La entrada de espera no corresponde a la prueba de la solicitud");
+        }
+
         boolean entradaExiste = listaEspera.listar(administrativo)
                 .stream()
                 .anyMatch(entrada ->
@@ -111,6 +116,20 @@ public final class VinculosEspera {
 
         vinculos.put(idSolicitud, vinculo);
         return vinculo;
+    }
+
+    /**
+     * En CU27, el {@code idPrueba} de una entrada de espera es el tipo de prueba.
+     * Una entrada solo corresponde a la solicitud si es del mismo tipo de prueba.
+     */
+    private static boolean correspondeALaSolicitud(
+            String idPrueba,
+            SolicitudPrueba solicitud) {
+
+        String tipoPrueba = solicitud.getTipoPrueba();
+
+        return tipoPrueba != null
+                && idPrueba.strip().equalsIgnoreCase(tipoPrueba.strip());
     }
 
     public synchronized <T> T ejecutarAsignacion(
