@@ -141,4 +141,21 @@ class SolicitudPruebasTest {
         assertTrue(solicitudes.listar().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> new SolicitudPruebas(altas::contains, null));
     }
+
+    @Test
+    void devolverACitaPendientePermiteVolverACitarLaSolicitud() {
+        SolicitudPrueba solicitud = solicitudes.solicitar(
+                "12345678Z", "TAC", "Indic", "Justif", Prioridad.URGENTE);
+
+        assertThrows(IllegalStateException.class,
+                () -> solicitudes.devolverAPendiente(solicitud.getId()));
+
+        solicitudes.marcarCitada(solicitud.getId());
+        solicitudes.devolverAPendiente(solicitud.getId());
+
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitud.getEstado());
+
+        solicitudes.marcarCitada(solicitud.getId());
+        assertEquals(EstadoSolicitud.CITADA, solicitud.getEstado());
+    }
 }
