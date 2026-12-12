@@ -122,18 +122,19 @@ class SolicitudPruebasTest {
     }
 
     @Test
-    void permiteCancelarUnaCitaYNoCancelarUnaSolicitudPendiente() {
+    void devolverACitaPendientePermiteVolverACitarLaSolicitud() {
         SolicitudPrueba solicitud = solicitudes.solicitar(
                 "12345678Z", "TAC", "Indic", "Justif", Prioridad.URGENTE);
 
         assertThrows(IllegalStateException.class,
-                () -> solicitudes.marcarCancelada(solicitud.getId()));
+                () -> solicitudes.devolverAPendiente(solicitud.getId()));
 
         solicitudes.marcarCitada(solicitud.getId());
-        solicitudes.marcarCancelada(solicitud.getId());
+        solicitudes.devolverAPendiente(solicitud.getId());
 
-        assertEquals(EstadoSolicitud.CANCELADA, solicitud.getEstado());
-        assertThrows(IllegalStateException.class,
-                () -> solicitudes.marcarRealizada(solicitud.getId()));
+        assertEquals(EstadoSolicitud.PENDIENTE, solicitud.getEstado());
+
+        solicitudes.marcarCitada(solicitud.getId());
+        assertEquals(EstadoSolicitud.CITADA, solicitud.getEstado());
     }
 }

@@ -90,9 +90,9 @@ public class SolicitudPruebas {
         transitar(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
     }
 
-    /** CITADA a CANCELADA: lo invocará la cancelación de la cita. */
-    public synchronized void marcarCancelada(long id) {
-        transitar(id, EstadoSolicitud.CITADA, EstadoSolicitud.CANCELADA);
+    /** Devuelve a pendiente una solicitud cuya cita se ha cancelado. */
+    public synchronized void devolverAPendiente(long id) {
+        transitar(id, EstadoSolicitud.CITADA, EstadoSolicitud.PENDIENTE);
     }
 
     /** CITADA a REALIZADA: lo invocará el registro de la realización de la prueba. */

@@ -50,12 +50,12 @@ class ServicioRecordatoriosTest {
     }
 
     @Test
-    void noGeneraAvisosParaCitasCanceladasNiSolicitudesNoCitadas() {
+    void noGeneraAvisosParaCitasCanceladasDevueltasAPendientesNiOtrosEstados() {
         RegistroRecordatorios registro = new RegistroRecordatorios();
         ServicioRecordatorios servicio = new ServicioRecordatorios(registro);
 
         List<RecordatorioCita> generados = servicio.generar(List.of(
-                cita(1, ahora.plusHours(1), EstadoSolicitud.CANCELADA),
+                cita(1, ahora.plusHours(1), EstadoSolicitud.PENDIENTE),
                 cita(2, ahora.plusHours(2), EstadoSolicitud.PENDIENTE),
                 cita(3, ahora.plusHours(3), EstadoSolicitud.REALIZADA)),
                 ahora, Duration.ofDays(1));

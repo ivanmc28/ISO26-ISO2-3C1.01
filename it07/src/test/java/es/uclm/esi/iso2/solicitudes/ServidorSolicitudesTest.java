@@ -105,16 +105,15 @@ class ServidorSolicitudesTest {
         SolicitudPrueba citada = solicitar("MEDICO", "A");
         SolicitudPrueba realizada = solicitar("MEDICO", "B");
         SolicitudPrueba informada = solicitar("MEDICO", "C");
-        SolicitudPrueba cancelada = solicitar("MEDICO", "D");
-        solicitar("MEDICO", "E");
+        SolicitudPrueba devueltaAPendiente = solicitar("MEDICO", "D");
         solicitudes.marcarCitada(citada.getId());
         solicitudes.marcarCitada(realizada.getId());
         solicitudes.marcarRealizada(realizada.getId());
         solicitudes.marcarCitada(informada.getId());
         solicitudes.marcarRealizada(informada.getId());
         solicitudes.marcarConInforme(informada.getId());
-        solicitudes.marcarCitada(cancelada.getId());
-        solicitudes.marcarCancelada(cancelada.getId());
+        solicitudes.marcarCitada(devueltaAPendiente.getId());
+        solicitudes.devolverAPendiente(devueltaAPendiente.getId());
 
         List<String> filas = lineas(enviar("GET", base + "?estado=" + estado.name(), "Bearer MEDICO"));
 
