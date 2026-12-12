@@ -148,7 +148,8 @@ La pantalla consulta `http://127.0.0.1:8086/informes` como `medico-demo`. Escrib
 
 - Las versiones se preparan en `release/<versión>` a partir de `develop` y se integran en `main` mediante un PR. La etiqueta se crea sobre el commit integrado en `main`.
 - `develop` es la rama de integración: no se trabaja en ella directamente.
-- Cada caso de uso se desarrolla en una rama `feature/CU<número>` (por ejemplo `feature/CU11`) que sale de `develop`, una rama por caso de uso; también se usan `fix/<descripción>` y `docs/<descripción>`.
+- Cada caso de uso se desarrolla en una rama `feature/CU<número>` (por ejemplo `feature/CU11`) que sale de `develop`, una rama por caso de uso; también se usan `docs/<descripción>` y `chore/<descripción>`.
+- Los errores encontrados en código ya integrado en `develop` se corrigen en una rama `bugfix/<descripción>` que sale de `develop` y vuelve a `develop` mediante PR. Los errores detectados al probar una feature se corrigen en la propia rama `feature/`. Las correcciones de una versión ya publicada usan `hotfix/<versión>`, que sale de `main` y se integra en `main` y en `develop`.
 - Todo entra en `develop` mediante pull request con el check de Maven en verde y al menos un revisor distinto del autor.
 - Commits con el formato `tipo: descripción (#n)`, donde `n` es el issue; tipos: `feat`, `fix`, `docs`, `ci`, `test`, `refactor`, `merge`.
 - Hay un issue por caso de uso.

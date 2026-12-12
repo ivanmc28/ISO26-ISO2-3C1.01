@@ -355,13 +355,13 @@ class AsignacionCitasTest {
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t1",
+                        "p1", "Resonancia",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
                         FECHA));
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t2",
+                        "p1", "TAC",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.ORDINARIO,
                         FECHA));
 
@@ -371,7 +371,7 @@ class AsignacionCitasTest {
         SolicitudPrueba solicitud = nuevaSolicitud();
 
         vinculos.vincular(
-                adm, solicitud.getId(), "p1", "t1");
+                adm, solicitud.getId(), "p1", "Resonancia");
 
         Hueco hueco = nuevoHueco("h1", 10, 11);
 
@@ -385,7 +385,7 @@ class AsignacionCitasTest {
                         solicitud.getId()).getEstado());
 
         assertEquals(1, lista.listar(adm).size());
-        assertEquals("t2", lista.listar(adm).get(0).idPrueba());
+        assertEquals("TAC", lista.listar(adm).get(0).idPrueba());
 
         assertTrue(vinculos.buscar(solicitud.getId()).isEmpty());
     }
@@ -403,7 +403,7 @@ class AsignacionCitasTest {
 
         lista.anadir(adm,
                 new es.uclm.esi.iso2.agendas.listaespera.EntradaEspera(
-                        "p1", "t1",
+                        "p1", "Resonancia",
                         es.uclm.esi.iso2.agendas.listaespera.Prioridad.URGENTE,
                         FECHA));
 
@@ -413,7 +413,7 @@ class AsignacionCitasTest {
         SolicitudPrueba solicitud = nuevaSolicitud();
 
         vinculos.vincular(
-                adm, solicitud.getId(), "p1", "t1");
+                adm, solicitud.getId(), "p1", "Resonancia");
 
         Hueco fueraDeJornada = nuevoHueco("h1", 14, 16);
 
@@ -428,7 +428,7 @@ class AsignacionCitasTest {
 
         assertTrue(registro.listar().isEmpty());
         assertEquals(1, lista.listar(adm).size());
-        assertEquals("t1", lista.listar(adm).get(0).idPrueba());
+        assertEquals("Resonancia", lista.listar(adm).get(0).idPrueba());
 
         assertTrue(vinculos.buscar(solicitud.getId()).isPresent());
     }
