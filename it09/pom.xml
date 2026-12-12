@@ -15,6 +15,21 @@
     </dependency>
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>it07</artifactId>
+      <version>0.2.0</version>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>it10</artifactId>
+      <version>0.2.0</version>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
+      <artifactId>integracion</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <groupId>es.uclm.esi.iso2</groupId>
       <artifactId>servidor</artifactId>
       <version>1.2.0</version>
     </dependency>

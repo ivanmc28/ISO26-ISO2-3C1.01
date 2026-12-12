@@ -27,7 +27,7 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
-| `it09/` | Recordatorios de citas (CU05) y avisos de preparación previa (CU06) |
+| `it09/` | Recordatorios de citas (CU05), avisos de preparación previa (CU06) y disponibilidad de informes (CU07) |
 | `it10/` | Realización e informes clínicos: consulta de informes e imágenes de sus pacientes con auditoría de accesos (CU16) |
 | `it12/` | Informes de ocupación de agendas (CU30), tiempos de espera (CU31) y cancelaciones (CU32), con su servidor HTTP y pantallas JavaFX en `cliente/informes` |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
