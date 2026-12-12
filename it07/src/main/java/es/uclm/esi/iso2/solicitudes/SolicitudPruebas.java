@@ -92,6 +92,12 @@ public class SolicitudPruebas {
         return transitar(id, EstadoSolicitud.PENDIENTE, EstadoSolicitud.CITADA);
     }
 
+    /** CITADA a PENDIENTE: lo invoca la cancelación de la cita (CU25). */
+    public synchronized SolicitudPrueba devolverAPendiente(long id) {
+        transitar(id, EstadoSolicitud.CITADA, EstadoSolicitud.PENDIENTE);
+        return solicitudesPorId.get(id);
+    }
+
     /** CITADA a REALIZADA con la fecha y hora actuales. */
     public synchronized SolicitudPrueba marcarRealizada(long id) {
         return registrarRealizacion(id, Instant.now());
