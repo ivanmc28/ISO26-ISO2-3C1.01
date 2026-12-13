@@ -56,16 +56,16 @@ public class SolicitudPrueba {
         return prioridad;
     }
 
+    void cambiarPrioridad(Prioridad nueva) {
+        this.prioridad = nueva;
+    }
+
     public EstadoSolicitud getEstado() {
         return estado;
     }
 
     public LocalDateTime getFecha() {
         return fecha;
-    }
-
-    void cambiarPrioridad(Prioridad nueva) {
-        this.prioridad = nueva;
     }
 
     void cambiarEstado(EstadoSolicitud nuevo) {
