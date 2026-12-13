@@ -1,5 +1,8 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import es.uclm.esi.iso2.integracion.sso.AccesoDenegadoException;
+import es.uclm.esi.iso2.integracion.sso.Rol;
+import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -12,7 +15,10 @@ public class SolicitudPruebas {
     private final ServicioPacientes servicioPacientes;
     private final Clock reloj;
     private final Map<Long, SolicitudPrueba> solicitudesPorId = new HashMap<>();
+    private final Map<Long, List<CambioPrioridad>> cambiosPrioridad = new HashMap<>();
     private long siguienteId = 1;
+
+    public record CambioPrioridad(Prioridad anterior, Prioridad nueva, String idUsuario) { }
 
     public SolicitudPruebas(ServicioPacientes servicioPacientes) {
         this(servicioPacientes, Clock.systemDefaultZone());
@@ -60,6 +66,35 @@ public class SolicitudPruebas {
 
     public synchronized SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
+    }
+
+    /** Actualiza la solicitud pendiente y registra el cambio. La lista se coordina desde VinculosEspera. */
+    public synchronized void cambiarPrioridad(UsuarioAutenticado usuario, long id, Prioridad prioridad) {
+        exigirAdministrativo(usuario);
+        if (prioridad == null) {
+            throw new IllegalArgumentException("La prioridad es obligatoria");
+        }
+        SolicitudPrueba solicitud = solicitudesPorId.get(id);
+        if (solicitud == null) {
+            throw new IllegalArgumentException("La solicitud no existe");
+        }
+        if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La solicitud no está en estado PENDIENTE");
+        }
+        var cambio = new CambioPrioridad(solicitud.getPrioridad(), prioridad, usuario.id());
+        cambiosPrioridad.computeIfAbsent(id, clave -> new ArrayList<>()).add(cambio);
+        solicitud.cambiarPrioridad(prioridad);
+    }
+
+    public synchronized List<CambioPrioridad> historialPrioridad(UsuarioAutenticado usuario, long id) {
+        exigirAdministrativo(usuario);
+        return List.copyOf(cambiosPrioridad.getOrDefault(id, List.of()));
+    }
+
+    private static void exigirAdministrativo(UsuarioAutenticado usuario) {
+        if (usuario == null || usuario.rol() != Rol.ADMINISTRATIVO || usuario.id().isBlank()) {
+            throw new AccesoDenegadoException("Solo el personal de Admisión identificado puede gestionar prioridades");
+        }
     }
 
     /** Todas las solicitudes registradas, en orden de alta. */

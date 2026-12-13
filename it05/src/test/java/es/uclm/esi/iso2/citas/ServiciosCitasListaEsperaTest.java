@@ -98,6 +98,8 @@ class ServiciosCitasListaEsperaTest {
         assertTrue(servicios.vinculosEspera().buscar(solicitud.getId()).isPresent());
         assertEquals(EstadoSolicitud.PENDIENTE, solicitudes.buscarPorId(solicitud.getId()).getEstado());
 
+        servicios.cambiarPrioridad(usuario, solicitud.getId(),
+                es.uclm.esi.iso2.solicitudes.Prioridad.PREFERENTE);
         servicios.asignacion().asignar(usuario, solicitud.getId(), hueco);
 
         assertEquals(EstadoSolicitud.CITADA,
@@ -107,6 +109,7 @@ class ServiciosCitasListaEsperaTest {
 
         assertEquals(1, lista.listar(usuario).size());
         assertEquals("TAC", lista.listar(usuario).get(0).idPrueba());
+        assertEquals(usuario.id(), solicitudes.historialPrioridad(usuario, solicitud.getId()).getFirst().idUsuario());
 
         assertTrue(servicios.vinculosEspera()
                 .buscar(solicitud.getId()).isEmpty());
