@@ -1,0 +1,11 @@
+@startuml
+actor Paciente
+boundary PantallaMisCitas
+control GestionMisCitas
+entity Cita
+entity Peticion
+Paciente -- PantallaMisCitas
+PantallaMisCitas -- GestionMisCitas
+GestionMisCitas -- Cita
+GestionMisCitas -- Peticion
+@enduml

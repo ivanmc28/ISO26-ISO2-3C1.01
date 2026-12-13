@@ -172,3 +172,11 @@ El detalle está en la página Plan de gestión de configuración de la wiki, qu
 - [Wiki del proyecto](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki): actas, planificación, equipo y roles, plan de gestión de configuración, requisitos y casos de uso.
 - [`DECISIONS.md`](DECISIONS.md): decisiones con contexto, alternativas y consecuencias.
 - [Issues del repositorio](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues): un issue por caso de uso, agrupados por iteración.
+
+## Mis citas (CU01–CU04)
+
+```powershell
+mvn -B -pl it06 -am package
+java -cp "it06\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.citas.paciente.ServidorMisCitas
+mvn -pl cliente javafx:run "-Djavafx.mainClass=miscitas.AplicacionMisCitas"    # otra terminal
+```

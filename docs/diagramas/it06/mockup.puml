@@ -1,0 +1,13 @@
+@startsalt
+{+
+  Mis próximas citas
+  [Actualizar]
+  {#
+    20/12 10:00 · TAC · Sin confirmar
+    27/12 10:00 · Radiografía · Confirmada
+  }
+  "Motivo (cambio o cancelación)"
+  [Confirmar asistencia] | [Solicitar cambio] | [Solicitar cancelación]
+  Mensaje de resultado
+}
+@endsalt

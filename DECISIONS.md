@@ -478,3 +478,13 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** El equipo considera que CU31 se dio por integrado sin cumplir un criterio que ya se esperaba: leer los registros de la aplicación. `listar()` no depende de que los identificadores sean consecutivos. El `Clock` sigue el patrón de `ServidorSeguimientos` y permite pruebas de integración con fechas fijas. Un adaptador en `it12` evita que `it07` e `it05` dependan del módulo de informes, y `InformeTiemposEspera` no cambia. La base de datos compartida queda fuera del alcance del issue.
 
 **Consecuencias:** `it07` cambia de código sin cambiar de versión: su versión (`0.2.0`, de la que dependen `it05` e `it10`) está pendiente de acordar con el criterio del equipo. `it12` incorpora de forma transitiva `it07`, `agendas` y `servidor`. Cada servidor mantiene sus registros en memoria: la ruta del puerto 8085 no ve las solicitudes creadas en el servidor de solicitudes (8087) mientras no exista persistencia compartida. Queda resuelta la consecuencia de D-032 sobre las solicitudes simuladas. Las pruebas CP31-36 a CP31-47 se documentan en `docs/pruebas/CU31.md`.
+
+## D-036 · Citas del paciente (CU01–CU04)
+
+**Contexto.** `it05` gestiona las citas, pero `Cita` no guarda la confirmación y solo un administrativo puede reprogramar o cancelar.
+
+**Decisión.** El módulo `it06` lee las citas mediante la interfaz `CitasProgramadas` y guarda aparte confirmaciones y peticiones, ligadas al hueco. El paciente solicita cambio o cancelación y Admisión la tramita. El identificador del usuario paciente es su DNI. La API usa el puerto 8089 y la pantalla JavaFX va en `cliente/miscitas`.
+
+**Alternativas.** Añadir el estado a `Cita` en `it05` (obliga a modificar un módulo de otra iteración); permitir al paciente cancelar directamente (contradice el enunciado sobre quién gestiona las citas).
+
+**Consecuencias.** Datos en memoria. El servidor de demostración usa citas propias: queda pendiente conectarlo con el registro de `it05` y dar a Admisión una pantalla para las peticiones.
