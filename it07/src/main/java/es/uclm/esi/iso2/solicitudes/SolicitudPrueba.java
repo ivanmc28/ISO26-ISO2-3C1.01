@@ -9,7 +9,7 @@ public class SolicitudPrueba {
     private final String tipoPrueba;
     private final String indicacionClinica;
     private final String justificacion;
-    private final Prioridad prioridad;
+    private volatile Prioridad prioridad;
     private volatile EstadoSolicitud estado;
     private final LocalDateTime fecha;
 
@@ -62,6 +62,10 @@ public class SolicitudPrueba {
 
     public LocalDateTime getFecha() {
         return fecha;
+    }
+
+    void cambiarPrioridad(Prioridad nueva) {
+        this.prioridad = nueva;
     }
 
     void cambiarEstado(EstadoSolicitud nuevo) {

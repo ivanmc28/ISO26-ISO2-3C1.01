@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.agendas.comun.Permisos;
 import es.uclm.esi.iso2.integracion.sso.Rol;
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
+import es.uclm.esi.iso2.solicitudes.Prioridad;
 
 public final class ServiciosCitas {
 
@@ -79,6 +80,11 @@ public final class ServiciosCitas {
         }
         return vinculosEspera;
     }
+
+    public void cambiarPrioridad(UsuarioAutenticado usuario, long idSolicitud, Prioridad prioridad) {
+        vinculosEspera().cambiarPrioridad(usuario, idSolicitud, prioridad);
+    }
+
     public Cita reprogramar(UsuarioAutenticado usuario, long idSolicitud, Hueco destino) {
         Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
         Objects.requireNonNull(destino, "destino");
