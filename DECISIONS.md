@@ -478,3 +478,13 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** El equipo considera que CU31 se dio por integrado sin cumplir un criterio que ya se esperaba: leer los registros de la aplicación. `listar()` no depende de que los identificadores sean consecutivos. El `Clock` sigue el patrón de `ServidorSeguimientos` y permite pruebas de integración con fechas fijas. Un adaptador en `it12` evita que `it07` e `it05` dependan del módulo de informes, y `InformeTiemposEspera` no cambia. La base de datos compartida queda fuera del alcance del issue.
 
 **Consecuencias:** `it07` cambia de código sin cambiar de versión: su versión (`0.2.0`, de la que dependen `it05` e `it10`) está pendiente de acordar con el criterio del equipo. `it12` incorpora de forma transitiva `it07`, `agendas` y `servidor`. Cada servidor mantiene sus registros en memoria: la ruta del puerto 8085 no ve las solicitudes creadas en el servidor de solicitudes (8087) mientras no exista persistencia compartida. Queda resuelta la consecuencia de D-032 sobre las solicitudes simuladas. Las pruebas CP31-36 a CP31-47 se documentan en `docs/pruebas/CU31.md`.
+
+## D-037 · Estadísticas del médico y globales (CU19, CU41)
+
+**Contexto.** Las solicitudes están en `it07` y las citas en `it05`. No existe un registro específico de uso de la aplicación.
+
+**Decisión.** El módulo `it13` calcula las métricas a partir de `SolicitudPruebas::listar` y `RegistroCitasEnMemoria::listar`, inyectados como `Supplier`. El periodo filtra por fecha de solicitud. Por «datos de uso» se entienden solicitudes, citas, médicos solicitantes y pacientes. La espera se mide en días desde la solicitud hasta la cita. Puerto 8090.
+
+**Alternativas.** Reutilizar los informes de `it12` (son de Admisión y no filtran por médico); añadir un registro de accesos (requiere cambiar todos los servidores).
+
+**Consecuencias.** El servidor de demostración tiene sus propios datos en memoria: no ve las solicitudes ni las citas creadas en otros servidores.

@@ -1,0 +1,43 @@
+@startuml clases
+actor Medico
+actor Administrador
+interface ServicioEstadisticas
+class CalculadoraEstadisticas <<control>>
+class SolicitudPrueba <<entity>>
+class Cita <<entity>>
+class Estadisticas <<DTO>>
+class AplicacionEstadisticas <<boundary>>
+Medico --> AplicacionEstadisticas
+Administrador --> AplicacionEstadisticas
+AplicacionEstadisticas --> ClienteEstadisticas
+ClienteEstadisticas ..> ServidorEstadisticas : HTTP
+ServidorEstadisticas --> ServicioEstadisticas
+ServicioEstadisticas <|.. CalculadoraEstadisticas
+CalculadoraEstadisticas --> SolicitudPrueba
+CalculadoraEstadisticas --> Cita
+ServicioEstadisticas ..> Estadisticas
+@enduml
+
+@startuml secuencia
+actor Usuario
+Usuario -> AplicacionEstadisticas : periodo
+AplicacionEstadisticas -> ClienteEstadisticas : consultar(desde, hasta)
+ClienteEstadisticas -> ServidorEstadisticas : GET /estadisticas/mias | globales
+ServidorEstadisticas -> ServicioSso : autenticar(token)
+ServidorEstadisticas -> CalculadoraEstadisticas : deMedico | globales
+CalculadoraEstadisticas -> SolicitudPruebas : listar()
+CalculadoraEstadisticas -> RegistroCitasEnMemoria : listar()
+CalculadoraEstadisticas --> ServidorEstadisticas : Estadisticas
+ServidorEstadisticas --> Usuario : informe
+@enduml
+
+@startsalt mockup
+{+
+  Periodo (AAAA-MM-DD)
+  Desde | "2026-11-14" | Hasta | "2026-12-14" | [Consultar]
+  {#
+    Solicitudes: 2
+    Espera media (días): 4.0
+  }
+}
+@endsalt
