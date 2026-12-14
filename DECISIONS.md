@@ -351,6 +351,20 @@
 
 **Consecuencias:** `it12` pasa a `0.2.0-SNAPSHOT`, porque la `0.1.0` ya está publicada. Las agendas se simulan en el servidor hasta integrar las de la iteración 8.
 
+## D-026 · Integrar la realización de pruebas con solicitudes y citas
+
+**Fecha:** 07/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El CU17 exige una cita previa y que el estado y la fecha y hora de realización sigan disponibles al volver a consultar la prueba. CU23 ya actualiza la solicitud a `CITADA` en `it07` al asignar la cita en su rama de desarrollo.
+
+**Decisión:** Crear `it10` con el nombre Maven «Realización e informes clínicos». El servicio del CU17 usará el registro compartido de solicitudes de `it07`. Ese registro aplicará como una sola operación la transición de `CITADA` a `REALIZADA` y guardará la fecha y hora de realización junto a la solicitud.
+
+**Alternativas:** Guardar el estado de realización en un registro independiente de `it10` y combinar ambos registros en cada consulta.
+
+**Motivo:** La asignación, la realización y la consulta usan el mismo identificador y comparten el estado de la solicitud. Una única actualización conserva juntos el estado y su fecha y protege el registro frente a intentos simultáneos.
+
+**Consecuencias:** `it10` empieza en `0.1.0-SNAPSHOT` y depende de `it07`. CU23 debe marcar `CITADA` al guardar la cita y CU25 debe retirar ese estado al cancelar la cita vigente. Citas y realización compartirán la instancia del registro y la sincronización de sus transiciones. La prueba integrada de asignar y realizar se ejecutará al reunir ambas implementaciones. El contrato se documenta en el apartado «Contratos e interfaces» de la [issue #47](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/47).
+
 ## D-027 · Consulta de informes e imágenes con auditoría de accesos (CU16)
 
 **Fecha:** 08/12 · It. 10 · Acta: pendiente
@@ -417,6 +431,20 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** No se sabe cuándo se integrará CU16 y CU18 no puede quedar bloqueado. Partir de `develop` respeta Git Flow. Como los ficheros copiados son idénticos a los de `feature/CU16`, Git los integra sin conflicto, y CU18 solo necesita de CU16 el contrato `AccesoAsistencial`.
 
 **Consecuencias:** Los ficheros copiados no se modifican en `feature/CU18`. Si cambian en `feature/CU16` durante su revisión, hay que volver a copiarlos. Cuando se integre CU16, hay que integrar `develop` en `feature/CU18` antes de revisar su PR. `it10/pom.xml` incluye la dependencia de `it03`, que CU18 no usa. La versión de `it10` sigue siendo la de CU16 (`0.2.0`), y su incremento queda pendiente del criterio del equipo (D-028).
+
+## D-031 · Ciclo de vida y trazabilidad de los informes de pruebas
+
+**Fecha:** 07/12 · It. 10 · Acta: pendiente
+
+**Contexto:** El CU15 exige que los informes se creen sobre pruebas realizadas, se guarden como borrador hasta su finalización y conserven el rastro de cualquier modificación posterior. El CU16 necesita recuperar el informe correspondiente a la misma prueba y al mismo paciente.
+
+**Decisión:** Mantener un informe por solicitud, identificado mediante `idSolicitud`. Un médico con acceso asistencial puede guardar y retomar el borrador mientras la solicitud está en `REALIZADA`. El borrador admite guardados vacíos o parciales y el informe usa un único campo de texto clínico. Al finalizar, el texto debe contener algún carácter distinto de espacio en blanco y la solicitud pasa a `CON_INFORME` en la misma operación. El CU16 consulta la versión finalizada vigente. Un médico con acceso asistencial puede corregirla mediante una operación que conserva la versión anterior completa y registra su identidad, la fecha y hora y el motivo de la corrección.
+
+**Alternativas:** Dividir el contenido en campos clínicos obligatorios o reservar las correcciones al autor del informe.
+
+**Motivo:** El identificador compartido permite recuperar el informe desde la prueba registrada por el CU17. Un único campo cubre la redacción que describe la ficha. Las correcciones por médicos con acceso asistencial permiten mantener el informe actualizado y conservar quién cambió qué, cuándo y por qué.
+
+**Consecuencias:** El CU15 reutiliza el registro de solicitudes de `it07` y debe guardar la finalización y el cambio de estado como una sola operación. Las correcciones mantienen el estado `CON_INFORME`. El CU16 recupera la versión finalizada vigente mediante el mismo `idSolicitud`. El contrato se documenta en la [issue #45](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues/45).
 
 ## D-032 · Servidor HTTP y pantalla JavaFX del informe de tiempos de espera (CU31)
 
@@ -488,6 +516,16 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Alternativas.** Añadir el estado a `Cita` en `it05` (obliga a modificar un módulo de otra iteración); permitir al paciente cancelar directamente (contradice el enunciado sobre quién gestiona las citas).
 
 **Consecuencias.** Datos en memoria. El servidor de demostración usa citas propias: queda pendiente conectarlo con el registro de `it05` y dar a Admisión una pantalla para las peticiones.
+
+## D-037 · Estadísticas del médico y globales (CU19, CU41)
+
+**Contexto.** Las solicitudes están en `it07` y las citas en `it05`. No existe un registro específico de uso de la aplicación.
+
+**Decisión.** El módulo `it13` calcula las métricas a partir de `SolicitudPruebas::listar` y `RegistroCitasEnMemoria::listar`, inyectados como `Supplier`. El periodo filtra por fecha de solicitud. Por «datos de uso» se entienden solicitudes, citas, médicos solicitantes y pacientes. La espera se mide en días desde la solicitud hasta la cita. Puerto 8090.
+
+**Alternativas.** Reutilizar los informes de `it12` (son de Admisión y no filtran por médico); añadir un registro de accesos (requiere cambiar todos los servidores).
+
+**Consecuencias.** El servidor de demostración tiene sus propios datos en memoria: no ve las solicitudes ni las citas creadas en otros servidores.
 
 ## D-038 · Incidencias y encuestas de satisfacción (CU09)
 

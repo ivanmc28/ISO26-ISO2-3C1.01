@@ -1,0 +1,58 @@
+@startuml CU10-caso
+left to right direction
+actor Paciente
+rectangle "Cliente" {
+  usecase "Abrir seguimientos" as cliente
+}
+rectangle "Servidor" {
+  usecase "Consultar revisiones propias previstas" as servidor
+}
+Paciente --> cliente
+cliente ..> servidor : <<include>>
+@enduml
+
+@startuml CU10-analisis
+actor Paciente
+boundary "Consulta de seguimientos" as vista
+control "Consulta de revisiones propias" as control
+entity "Prescripción de seguimiento" as plan
+Paciente -> vista : abrir seguimientos
+vista -> control : consultar con su sesión
+control -> plan : obtener periodicidad y calendario pendiente
+control --> vista : seguimientos o mensaje vacío
+vista --> Paciente : presentar periodicidad y fechas
+@enduml
+
+@startuml CU10-clases
+class AplicacionSeguimientosPaciente <<boundary>>
+class ServidorSeguimientosPaciente <<boundary>>
+class ConsultaSeguimientos <<control>>
+class IdentidadPaciente <<control>>
+class PrescripcionSeguimientos <<entity>>
+class Seguimiento <<DTO>> {
+  dniPaciente : String
+  tipoPrueba : String
+  periodicidad : Period
+  proximaFecha : LocalDate
+  revisiones : List<LocalDate>
+}
+AplicacionSeguimientosPaciente ..> ServidorSeguimientosPaciente : HTTP Bearer
+ServidorSeguimientosPaciente --> ConsultaSeguimientos
+ConsultaSeguimientos --> IdentidadPaciente
+ConsultaSeguimientos --> PrescripcionSeguimientos
+ConsultaSeguimientos ..> Seguimiento
+@enduml
+
+@startuml CU10-diseno
+boundary AplicacionSeguimientosPaciente
+boundary ServidorSeguimientosPaciente
+control ConsultaSeguimientos
+control IdentidadPaciente
+entity PrescripcionSeguimientos
+AplicacionSeguimientosPaciente -> ServidorSeguimientosPaciente : GET /mis-seguimientos
+ServidorSeguimientosPaciente -> ConsultaSeguimientos : consultar(token)
+ConsultaSeguimientos -> IdentidadPaciente : dniAutenticado(token)
+ConsultaSeguimientos -> PrescripcionSeguimientos : activosConProximaRevision(dni)
+ConsultaSeguimientos --> ServidorSeguimientosPaciente : List<Seguimiento>
+ServidorSeguimientosPaciente --> AplicacionSeguimientosPaciente : 200 · planes o mensaje
+@enduml
