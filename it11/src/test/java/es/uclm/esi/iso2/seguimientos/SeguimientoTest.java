@@ -4,6 +4,7 @@ package es.uclm.esi.iso2.seguimientos;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -21,8 +22,8 @@ class SeguimientoTest {
         Seguimiento seguimiento = new Seguimiento(
                 dni,
                 "Resonancia",
-                6,
-                LocalDate.of(2027, 6, 15),
+                Period.ofMonths(6),
+                revision1,
                 List.of(revision1, revision2)
         );
 
@@ -30,8 +31,8 @@ class SeguimientoTest {
         assertEquals(2, seguimiento.revisiones().size());
         assertTrue(seguimiento.revisiones().contains(revision1));
         assertTrue(seguimiento.revisiones().contains(revision2));
-        assertEquals(6, seguimiento.periodicidadMeses());
-        assertEquals(LocalDate.of(2027, 6, 15),
-                seguimiento.proximaFecha());
+        assertEquals(Period.ofMonths(6), seguimiento.periodicidad());
+        assertEquals(revision1, seguimiento.proximaFecha());
+        assertThrows(UnsupportedOperationException.class, () -> seguimiento.revisiones().clear());
     }
 }
