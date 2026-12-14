@@ -44,11 +44,15 @@ public final class ServidorSolicitudes {
     }
 
     static HttpServer iniciar(int puerto, SolicitudPruebas solicitudes, ServicioSso sso) throws IOException {
-        ServidorSolicitudes web = new ServidorSolicitudes(solicitudes, sso);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
-        servidor.createContext(RUTA, web::atender);
+        montarEn(servidor, solicitudes, sso);
         servidor.start();
         return servidor;
+    }
+
+    public static void montarEn(HttpServer servidor, SolicitudPruebas solicitudes, ServicioSso sso) {
+        ServidorSolicitudes web = new ServidorSolicitudes(solicitudes, sso);
+        servidor.createContext(RUTA, web::atender);
     }
 
     private void atender(HttpExchange intercambio) throws IOException {
