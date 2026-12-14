@@ -36,7 +36,7 @@ class EstadisticasClienteTest {
     }
 
     @Test
-    @DisplayName("CU19-P05 la pantalla muestra el informe o el fallo de conexión")
+    @DisplayName("CU41-P03 la pantalla muestra el informe o el fallo de conexión")
     void pantalla() throws Exception {
         for (boolean caido : new boolean[] {false, true}) {
             SoporteJavaFx.iniciar();

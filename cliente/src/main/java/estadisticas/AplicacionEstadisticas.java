@@ -14,7 +14,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/** Estadísticas de las solicitudes del médico (CU19). */
+/** Estadísticas del médico (CU19) o, con el argumento {@code admin}, globales (CU41). */
 public class AplicacionEstadisticas extends Application {
     private ClienteEstadisticas cliente;
 
@@ -27,9 +27,11 @@ public class AplicacionEstadisticas extends Application {
 
     @Override
     public void start(Stage stage) {
+        boolean admin = getParameters() != null && getParameters().getRaw().contains("admin");
         if (cliente == null) {
             cliente = new ClienteEstadisticas(
-                    URI.create("http://127.0.0.1:8090/estadisticas/mias"), "medico-demo");
+                    URI.create("http://127.0.0.1:8090/estadisticas/" + (admin ? "globales" : "mias")),
+                    admin ? "admin-demo" : "medico-demo");
         }
         TextField desde = new TextField(LocalDate.now().minusMonths(1).toString());
         desde.setId("desde");

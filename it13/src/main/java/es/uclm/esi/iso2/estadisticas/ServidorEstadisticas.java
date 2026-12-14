@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** GET /estadisticas/mias (CU19), con ?desde=AAAA-MM-DD&amp;hasta=AAAA-MM-DD. */
+/** GET /estadisticas/mias (CU19) y /estadisticas/globales (CU41), con ?desde=AAAA-MM-DD&amp;hasta=AAAA-MM-DD. */
 public final class ServidorEstadisticas {
     private final ServicioEstadisticas servicio;
     private final ServicioSso sso;
@@ -32,6 +32,7 @@ public final class ServidorEstadisticas {
     public static void main(String[] args) throws IOException {
         SsoSimulado sso = new SsoSimulado();
         sso.registrar("medico-demo", new UsuarioAutenticado("medico-01", "Médico", Rol.MEDICO));
+        sso.registrar("admin-demo", new UsuarioAutenticado("admin-01", "Admin", Rol.ADMINISTRADOR));
         SolicitudPruebas solicitudes = new SolicitudPruebas(dni -> true);
         solicitudes.solicitar("medico-01", "12345678Z", "TAC", "Demo", "Demo", Prioridad.URGENTE);
         solicitudes.solicitar("medico-02", "00000000T", "Radiografía", "Demo", "Demo", Prioridad.ORDINARIO);
@@ -51,7 +52,8 @@ public final class ServidorEstadisticas {
         try (peticion) {
             try {
                 String ruta = peticion.getRequestURI().getPath();
-                if (!ruta.equals("/estadisticas/mias")) {
+                boolean globales = ruta.equals("/estadisticas/globales");
+                if (!globales && !ruta.equals("/estadisticas/mias")) {
                     responder(peticion, 404, "Página no encontrada");
                     return;
                 }
@@ -68,7 +70,9 @@ public final class ServidorEstadisticas {
                 String consulta = peticion.getRequestURI().getQuery();
                 LocalDate desde = fecha(consulta, "desde");
                 LocalDate hasta = fecha(consulta, "hasta");
-                responder(peticion, 200, texto(servicio.deMedico(usuario, desde, hasta)));
+                responder(peticion, 200, texto(globales
+                        ? servicio.globales(usuario, desde, hasta)
+                        : servicio.deMedico(usuario, desde, hasta), globales));
             } catch (AutenticacionException e) {
                 responder(peticion, 401, e.getMessage());
             } catch (AccesoDenegadoException e) {
@@ -92,7 +96,7 @@ public final class ServidorEstadisticas {
         throw new IllegalArgumentException("Indique el periodo");
     }
 
-    private static String texto(Estadisticas e) {
+    private static String texto(Estadisticas e, boolean globales) {
         StringBuilder texto = new StringBuilder("Solicitudes: " + e.solicitudes());
         seccion(texto, "Estado", e.porEstado());
         seccion(texto, "Prioridad", e.porPrioridad());
@@ -100,6 +104,10 @@ public final class ServidorEstadisticas {
         texto.append("\nSolicitudes con cita: ").append(e.citadas());
         texto.append("\nEspera media (días): ").append(e.esperaMediaDias() == null ? "sin datos"
                 : String.format(Locale.ROOT, "%.1f", e.esperaMediaDias()));
+        if (globales) {
+            texto.append("\nMédicos solicitantes: ").append(e.medicos());
+            texto.append("\nPacientes atendidos: ").append(e.pacientes());
+        }
         return texto.toString();
     }
 

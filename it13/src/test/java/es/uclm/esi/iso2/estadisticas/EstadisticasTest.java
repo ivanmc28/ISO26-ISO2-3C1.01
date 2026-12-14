@@ -42,18 +42,29 @@ class EstadisticasTest {
         assertEquals(4.0, e.esperaMediaDias());
     }
 
+    @Test
+    @DisplayName("CU41-P01 totales de todos los usuarios")
+    void globales() {
+        Estadisticas e = calculadora.globales(admin, DIA.minusDays(1), DIA.plusDays(1));
+        assertEquals(3, e.solicitudes());
+        assertEquals(2, e.medicos());
+        assertEquals(2, e.pacientes());
+        assertEquals(Map.of("URGENTE", 1L, "ORDINARIO", 2L), e.porPrioridad());
+    }
+
     @ParameterizedTest
     @CsvSource({"2026-11-01,2026-11-30", "2026-12-02,2026-12-31"})
     @DisplayName("CU19-P02 fuera del periodo no hay datos")
     void fueraDelPeriodo(LocalDate desde, LocalDate hasta) {
-        Estadisticas e = calculadora.deMedico(medico, desde, hasta);
+        Estadisticas e = calculadora.globales(admin, desde, hasta);
         assertEquals(0, e.solicitudes());
         assertNull(e.esperaMediaDias());
     }
 
     @Test
-    @DisplayName("CU19-P03 rol o periodo no válidos")
+    @DisplayName("CU19-P03 y CU41-P02 rol o periodo no válidos")
     void errores() {
+        assertThrows(AccesoDenegadoException.class, () -> calculadora.globales(medico, DIA, DIA));
         assertThrows(AccesoDenegadoException.class, () -> calculadora.deMedico(admin, DIA, DIA));
         assertThrows(AccesoDenegadoException.class, () -> calculadora.deMedico(null, DIA, DIA));
         assertThrows(IllegalArgumentException.class, () -> calculadora.deMedico(medico, DIA, DIA.minusDays(1)));
@@ -62,8 +73,9 @@ class EstadisticasTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "GET|m|mias?desde=2026-12-01&hasta=2026-12-01|200", "GET|x|mias|401",
-        "GET|a|mias?desde=2026-12-01&hasta=2026-12-01|403", "GET|m|mias?desde=ayer|400",
+        "GET|m|mias?desde=2026-12-01&hasta=2026-12-01|200", "GET|a|globales?desde=2026-12-01&hasta=2026-12-01|200",
+        "GET|a|globales?desde=2026-11-01&hasta=2026-11-02|200", "GET|x|mias|401",
+        "GET|m|globales?desde=2026-12-01&hasta=2026-12-01|403", "GET|m|mias?desde=ayer|400",
         "GET|m|mias|400", "POST|m|mias|405", "GET|m|otra|404"
     })
     void api(String metodo, String token, String ruta, int esperado) throws Exception {

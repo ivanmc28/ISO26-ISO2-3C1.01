@@ -32,6 +32,12 @@ public final class CalculadoraEstadisticas implements ServicioEstadisticas {
         return calcular(desde, hasta, s -> medico.id().equals(s.getIdMedico()));
     }
 
+    @Override
+    public Estadisticas globales(UsuarioAutenticado administrador, LocalDate desde, LocalDate hasta) {
+        exigir(administrador, Rol.ADMINISTRADOR);
+        return calcular(desde, hasta, s -> true);
+    }
+
     private static void exigir(UsuarioAutenticado usuario, Rol rol) {
         if (usuario == null || usuario.rol() != rol) {
             throw new AccesoDenegadoException("Sin permiso para consultar estas estadísticas");
