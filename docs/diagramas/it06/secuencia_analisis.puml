@@ -1,0 +1,20 @@
+@startuml
+actor Paciente
+boundary PantallaMisCitas
+control GestionMisCitas
+entity Cita
+entity Peticion
+Paciente -> PantallaMisCitas : consultar citas (CU01)
+PantallaMisCitas -> GestionMisCitas : citas del paciente
+GestionMisCitas -> Cita : buscar propias y futuras
+GestionMisCitas --> PantallaMisCitas : citas
+opt CU02
+  Paciente -> PantallaMisCitas : confirmar asistencia
+  PantallaMisCitas -> GestionMisCitas : confirmar
+end
+opt CU03 / CU04
+  Paciente -> PantallaMisCitas : pedir cambio o cancelación + motivo
+  PantallaMisCitas -> GestionMisCitas : registrar petición
+  GestionMisCitas -> Peticion : crear
+end
+@enduml
