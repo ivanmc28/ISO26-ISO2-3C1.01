@@ -189,3 +189,12 @@ java -cp "it13\target\classes;it05\target\classes;it07\target\classes;agendas\ta
 mvn -pl cliente javafx:run "-Djavafx.mainClass=estadisticas.AplicacionEstadisticas"                      # médico
 mvn -pl cliente javafx:run "-Djavafx.mainClass=estadisticas.AplicacionEstadisticas" "-Djavafx.args=admin"   # administrador
 ```
+
+## Incidencias y encuestas (CU09)
+
+```powershell
+mvn -B -pl it09 -am package
+mvn -pl cliente javafx:run "-Djavafx.mainClass=opiniones.AplicacionOpiniones"
+```
+
+El servidor se arranca con la clase `es.uclm.esi.iso2.opiniones.ServidorOpiniones` (puerto 8091).

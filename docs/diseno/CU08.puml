@@ -1,0 +1,56 @@
+@startuml CU08-caso
+left to right direction
+actor Paciente
+rectangle "Cliente" {
+  usecase "Abrir historial" as cliente
+}
+rectangle "Servidor" {
+  usecase "Consultar pruebas realizadas propias" as servidor
+}
+Paciente --> cliente
+cliente ..> servidor : <<include>>
+@enduml
+
+@startuml CU08-analisis
+actor Paciente
+boundary "Consulta de historial" as vista
+control "Consulta de pruebas propias" as control
+entity "Solicitud de prueba" as solicitud
+Paciente -> vista : abrir historial
+vista -> control : consultar con su sesión
+control -> solicitud : obtener realizadas del paciente
+control --> vista : pruebas ordenadas o mensaje vacío
+vista --> Paciente : presentar historial
+@enduml
+
+@startuml CU08-clases
+class AplicacionHistorial <<boundary>>
+class ServidorHistorial <<boundary>>
+class HistorialPruebas <<control>>
+class IdentidadPaciente <<control>>
+class SolicitudPruebas <<entity>>
+class PruebaRealizada <<DTO>> {
+  idSolicitud : long
+  tipoPrueba : String
+  fechaRealizacion : Instant
+}
+AplicacionHistorial ..> ServidorHistorial : HTTP Bearer
+ServidorHistorial --> HistorialPruebas
+HistorialPruebas --> IdentidadPaciente
+HistorialPruebas --> SolicitudPruebas
+HistorialPruebas ..> PruebaRealizada
+@enduml
+
+@startuml CU08-diseno
+boundary AplicacionHistorial
+boundary ServidorHistorial
+control HistorialPruebas
+control IdentidadPaciente
+entity SolicitudPruebas
+AplicacionHistorial -> ServidorHistorial : GET /mi-historial
+ServidorHistorial -> HistorialPruebas : consultar(token)
+HistorialPruebas -> IdentidadPaciente : dniAutenticado(token)
+HistorialPruebas -> SolicitudPruebas : solicitudesDe(dni)
+HistorialPruebas --> ServidorHistorial : List<PruebaRealizada>
+ServidorHistorial --> AplicacionHistorial : 200 · historial o mensaje
+@enduml
