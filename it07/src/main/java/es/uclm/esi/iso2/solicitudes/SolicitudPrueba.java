@@ -1,6 +1,8 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class SolicitudPrueba {
     private final long id;
@@ -9,9 +11,10 @@ public class SolicitudPrueba {
     private final String tipoPrueba;
     private final String indicacionClinica;
     private final String justificacion;
-    private final Prioridad prioridad;
+    private volatile Prioridad prioridad;
     private volatile EstadoSolicitud estado;
     private final LocalDateTime fecha;
+    private volatile Instant fechaRealizacion;
 
     public SolicitudPrueba(long id, String idMedico, String dniPaciente, String tipoPrueba,
             String indicacionClinica, String justificacion, Prioridad prioridad, EstadoSolicitud estado,
@@ -56,6 +59,10 @@ public class SolicitudPrueba {
         return prioridad;
     }
 
+    void cambiarPrioridad(Prioridad nueva) {
+        this.prioridad = nueva;
+    }
+
     public EstadoSolicitud getEstado() {
         return estado;
     }
@@ -64,7 +71,25 @@ public class SolicitudPrueba {
         return fecha;
     }
 
+    /** Instante en que se realizó la prueba, o {@code null} si todavía no se ha realizado. */
+    public Instant getFechaRealizacion() {
+        return fechaRealizacion;
+    }
+
     void cambiarEstado(EstadoSolicitud nuevo) {
         this.estado = nuevo;
+    }
+
+    void registrarRealizacion(Instant instante) {
+        Objects.requireNonNull(instante);
+        if (estado == EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La prueba carece de cita vigente");
+        }
+        if (estado != EstadoSolicitud.CITADA) {
+            throw new IllegalStateException("La prueba ya está realizada");
+        }
+        // La fecha se fija antes que el estado para que nadie vea REALIZADA sin fecha.
+        this.fechaRealizacion = instante;
+        this.estado = EstadoSolicitud.REALIZADA;
     }
 }

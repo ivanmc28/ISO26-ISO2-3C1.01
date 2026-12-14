@@ -1,0 +1,19 @@
+@startuml
+interface ServicioCitasPaciente {
+  consultar(usuario) : List<CitaPaciente>
+  confirmar(usuario, id)
+  solicitarCambio(usuario, id, motivo)
+  solicitarCancelacion(usuario, id, motivo)
+}
+interface CitasProgramadas { listar() : List<Cita> }
+class GestorCitasPaciente { peticionesPendientes(admin) : List<Peticion> }
+class CitaPaciente <<DTO>>
+class Peticion <<DTO>>
+ServicioCitasPaciente <|.. GestorCitasPaciente
+GestorCitasPaciente --> CitasProgramadas
+ServidorMisCitas --> ServicioCitasPaciente
+AplicacionMisCitas --> ClienteMisCitas
+ClienteMisCitas ..> ServidorMisCitas : HTTP
+ServicioCitasPaciente ..> CitaPaciente
+GestorCitasPaciente ..> Peticion
+@enduml

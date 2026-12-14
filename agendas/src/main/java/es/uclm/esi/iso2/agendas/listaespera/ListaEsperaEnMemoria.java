@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public class ListaEsperaEnMemoria implements ServicioListaEspera {
     private final ServicioAdmision admision;
     private final List<EntradaEspera> entradas = new ArrayList<>();
-    private boolean confirmandoCita;
+    private boolean actualizandoSolicitud;
 
     public ListaEsperaEnMemoria(ServicioAdmision admision) {
         this.admision = Objects.requireNonNull(admision, "admision");
@@ -61,19 +61,40 @@ public class ListaEsperaEnMemoria implements ServicioListaEspera {
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("La entrada de espera ya no existe"));
         int indice = entradas.indexOf(entrada);
-        confirmandoCita = true;
+        actualizandoSolicitud = true;
         try {
             T resultado = confirmar.get();
             entradas.remove(indice);
             return resultado;
         } finally {
-            confirmandoCita = false;
+            actualizandoSolicitud = false;
+        }
+    }
+
+    @Override
+    public synchronized EntradaEspera cambiarPrioridad(UsuarioAutenticado solicitante, EntradaEspera vinculada,
+            Prioridad prioridad, Runnable actualizarSolicitud) {
+        Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
+        exigirMutacionPermitida();
+        int indice = entradas.indexOf(vinculada);
+        if (indice < 0 || entradas.get(indice) != vinculada) {
+            throw new IllegalStateException("La entrada vinculada ya no está en la lista de espera");
+        }
+        EntradaEspera actualizada = prioridad == vinculada.prioridad() ? vinculada
+                : new EntradaEspera(vinculada.idPaciente(), vinculada.idPrueba(), prioridad, vinculada.fechaSolicitud());
+        actualizandoSolicitud = true;
+        try {
+            actualizarSolicitud.run();
+            entradas.set(indice, actualizada);
+            return actualizada;
+        } finally {
+            actualizandoSolicitud = false;
         }
     }
 
     private void exigirMutacionPermitida() {
-        if (confirmandoCita) {
-            throw new IllegalStateException("La lista no se puede modificar durante la confirmación");
+        if (actualizandoSolicitud) {
+            throw new IllegalStateException("La lista no se puede modificar durante una actualización coordinada");
         }
     }
 

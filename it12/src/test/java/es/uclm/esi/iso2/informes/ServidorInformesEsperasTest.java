@@ -144,7 +144,7 @@ class ServidorInformesEsperasTest {
     @DisplayName("CP31-27 los datos de demostración tienen solicitudes con y sin cita de los tres tipos")
     void datosDeDemostracion() {
         LocalDate hoy = LocalDate.of(2027, 1, 31);
-        InformeTiemposEspera informe = new InformeTiemposEspera(() -> ServidorInformes.solicitudesDemostracion(hoy));
+        InformeTiemposEspera informe = new InformeTiemposEspera(ServidorInformes.registrosDemostracion(hoy));
 
         ResultadoEsperas todas = informe.generar(hoy.minusDays(30), hoy, null);
         assertEquals(30, todas.solicitudes());

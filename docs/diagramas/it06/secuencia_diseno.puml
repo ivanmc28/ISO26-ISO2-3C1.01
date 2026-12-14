@@ -1,0 +1,23 @@
+@startuml
+actor Paciente
+participant AplicacionMisCitas as A
+participant ClienteMisCitas as C
+participant ServidorMisCitas as S
+participant "ServicioSso" as SSO
+participant GestorCitasPaciente as G
+participant CitasProgramadas as R
+Paciente -> A : Actualizar
+A -> C : consultar()
+C -> S : GET /mis-citas
+S -> SSO : autenticar(token)
+S -> G : consultar(usuario)
+G -> R : listar()
+G --> S : List<CitaPaciente>
+S --> C : 200
+C --> A : Respuesta
+Paciente -> A : Confirmar / Cambio / Cancelación
+A -> C : operar(accion, id, motivo)
+C -> S : POST /mis-citas
+S -> G : confirmar / solicitarCambio / solicitarCancelacion
+S --> C : 200, 404 o 409
+@enduml
