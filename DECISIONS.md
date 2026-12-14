@@ -142,7 +142,7 @@
 
 **Contexto:** El CU20 dispone de un formulario HTML. Los profesores han indicado que las interfaces gráficas del proyecto deben realizarse con JavaFX.
 
-**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-036 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
+**Decisión:** Sustituir la pantalla HTML de alta de pacientes por una interfaz JavaFX en el módulo `cliente`. Esta decisión sustituye la entrada D-039 titulada «Formulario web para el alta de pacientes» en lo relativo a la interfaz del CU20.
 
 **Alternativas:** Mantener el formulario HTML acordado para el CU20.
 
@@ -451,11 +451,11 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 - Las pantallas o adaptadores de CU27 deben registrar como `idPrueba` el mismo texto de tipo de prueba que usan las solicitudes.
 - Hay que añadir la trazabilidad a `docs/pruebas/CU23.md`.
 
-## D-036 · Formulario web para el alta de pacientes
+## D-039 · Formulario web para el alta de pacientes
 
 **Fecha:** 16/11 · It. 4 · Acta: 30/11
 
-**Renumerada:** 13/12. Se aprobó en el acta del 30/11 como D-009, número que ya tenía «Reparto de los casos de uso». Pasa a D-036, el siguiente identificador libre teniendo en cuenta todas las ramas (D-034 y D-035 ya estaban asignadas), sin cambios en su contenido.
+**Renumerada:** 13/12. Se aprobó en el acta del 30/11 como D-009, número que ya tenía «Reparto de los casos de uso». Pasa a D-039, el siguiente identificador libre teniendo en cuenta todas las ramas (de D-031 a D-038 ya estaban asignadas), sin cambios en su contenido.
 
 **Contexto:** El enunciado pide acceso web y el CU20 necesita una pantalla desde la que Admisión pueda dar de alta a un paciente.
 
