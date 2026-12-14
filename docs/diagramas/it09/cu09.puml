@@ -1,0 +1,33 @@
+@startuml clases
+actor Paciente
+class AplicacionOpiniones <<boundary>>
+class RegistroOpiniones <<control>>
+class Envio <<entity>>
+Paciente --> AplicacionOpiniones
+AplicacionOpiniones --> ClienteOpiniones
+ClienteOpiniones ..> ServidorOpiniones : HTTP
+ServidorOpiniones --> RegistroOpiniones
+RegistroOpiniones --> Envio
+@enduml
+
+@startuml secuencia
+actor Paciente
+Paciente -> AplicacionOpiniones : rellena y envía
+AplicacionOpiniones -> ClienteOpiniones : enviar(tipo, puntuacion, texto)
+ClienteOpiniones -> ServidorOpiniones : POST /opiniones
+ServidorOpiniones -> ServicioSso : autenticar(token)
+ServidorOpiniones -> RegistroOpiniones : comunicarIncidencia | responderEncuesta
+RegistroOpiniones -> Envio : crear
+ServidorOpiniones --> Paciente : confirmación o error
+@enduml
+
+@startsalt mockup
+{+
+  Comunicar una incidencia
+  "                              "
+  [Enviar incidencia]
+  Puntúe la atención de 1 a 5 | ^5^
+  "Comentario (opcional)         "
+  [Enviar encuesta]
+}
+@endsalt

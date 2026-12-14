@@ -180,3 +180,12 @@ mvn -B -pl it06 -am package
 java -cp "it06\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.citas.paciente.ServidorMisCitas
 mvn -pl cliente javafx:run "-Djavafx.mainClass=miscitas.AplicacionMisCitas"    # otra terminal
 ```
+
+## Incidencias y encuestas (CU09)
+
+```powershell
+mvn -B -pl it09 -am package
+mvn -pl cliente javafx:run "-Djavafx.mainClass=opiniones.AplicacionOpiniones"
+```
+
+El servidor se arranca con la clase `es.uclm.esi.iso2.opiniones.ServidorOpiniones` (puerto 8091).
