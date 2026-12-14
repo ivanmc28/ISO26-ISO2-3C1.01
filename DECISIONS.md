@@ -488,3 +488,13 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Alternativas.** Añadir el estado a `Cita` en `it05` (obliga a modificar un módulo de otra iteración); permitir al paciente cancelar directamente (contradice el enunciado sobre quién gestiona las citas).
 
 **Consecuencias.** Datos en memoria. El servidor de demostración usa citas propias: queda pendiente conectarlo con el registro de `it05` y dar a Admisión una pantalla para las peticiones.
+
+## D-037 · Estadísticas del médico y globales (CU19, CU41)
+
+**Contexto.** Las solicitudes están en `it07` y las citas en `it05`. No existe un registro específico de uso de la aplicación.
+
+**Decisión.** El módulo `it13` calcula las métricas a partir de `SolicitudPruebas::listar` y `RegistroCitasEnMemoria::listar`, inyectados como `Supplier`. El periodo filtra por fecha de solicitud. Por «datos de uso» se entienden solicitudes, citas, médicos solicitantes y pacientes. La espera se mide en días desde la solicitud hasta la cita. Puerto 8090.
+
+**Alternativas.** Reutilizar los informes de `it12` (son de Admisión y no filtran por médico); añadir un registro de accesos (requiere cambiar todos los servidores).
+
+**Consecuencias.** El servidor de demostración tiene sus propios datos en memoria: no ve las solicitudes ni las citas creadas en otros servidores.
