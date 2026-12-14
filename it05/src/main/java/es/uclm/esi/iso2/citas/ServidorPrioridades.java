@@ -125,8 +125,9 @@ public final class ServidorPrioridades {
         var admision = new AdmisionSimulada();
         admision.registrar(administrativo, new DatosPaciente("p1", "Paciente de prueba", "12345678Z"));
         var solicitudes = new SolicitudPruebas(pacientes::puedePedirCitas);
-        var citas = ServiciosCitas.conListaEspera(pacientes, solicitudes, new JornadasEnMemoria(),
-                new HuecosLibresSimulado(), admision, new ListaEsperaEnMemoria(admision));
+        var registroCitas = new RegistroCitasEnMemoria();
+        var citas = ServiciosCitas.conListaEspera(pacientes, solicitudes, new JornadasEnMemoria(registroCitas),
+                new HuecosLibresSimulado(), admision, new ListaEsperaEnMemoria(admision), registroCitas);
         var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 8087), 0);
         ServidorSolicitudes.montarEn(servidor, solicitudes, sso);
         registrar(servidor, sso, citas);

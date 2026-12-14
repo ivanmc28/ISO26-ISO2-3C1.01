@@ -1,4 +1,4 @@
-# Issue #86 · Jornadas, filtros de agenda y tiempos de espera (`agendas`)
+# Issue #86 · Jornadas, filtros de agenda y tiempos de espera (`agendas`, `it05`)
 
 ## Requisitos
 
@@ -10,7 +10,9 @@ Seguimiento de la revisión de la PR #62 ([issue #86](https://github.com/ivanmc2
 
 ## Diseño
 
-- `CitasActivas` (paquete `jornadas`): puerto que devuelve los intervalos de las citas activas de un médico en un día. `JornadasEnMemoria` lo recibe en el constructor; el constructor sin argumentos usa `CitasActivas.NINGUNA`. `definir` lanza `IllegalStateException` si alguna cita activa empieza antes o termina después de la nueva jornada; `eliminar` lanza `IllegalStateException` si la jornada existe y tiene citas activas. En ambos casos la jornada anterior se conserva.
+- `CitasActivas` (paquete `jornadas`): puerto que devuelve los intervalos de las citas activas de un médico en un día. `JornadasEnMemoria` lo recibe en el constructor; el constructor sin argumentos usa `CitasActivas.NINGUNA`. `definir` lanza `IllegalStateException` si alguna cita activa empieza antes o termina después de la nueva jornada; `eliminar` lanza `IllegalStateException` si la jornada existe y tiene citas activas. En ambos casos la jornada anterior se conserva. La comprobación y el cambio se ejecutan dentro de `CitasActivas.conCitas`, para que un registro compartido los haga bajo su bloqueo.
+- `RegistroCitasEnMemoria` (`it05`) implementa `CitasActivas`: las citas canceladas se retiran del registro, así que las que quedan son las activas. `ServiciosCitas` y `ServiciosCitas.conListaEspera` admiten un registro creado fuera para compartirlo con `new JornadasEnMemoria(registro)`; `ServidorPrioridades` ya lo hace. Los constructores anteriores se conservan.
+- Orden de bloqueo: registro de citas → jornadas, el mismo de `ServiciosCitas.reprogramar`. `AsignacionCitas` pasa a leer la jornada dentro del bloqueo del registro; antes la leía fuera y un cambio de jornada podía colarse entre la lectura y el registro de la cita.
 - `HuecosLibresSimulado.agregar(Hueco, String tipo)` registra el tipo de prueba del hueco y `huecosLibresPorTipo` lo filtra. `ConsultaAgendasImpl.consultarDisponiblesPorTipo` ya filtraba por fecha y jornada.
 - `EntradaEspera.diasEspera(LocalDate)` devuelve los días naturales entre `fechaSolicitud` y la fecha de consulta. Una fecha de consulta nula o anterior a la solicitud es inválida. `ServicioListaEspera.listarConEspera` devuelve cada entrada con sus días (`EntradaConEspera`), en el orden de `listar`.
 
@@ -36,6 +38,12 @@ Seguimiento de la revisión de la PR #62 ([issue #86](https://github.com/ivanmc2
 | CP86-16 | CU27 | `diasEspera` inválido | Consulta 30/11/2026 (un día antes) o nula | `IllegalArgumentException` | Valor límite inferior (−1) |
 | CP86-17 | CU27 | `listarConEspera` | Entrada de hoy y entrada de hace 10 días; consulta hoy | Cada entrada con 0 y 10 días, en el orden de `listar` | Equivalencia y conjetura (asociar días a otra entrada) |
 | CP86-18 | CU27 | `listarConEspera` inválido | Médico consulta; fecha nula | `AccesoDenegadoException`; `IllegalArgumentException` | Clases inválidas |
+| CP86-19 | CU26 + CU23 | Cambio de jornada con una cita asignada en `it05` | Cita 10:00–11:00; jornadas 12:00–15:00 y 10:00–11:00 | Rechazo conservando 8:00–15:00 y la cita; después se acepta 10:00–11:00 (límite exacto) | Integración y valores límite |
+| CP86-20 | CU26 + CU25 | Eliminar con cita y tras cancelarla | Cita 10:00–11:00 | Rechazo; tras cancelar, `true` | Integración y conjetura (contar canceladas como activas) |
+| CP86-21 | CU26 + CU24 | Cambio tras reprogramar a 13:00–14:00 | Jornadas 8:00–12:00 y 12:00–15:00 | Rechazo de la primera y aceptación de la segunda | Conjetura de errores (usar el hueco anterior) |
+| CP86-22 | CU26 | `RegistroCitasEnMemoria.de` | Médico y día con cita; otro médico; otro día | Solo la cita del médico y día pedidos | Clases de equivalencia |
+| CP86-23 | CU26 | `conCitas` del registro | Operación que comprueba el bloqueo | Se ejecuta con el bloqueo del registro y lo libera al terminar | Conjetura de errores (condición de carrera) |
+| CP86-24 | CU26 | `ServiciosCitas` con registro nulo | `null` | `NullPointerException` | Clase inválida |
 
 ## Combinaciones
 
@@ -58,9 +66,18 @@ Seguimiento de la revisión de la PR #62 ([issue #86](https://github.com/ivanmc2
 
 ## Implementación
 
-`JornadasEnMemoriaTest`, `ConsultaAgendasImplTest`, `HuecosLibresSimuladoTest`, `EntradaEsperaTest` y `ListaEsperaEnMemoriaTest` del módulo `agendas`; cada prueba lleva su ID en el nombre visible.
+`JornadasEnMemoriaTest`, `ConsultaAgendasImplTest`, `HuecosLibresSimuladoTest`, `EntradaEsperaTest` y `ListaEsperaEnMemoriaTest` del módulo `agendas`, y `JornadasConCitasTest` de `it05`; cada prueba lleva su ID en el nombre visible.
+
+## Resultados (14/12/2026, rama `bugfix/86-agendas-jornadas-filtros-espera`)
+
+`mvn -B verify` desde la raíz: BUILD SUCCESS, sin fallos ni errores en ningún módulo.
+
+| Módulo | Pruebas | Fallos | Errores | Líneas | Instrucciones | Ramas |
+|---|---|---|---|---|---|---|
+| `agendas` | 69 | 0 | 0 | 91,8 % | 92,3 % | 89,8 % |
+| `it05` | 61 | 0 | 0 | 89,8 % | 89,7 % | 79,1 % |
 
 ## Pendiente
 
-- Conectar `CitasActivas` con el registro de citas de `it05` (`RegistroCitasEnMemoria`). `ServiciosCitas` crea su registro internamente, por lo que hoy no se puede pasar a `JornadasEnMemoria` al construirla.
-- Versión del módulo `agendas` (`0.1.0`): pendiente del criterio del equipo.
+- Versión del módulo `agendas` (`0.1.0`): cambia el código sin cambiar de versión, pendiente del criterio del equipo. `it05` está en `0.2.0-SNAPSHOT`.
+- Ninguna pantalla define ni elimina jornadas todavía: la regla se aplica en el servicio.

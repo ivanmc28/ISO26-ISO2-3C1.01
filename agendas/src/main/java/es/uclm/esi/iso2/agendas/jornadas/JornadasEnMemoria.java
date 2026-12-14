@@ -41,31 +41,42 @@ public class JornadasEnMemoria implements ServicioJornadas {
         return !cita.inicio().isBefore(jornada.inicio()) && !cita.fin().isAfter(jornada.fin());
     }
 
+    // Orden de bloqueo: primero el registro de citas (conCitas) y después estas jornadas,
+    // el mismo que siguen la asignación y la reprogramación de citas.
     @Override
-    public synchronized void definir(UsuarioAutenticado solicitante, Jornada jornada) {
+    public void definir(UsuarioAutenticado solicitante, Jornada jornada) {
         Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
         if (jornada == null) {
             throw new IllegalArgumentException("Jornada nula");
         }
-        if (citas.de(jornada.idMedico(), jornada.fecha()).stream().anyMatch(c -> !contiene(jornada, c))) {
-            throw new IllegalStateException("La jornada deja citas activas fuera del horario");
-        }
-        jornadas.put(clave(jornada.idMedico(), jornada.fecha()), jornada);
+        citas.conCitas(jornada.idMedico(), jornada.fecha(), activas -> {
+            if (activas.stream().anyMatch(c -> !contiene(jornada, c))) {
+                throw new IllegalStateException("La jornada deja citas activas fuera del horario");
+            }
+            synchronized (this) {
+                jornadas.put(clave(jornada.idMedico(), jornada.fecha()), jornada);
+            }
+            return null;
+        });
     }
 
     @Override
-    public synchronized boolean eliminar(UsuarioAutenticado solicitante, String idMedico, LocalDate fecha) {
+    public boolean eliminar(UsuarioAutenticado solicitante, String idMedico, LocalDate fecha) {
         Permisos.exigir(solicitante, Rol.ADMINISTRATIVO);
         validar(idMedico, fecha);
         String clave = clave(idMedico, fecha);
-        if (!jornadas.containsKey(clave)) {
-            return false;
-        }
-        if (!citas.de(idMedico, fecha).isEmpty()) {
-            throw new IllegalStateException("La jornada tiene citas activas");
-        }
-        jornadas.remove(clave);
-        return true;
+        return citas.conCitas(idMedico, fecha, activas -> {
+            synchronized (this) {
+                if (!jornadas.containsKey(clave)) {
+                    return false;
+                }
+                if (!activas.isEmpty()) {
+                    throw new IllegalStateException("La jornada tiene citas activas");
+                }
+                jornadas.remove(clave);
+                return true;
+            }
+        });
     }
 
     @Override
