@@ -24,6 +24,7 @@
         <module>it09</module>
         <module>it11</module>
         <module>it10</module>
+        <module>it13</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

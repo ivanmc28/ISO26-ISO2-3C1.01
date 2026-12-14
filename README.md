@@ -180,3 +180,11 @@ mvn -B -pl it06 -am package
 java -cp "it06\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.citas.paciente.ServidorMisCitas
 mvn -pl cliente javafx:run "-Djavafx.mainClass=miscitas.AplicacionMisCitas"    # otra terminal
 ```
+
+## Estadísticas (CU19, CU41)
+
+```powershell
+mvn -B -pl it13 -am package
+java -cp "it13\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.estadisticas.ServidorEstadisticas
+mvn -pl cliente javafx:run "-Djavafx.mainClass=estadisticas.AplicacionEstadisticas"                      # médico
+```
