@@ -478,3 +478,37 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 - Si un paciente tiene dos solicitudes del mismo tipo, solo una puede vincularse, porque CU27 admite una única entrada por paciente y prueba.
 - Las pantallas o adaptadores de CU27 deben registrar como `idPrueba` el mismo texto de tipo de prueba que usan las solicitudes.
 - Hay que añadir la trazabilidad a `docs/pruebas/CU23.md`.
+
+## D-035 · Conectar el informe de tiempos de espera a los registros de solicitudes y citas (CU31)
+
+**Fecha:** 12/12 · It. 12 · Acta: pendiente
+
+**Contexto:** CU31 se integró en `develop` con su ruta `/informes/esperas` y su pantalla JavaFX (D-032), pero `FuenteEsperas` solo tenía implementaciones de demostración y de prueba: el informe no leía las solicitudes de `it07` ni las citas de `it05` (issue #91, seguimiento de #52 y #68). `SolicitudPruebas` no permitía listar todas las solicitudes y fechaba cada alta con `LocalDateTime.now()`, por lo que no se podían preparar registros con fechas conocidas.
+
+**Decisión:** Tratar la falta de conexión como un defecto de CU31 y corregirla en la rama `bugfix/91-informe-esperas-registros`, que sale de `develop`. Añadir a `SolicitudPruebas` (`it07`) el método `listar()` y un constructor con `Clock`; el constructor anterior se conserva y usa el reloj del sistema. Crear en `it12` el adaptador `FuenteEsperasRegistros`, que combina `SolicitudPruebas` con `RegistroCitasEnMemoria`: toma como fecha de solicitud `SolicitudPrueba.getFecha()` sin la hora y como fecha de cita `Hueco.fecha()`. Una solicitud sin cita lleva la fecha de cita nula, se cuenta en `solicitudes` y queda fuera de la media y del máximo. El adaptador lee los registros en cada consulta. `it12` pasa a depender de `it05`. Los datos de demostración de `ServidorInformes` se crean en los registros reales.
+
+**Alternativas:** Usar una rama `feature/CU31-...`, porque el issue completa el caso de uso. Recorrer `buscarPorId` desde 1 hasta encontrar un hueco, en lugar de añadir `listar()`. Definir en `it07` una interfaz propia de consulta. Compartir los datos entre servidores mediante una base de datos MySQL.
+
+**Motivo:** El equipo considera que CU31 se dio por integrado sin cumplir un criterio que ya se esperaba: leer los registros de la aplicación. `listar()` no depende de que los identificadores sean consecutivos. El `Clock` sigue el patrón de `ServidorSeguimientos` y permite pruebas de integración con fechas fijas. Un adaptador en `it12` evita que `it07` e `it05` dependan del módulo de informes, y `InformeTiemposEspera` no cambia. La base de datos compartida queda fuera del alcance del issue.
+
+**Consecuencias:** `it07` cambia de código sin cambiar de versión: su versión (`0.2.0`, de la que dependen `it05` e `it10`) está pendiente de acordar con el criterio del equipo. `it12` incorpora de forma transitiva `it07`, `agendas` y `servidor`. Cada servidor mantiene sus registros en memoria: la ruta del puerto 8085 no ve las solicitudes creadas en el servidor de solicitudes (8087) mientras no exista persistencia compartida. Queda resuelta la consecuencia de D-032 sobre las solicitudes simuladas. Las pruebas CP31-36 a CP31-47 se documentan en `docs/pruebas/CU31.md`.
+
+## D-036 · Citas del paciente (CU01–CU04)
+
+**Contexto.** `it05` gestiona las citas, pero `Cita` no guarda la confirmación y solo un administrativo puede reprogramar o cancelar.
+
+**Decisión.** El módulo `it06` lee las citas mediante la interfaz `CitasProgramadas` y guarda aparte confirmaciones y peticiones, ligadas al hueco. El paciente solicita cambio o cancelación y Admisión la tramita. El identificador del usuario paciente es su DNI. La API usa el puerto 8089 y la pantalla JavaFX va en `cliente/miscitas`.
+
+**Alternativas.** Añadir el estado a `Cita` en `it05` (obliga a modificar un módulo de otra iteración); permitir al paciente cancelar directamente (contradice el enunciado sobre quién gestiona las citas).
+
+**Consecuencias.** Datos en memoria. El servidor de demostración usa citas propias: queda pendiente conectarlo con el registro de `it05` y dar a Admisión una pantalla para las peticiones.
+
+## D-037 · Estadísticas del médico y globales (CU19, CU41)
+
+**Contexto.** Las solicitudes están en `it07` y las citas en `it05`. No existe un registro específico de uso de la aplicación.
+
+**Decisión.** El módulo `it13` calcula las métricas a partir de `SolicitudPruebas::listar` y `RegistroCitasEnMemoria::listar`, inyectados como `Supplier`. El periodo filtra por fecha de solicitud. Por «datos de uso» se entienden solicitudes, citas, médicos solicitantes y pacientes. La espera se mide en días desde la solicitud hasta la cita. Puerto 8090.
+
+**Alternativas.** Reutilizar los informes de `it12` (son de Admisión y no filtran por médico); añadir un registro de accesos (requiere cambiar todos los servidores).
+
+**Consecuencias.** El servidor de demostración tiene sus propios datos en memoria: no ve las solicitudes ni las citas creadas en otros servidores.

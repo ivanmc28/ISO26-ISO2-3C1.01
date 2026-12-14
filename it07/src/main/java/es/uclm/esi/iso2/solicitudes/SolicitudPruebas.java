@@ -1,5 +1,9 @@
 package es.uclm.esi.iso2.solicitudes;
 
+import es.uclm.esi.iso2.integracion.sso.AccesoDenegadoException;
+import es.uclm.esi.iso2.integracion.sso.Rol;
+import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -11,14 +15,27 @@ import java.util.NoSuchElementException;
 
 public class SolicitudPruebas {
     private final ServicioPacientes servicioPacientes;
+    private final Clock reloj;
     private final Map<Long, SolicitudPrueba> solicitudesPorId = new HashMap<>();
+    private final Map<Long, List<CambioPrioridad>> cambiosPrioridad = new HashMap<>();
     private long siguienteId = 1;
 
+    public record CambioPrioridad(Prioridad anterior, Prioridad nueva, String idUsuario) { }
+
     public SolicitudPruebas(ServicioPacientes servicioPacientes) {
+        this(servicioPacientes, Clock.systemDefaultZone());
+    }
+
+    /** Usa {@code reloj} para fechar las solicitudes, de modo que las pruebas puedan fijar la fecha. */
+    public SolicitudPruebas(ServicioPacientes servicioPacientes, Clock reloj) {
         if (servicioPacientes == null) {
             throw new IllegalArgumentException("El servicio de pacientes es obligatorio");
         }
+        if (reloj == null) {
+            throw new IllegalArgumentException("El reloj es obligatorio");
+        }
         this.servicioPacientes = servicioPacientes;
+        this.reloj = reloj;
     }
 
     public SolicitudPrueba solicitar(String dniPaciente, String tipoPrueba, String indicacionClinica,
@@ -44,13 +61,49 @@ public class SolicitudPruebas {
 
         SolicitudPrueba solicitud = new SolicitudPrueba(siguienteId++, idMedico, dni, tipoPrueba.strip(),
                 indicacionClinica.strip(), justificacion.strip(), prioridad, EstadoSolicitud.PENDIENTE,
-                LocalDateTime.now());
+                LocalDateTime.now(reloj));
         solicitudesPorId.put(solicitud.getId(), solicitud);
         return solicitud;
     }
 
     public synchronized SolicitudPrueba buscarPorId(long id) {
         return solicitudesPorId.get(id);
+    }
+
+    /** Actualiza la solicitud pendiente y registra el cambio. La lista se coordina desde VinculosEspera. */
+    public synchronized void cambiarPrioridad(UsuarioAutenticado usuario, long id, Prioridad prioridad) {
+        exigirAdministrativo(usuario);
+        if (prioridad == null) {
+            throw new IllegalArgumentException("La prioridad es obligatoria");
+        }
+        SolicitudPrueba solicitud = solicitudesPorId.get(id);
+        if (solicitud == null) {
+            throw new IllegalArgumentException("La solicitud no existe");
+        }
+        if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
+            throw new IllegalStateException("La solicitud no está en estado PENDIENTE");
+        }
+        var cambio = new CambioPrioridad(solicitud.getPrioridad(), prioridad, usuario.id());
+        cambiosPrioridad.computeIfAbsent(id, clave -> new ArrayList<>()).add(cambio);
+        solicitud.cambiarPrioridad(prioridad);
+    }
+
+    public synchronized List<CambioPrioridad> historialPrioridad(UsuarioAutenticado usuario, long id) {
+        exigirAdministrativo(usuario);
+        return List.copyOf(cambiosPrioridad.getOrDefault(id, List.of()));
+    }
+
+    private static void exigirAdministrativo(UsuarioAutenticado usuario) {
+        if (usuario == null || usuario.rol() != Rol.ADMINISTRATIVO || usuario.id().isBlank()) {
+            throw new AccesoDenegadoException("Solo el personal de Admisión identificado puede gestionar prioridades");
+        }
+    }
+
+    /** Todas las solicitudes registradas, en orden de alta. */
+    public synchronized List<SolicitudPrueba> listar() {
+        List<SolicitudPrueba> resultado = new ArrayList<>(solicitudesPorId.values());
+        resultado.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        return resultado;
     }
 
     public synchronized List<SolicitudPrueba> solicitudesDe(String dniPaciente) {
@@ -100,7 +153,7 @@ public class SolicitudPruebas {
 
     /** CITADA a REALIZADA con la fecha y hora actuales. */
     public synchronized SolicitudPrueba marcarRealizada(long id) {
-        return registrarRealizacion(id, Instant.now());
+        return registrarRealizacion(id, reloj.instant());
     }
 
     /** CITADA a REALIZADA, registrando el instante en que se realizó la prueba (CU17). */

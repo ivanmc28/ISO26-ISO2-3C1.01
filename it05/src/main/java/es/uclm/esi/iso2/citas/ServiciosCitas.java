@@ -6,14 +6,18 @@ import es.uclm.esi.iso2.agendas.consulta.ServicioConsultaAgendas;
 import es.uclm.esi.iso2.agendas.jornadas.ServicioJornadas;
 import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 import pacientes.RegistroPacientes;
+import java.util.List;
 import java.util.Objects;
 import es.uclm.esi.iso2.agendas.comun.Hueco;
 import es.uclm.esi.iso2.agendas.comun.Permisos;
 import es.uclm.esi.iso2.integracion.sso.Rol;
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
+import es.uclm.esi.iso2.solicitudes.Prioridad;
 
 public final class ServiciosCitas {
+
+    public record SolicitudPendiente(long id, String dniPaciente, String tipoPrueba, Prioridad prioridad) { }
 
     private final ServicioJornadas jornadas;
     private final GestionHuecos gestionHuecos;
@@ -79,6 +83,20 @@ public final class ServiciosCitas {
         }
         return vinculosEspera;
     }
+
+    public void cambiarPrioridad(UsuarioAutenticado usuario, long idSolicitud, Prioridad prioridad) {
+        vinculosEspera().cambiarPrioridad(usuario, idSolicitud, prioridad);
+    }
+
+    public List<SolicitudPendiente> consultarPrioridades(UsuarioAutenticado usuario) {
+        Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
+        synchronized (solicitudes) {
+            return solicitudes.listar().stream().filter(s -> s.getEstado() == EstadoSolicitud.PENDIENTE)
+                    .map(s -> new SolicitudPendiente(s.getId(), s.getDniPaciente(), s.getTipoPrueba(), s.getPrioridad()))
+                    .toList();
+        }
+    }
+
     public Cita reprogramar(UsuarioAutenticado usuario, long idSolicitud, Hueco destino) {
         Permisos.exigir(usuario, Rol.ADMINISTRATIVO);
         Objects.requireNonNull(destino, "destino");

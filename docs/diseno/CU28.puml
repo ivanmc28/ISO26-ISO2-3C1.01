@@ -1,0 +1,63 @@
+@startuml CU28-caso
+left to right direction
+actor "Personal de Admisión" as admision
+rectangle "Cliente" {
+  usecase "Cambiar la prioridad" as cliente
+}
+rectangle "Servidor" {
+  usecase "Consultar pendientes y guardar prioridad" as servidor
+}
+admision --> cliente
+cliente ..> servidor : <<include>>
+@enduml
+
+@startuml CU28-analisis
+actor "Personal de Admisión" as admision
+boundary "Pantalla de prioridades" as vista
+control "Cambio de prioridad" as control
+entity "Solicitud pendiente" as solicitud
+entity "Lista de espera" as espera
+admision -> vista : seleccionar solicitud y nivel
+vista -> control : guardar cambio
+control -> solicitud : actualizar prioridad y registrar autoría
+opt Existe una entrada vinculada
+  control -> espera : actualizar el orden
+end
+control --> vista : confirmar guardado
+@enduml
+
+@startuml CU28-clases
+class AplicacionPrioridades <<boundary>>
+class ServidorPrioridades <<boundary>>
+class ServiciosCitas <<control>>
+class VinculosEspera <<control>>
+class SolicitudPruebas <<entity>>
+interface ServicioListaEspera
+class ListaEsperaEnMemoria <<entity>>
+AplicacionPrioridades ..> ServidorPrioridades : HTTP Bearer
+ServidorPrioridades --> ServiciosCitas
+ServiciosCitas --> VinculosEspera
+VinculosEspera --> ServicioListaEspera
+VinculosEspera --> SolicitudPruebas
+ListaEsperaEnMemoria ..|> ServicioListaEspera
+@enduml
+
+@startuml CU28-diseno
+boundary AplicacionPrioridades
+boundary ServidorPrioridades
+control ServiciosCitas
+control VinculosEspera
+entity ListaEsperaEnMemoria
+entity SolicitudPruebas
+AplicacionPrioridades -> ServidorPrioridades : POST /prioridades/{id}
+ServidorPrioridades -> ServiciosCitas : cambiarPrioridad(usuario, id, prioridad)
+ServiciosCitas -> VinculosEspera : cambiarPrioridad(usuario, id, prioridad)
+alt Entrada de espera vinculada
+  VinculosEspera -> ListaEsperaEnMemoria : cambiarPrioridad(entrada, prioridad, actualizar)
+  ListaEsperaEnMemoria -> SolicitudPruebas : actualizar y registrar autoría
+  ListaEsperaEnMemoria -> ListaEsperaEnMemoria : sustituir la entrada
+else Solicitud sin entrada de espera
+  VinculosEspera -> SolicitudPruebas : actualizar y registrar autoría
+end
+ServidorPrioridades --> AplicacionPrioridades : 200 · prioridad guardada
+@enduml

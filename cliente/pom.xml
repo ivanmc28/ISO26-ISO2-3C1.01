@@ -8,6 +8,10 @@
  </parent>
  <artifactId>cliente</artifactId>
  <version>1.3.0</version>
+ <properties>
+ <!-- Pantalla que abre javafx:run; se elige otra con -Djavafx.mainClass=<clase> -->
+ <javafx.mainClass>admision.AplicacionAdmision</javafx.mainClass>
+ </properties>
  <dependencies>
  <dependency>
  <groupId>org.testfx</groupId>
@@ -30,7 +34,7 @@
  <groupId>org.openjfx</groupId>
  <artifactId>javafx-maven-plugin</artifactId>
  <configuration>
- <mainClass>admision.AplicacionAdmision</mainClass>
+ <mainClass>${javafx.mainClass}</mainClass>
  </configuration>
  </plugin>
  </plugins>
