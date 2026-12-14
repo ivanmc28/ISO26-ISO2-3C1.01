@@ -57,11 +57,13 @@ mvn clean install site site:stage          # informes de pruebas y cobertura en 
 
 Para ejecutar el alta de pacientes (CU20), usa dos terminales desde la raíz:
 
-```bash
-mvn package
-java -cp servidor/target/servidor-1.1.0.jar pacientes.web.ServidorAdmision   # terminal 1
-mvn -pl cliente javafx:run                                                             # terminal 2
+```powershell
+mvn -B install
+java -cp "servidor\target\classes;integracion\target\classes" pacientes.web.ServidorAdmision   # terminal 1
+mvn -pl cliente javafx:run                                                                     # terminal 2
 ```
+
+Sin `-Djavafx.mainClass`, `javafx:run` abre la pantalla de admisión. Las demás pantallas se eligen con esa propiedad, como se indica en cada apartado.
 
 El cliente envía las altas a `http://127.0.0.1:8080/pacientes`. El guion de comprobación manual está en [`docs/pruebas/CU20-javafx.md`](docs/pruebas/CU20-javafx.md). El módulo `integracion` es una biblioteca con simulaciones y no tiene punto de entrada.
 
@@ -170,3 +172,20 @@ El detalle está en la página Plan de gestión de configuración de la wiki, qu
 - [Wiki del proyecto](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki): actas, planificación, equipo y roles, plan de gestión de configuración, requisitos y casos de uso.
 - [`DECISIONS.md`](DECISIONS.md): decisiones con contexto, alternativas y consecuencias.
 - [Issues del repositorio](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues): un issue por caso de uso, agrupados por iteración.
+
+## Mis citas (CU01–CU04)
+
+```powershell
+mvn -B -pl it06 -am package
+java -cp "it06\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.citas.paciente.ServidorMisCitas
+mvn -pl cliente javafx:run "-Djavafx.mainClass=miscitas.AplicacionMisCitas"    # otra terminal
+```
+
+## Estadísticas (CU19, CU41)
+
+```powershell
+mvn -B -pl it13 -am package
+java -cp "it13\target\classes;it05\target\classes;it07\target\classes;agendas\target\classes;servidor\target\classes;integracion\target\classes" es.uclm.esi.iso2.estadisticas.ServidorEstadisticas
+mvn -pl cliente javafx:run "-Djavafx.mainClass=estadisticas.AplicacionEstadisticas"                      # médico
+mvn -pl cliente javafx:run "-Djavafx.mainClass=estadisticas.AplicacionEstadisticas" "-Djavafx.args=admin"   # administrador
+```

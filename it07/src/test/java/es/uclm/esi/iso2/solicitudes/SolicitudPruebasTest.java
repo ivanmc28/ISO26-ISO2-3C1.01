@@ -7,8 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -119,6 +124,22 @@ class SolicitudPruebasTest {
     @Test
     void servicioDePacientesObligatorio() {
         assertThrows(IllegalArgumentException.class, () -> new SolicitudPruebas(null));
+    }
+
+    @Test
+    @DisplayName("CP31-47 fecha las solicitudes con el reloj indicado y las lista en orden de alta")
+    void fechaConRelojYListaEnOrden() {
+        LocalDateTime instante = LocalDateTime.of(2027, 1, 12, 23, 59);
+        SolicitudPruebas conReloj = new SolicitudPruebas(altas::contains,
+                Clock.fixed(instante.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+        SolicitudPrueba primera = conReloj.solicitar("12345678Z", "TAC", "Dolor", "Descartar", Prioridad.URGENTE);
+        SolicitudPrueba segunda = conReloj.solicitar("12345678Z", "Resonancia", "Dolor", "Descartar",
+                Prioridad.ORDINARIO);
+
+        assertEquals(instante, primera.getFecha());
+        assertEquals(List.of(primera, segunda), conReloj.listar());
+        assertTrue(solicitudes.listar().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> new SolicitudPruebas(altas::contains, null));
     }
 
     @Test

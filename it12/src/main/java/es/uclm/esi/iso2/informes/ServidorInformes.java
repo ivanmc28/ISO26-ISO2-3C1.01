@@ -2,18 +2,27 @@ package es.uclm.esi.iso2.informes;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import es.uclm.esi.iso2.agendas.comun.Hueco;
+import es.uclm.esi.iso2.agendas.jornadas.Jornada;
+import es.uclm.esi.iso2.citas.RegistroCitasEnMemoria;
 import es.uclm.esi.iso2.integracion.sso.AutenticacionException;
 import es.uclm.esi.iso2.integracion.sso.Rol;
 import es.uclm.esi.iso2.integracion.sso.ServicioSso;
 import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import es.uclm.esi.iso2.solicitudes.Prioridad;
+import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,10 +61,10 @@ public final class ServidorInformes {
                 new UsuarioAutenticado("adm-01", "Personal administrativo", Rol.ADMINISTRATIVO));
         LocalDate hoy = LocalDate.now();
         List<DatosAgenda> agendas = demostracion(hoy);
-        List<SolicitudEspera> solicitudes = solicitudesDemostracion(hoy);
+        FuenteEsperas solicitudes = registrosDemostracion(hoy);
         List<Cancelacion> cancelaciones = cancelacionesDemostracion(hoy);
         HttpServer servidor = iniciar(8085, new InformeOcupacion(() -> agendas),
-                new InformeTiemposEspera(() -> solicitudes), new InformeCancelaciones(() -> cancelaciones), sso);
+                new InformeTiemposEspera(solicitudes), new InformeCancelaciones(() -> cancelaciones), sso);
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
         System.out.println("Informe de ocupación: " + base + RUTA);
         System.out.println("Informe de tiempos de espera: " + base + RUTA_ESPERAS);
@@ -75,16 +84,48 @@ public final class ServidorInformes {
         return List.copyOf(cancelaciones);
     }
 
-    /** Solicitudes de demostración del último mes: unas con cita y otras todavía en espera. */
-    static List<SolicitudEspera> solicitudesDemostracion(LocalDate hoy) {
+    /**
+     * Registros de demostración del último mes: 30 solicitudes en {@link SolicitudPruebas} y una cita en
+     * {@link RegistroCitasEnMemoria} para tres de cada cuatro. El informe los lee con
+     * {@link FuenteEsperasRegistros}.
+     */
+    static FuenteEsperas registrosDemostracion(LocalDate hoy) {
         String[] tipos = {"TAC", "Resonancia", "Ecografía"};
-        List<SolicitudEspera> solicitudes = new ArrayList<>();
+        String dni = "12345678Z";
+        ZoneId zona = ZoneId.systemDefault();
+        Instant[] ahora = {Instant.EPOCH};
+        Clock reloj = new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return zona;
+            }
+
+            @Override
+            public Clock withZone(ZoneId otra) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public Instant instant() {
+                return ahora[0];
+            }
+        };
+        SolicitudPruebas solicitudes = new SolicitudPruebas(dni::equals, reloj);
+        RegistroCitasEnMemoria citas = new RegistroCitasEnMemoria();
         for (int i = 0; i < 30; i++) {
             LocalDate pedida = hoy.minusDays(30L - i);
-            LocalDate cita = i % 4 == 3 ? null : pedida.plusDays(3L + (i * 7L) % 12);
-            solicitudes.add(new SolicitudEspera("S-" + (i + 1), tipos[i % tipos.length], pedida, cita));
+            ahora[0] = pedida.atTime(10, 0).atZone(zona).toInstant();
+            long id = solicitudes.solicitar(dni, tipos[i % tipos.length], "Demostración", "Demostración",
+                    Prioridad.ORDINARIO).getId();
+            if (i % 4 != 3) {
+                LocalDate fecha = pedida.plusDays(3L + (i * 7L) % 12);
+                String medico = "med-" + i;
+                Hueco hueco = new Hueco("H-" + i, medico, fecha, LocalTime.of(9, 0), LocalTime.of(9, 30));
+                citas.asignarDesdeSolicitud(solicitudes, id, hueco,
+                        new Jornada(medico, fecha, LocalTime.of(8, 0), LocalTime.of(15, 0)), List.of(hueco));
+            }
         }
-        return List.copyOf(solicitudes);
+        return new FuenteEsperasRegistros(solicitudes, citas);
     }
 
     /** Tres agendas con franjas de 30 minutos durante las dos semanas anteriores y posteriores a {@code hoy}. */

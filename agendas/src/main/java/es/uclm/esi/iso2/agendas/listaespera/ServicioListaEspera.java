@@ -22,6 +22,15 @@ public interface ServicioListaEspera {
         throw new UnsupportedOperationException("La lista no admite retirada coordinada con citas");
     }
 
+    /**
+     * Cambia la prioridad de la entrada vinculada tras actualizar su solicitud.
+     * Si la entrada ya no es la misma o falla la actualización, la lista conserva su estado.
+     */
+    default EntradaEspera cambiarPrioridad(UsuarioAutenticado solicitante, EntradaEspera vinculada,
+            Prioridad prioridad, Runnable actualizarSolicitud) {
+        throw new UnsupportedOperationException("La lista no admite cambios coordinados de prioridad");
+    }
+
     /** Ordenada por prioridad, luego por fecha de solicitud (más antigua primero). */
     List<EntradaEspera> listar(UsuarioAutenticado solicitante);
 }
