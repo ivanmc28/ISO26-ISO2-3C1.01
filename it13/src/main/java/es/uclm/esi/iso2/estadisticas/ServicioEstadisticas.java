@@ -8,4 +8,6 @@ public interface ServicioEstadisticas {
     /** CU19: métricas de las solicitudes del médico autenticado. */
     Estadisticas deMedico(UsuarioAutenticado medico, LocalDate desde, LocalDate hasta);
 
+    /** CU41: métricas de todas las solicitudes. */
+    Estadisticas globales(UsuarioAutenticado administrador, LocalDate desde, LocalDate hasta);
 }
