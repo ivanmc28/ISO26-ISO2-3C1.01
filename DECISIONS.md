@@ -526,3 +526,13 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Alternativas.** Reutilizar los informes de `it12` (son de Admisión y no filtran por médico); añadir un registro de accesos (requiere cambiar todos los servidores).
 
 **Consecuencias.** El servidor de demostración tiene sus propios datos en memoria: no ve las solicitudes ni las citas creadas en otros servidores.
+
+## D-038 · Incidencias y encuestas de satisfacción (CU09)
+
+**Contexto.** La ficha pide registrar el envío y no fija el formato de la encuesta ni el tamaño de los textos.
+
+**Decisión.** Paquete `opiniones` en `it09`. La encuesta es una puntuación de 1 a 5 con comentario opcional; la incidencia exige descripción. Máximo 500 caracteres. Puerto 8091.
+
+**Alternativas.** Varias preguntas configurables (no lo pide el requisito); un módulo nuevo (la ficha asigna CU09 a `it09`).
+
+**Consecuencias.** Los envíos se guardan en memoria y todavía no hay pantalla para que el personal los consulte.
