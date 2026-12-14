@@ -10,6 +10,7 @@ import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class ListaEsperaEnMemoriaTest {
@@ -117,5 +118,32 @@ class ListaEsperaEnMemoriaTest {
     @Test
     void constructorNoAdmiteNulo() {
         assertThrows(NullPointerException.class, () -> new ListaEsperaEnMemoria(null));
+    }
+
+    // ---- Issue #86 · CU27: días de espera ----
+
+    @Test
+    @DisplayName("CP86-17 cada entrada muestra sus días de espera en el orden de la lista")
+    void cp86_17ListarConDiasDeEspera() {
+        LocalDate hoy = DIA.plusDays(10);
+        EntradaEspera reciente = new EntradaEspera("p1", "t1", Prioridad.URGENTE, hoy);
+        EntradaEspera antigua = new EntradaEspera("p2", "t1", Prioridad.ORDINARIO, DIA);
+        lista.anadir(adm, antigua);
+        lista.anadir(adm, reciente);
+
+        List<EntradaConEspera> resultado = lista.listarConEspera(adm, hoy);
+
+        assertEquals(List.of(new EntradaConEspera(reciente, 0), new EntradaConEspera(antigua, 10)), resultado);
+        assertEquals(lista.listar(adm), resultado.stream().map(EntradaConEspera::entrada).toList());
+    }
+
+    @Test
+    @DisplayName("CP86-18 la consulta de días de espera exige administrativo y fecha")
+    void cp86_18ListarConEsperaInvalido() {
+        lista.anadir(adm, entrada("p1", Prioridad.URGENTE, 0));
+
+        assertThrows(AccesoDenegadoException.class, () -> lista.listarConEspera(medico, DIA));
+        assertThrows(IllegalArgumentException.class, () -> lista.listarConEspera(adm, null));
+        assertEquals(1, lista.listar(adm).size());
     }
 }
