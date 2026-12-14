@@ -9,6 +9,8 @@ import es.uclm.esi.iso2.integracion.sso.Rol;
 import es.uclm.esi.iso2.integracion.sso.SsoSimulado;
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
 import es.uclm.esi.iso2.paciente.IdentidadPaciente;
+import es.uclm.esi.iso2.realizacion.ControladorRealizacion;
+import es.uclm.esi.iso2.realizacion.RegistroRealizacion;
 import es.uclm.esi.iso2.solicitudes.EstadoSolicitud;
 import es.uclm.esi.iso2.solicitudes.Prioridad;
 import es.uclm.esi.iso2.solicitudes.SolicitudPrueba;
@@ -63,6 +65,28 @@ class HistorialPruebasTest {
                 historial.consultar("ana"));
         assertEquals(List.of(ajena.getId()), historial.consultar("luis").stream()
                 .map(HistorialPruebas.PruebaRealizada::idSolicitud).toList());
+    }
+
+    @Test
+    void muestraLaFechaRegistradaPorCu17InclusoDespuesDelInforme() throws Exception {
+        var controlador = new ControladorRealizacion(sso,
+                new RegistroRealizacion(solicitudes, Clock.fixed(REALIZACION, ZoneOffset.UTC)));
+        var citada = solicitudes.marcarCitada(nueva(ANA, "TAC").getId());
+        var servidor = iniciar(historial);
+        try (var cliente = HttpClient.newHttpClient()) {
+            assertEquals("No hay pruebas realizadas en tu historial.",
+                    enviar(cliente, servidor, "/mi-historial", "ana", "GET").body());
+
+            controlador.registrarRealizacion("medico", citada.getId());
+            var realizada = enviar(cliente, servidor, "/mi-historial", "ana", "GET");
+            assertEquals(200, realizada.statusCode());
+            assertEquals("TAC · 01/12/2026 10:00:00 UTC", realizada.body());
+
+            solicitudes.marcarConInforme(citada.getId());
+            assertEquals(realizada.body(), enviar(cliente, servidor, "/mi-historial", "ana", "GET").body());
+        } finally {
+            servidor.stop(0);
+        }
     }
 
     @Test
