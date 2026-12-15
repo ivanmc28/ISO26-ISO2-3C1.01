@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.agendas.listaespera;
 
 import es.uclm.esi.iso2.integracion.sso.UsuarioAutenticado;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -33,4 +34,13 @@ public interface ServicioListaEspera {
 
     /** Ordenada por prioridad, luego por fecha de solicitud (más antigua primero). */
     List<EntradaEspera> listar(UsuarioAutenticado solicitante);
+
+    /** Como {@link #listar}, con los días de espera de cada entrada a la fecha de consulta. */
+    default List<EntradaConEspera> listarConEspera(UsuarioAutenticado solicitante, LocalDate fechaConsulta) {
+        List<EntradaEspera> entradas = listar(solicitante);
+        if (fechaConsulta == null) {
+            throw new IllegalArgumentException("Fecha de consulta nula");
+        }
+        return entradas.stream().map(e -> new EntradaConEspera(e, e.diasEspera(fechaConsulta))).toList();
+    }
 }

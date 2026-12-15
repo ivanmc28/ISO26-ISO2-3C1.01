@@ -25,4 +25,27 @@ class HuecosLibresSimuladoTest {
     void noAdmiteHuecoNulo() {
         assertThrows(NullPointerException.class, () -> new HuecosLibresSimulado().agregar(null));
     }
+
+    @Test
+    void cp86_14TipoDeHuecoObligatorio() {
+        HuecosLibresSimulado sim = new HuecosLibresSimulado();
+        Hueco h = new Hueco("h1", "m1", DIA, LocalTime.of(9, 0), LocalTime.of(9, 30));
+
+        assertThrows(IllegalArgumentException.class, () -> sim.agregar(h, " "));
+        assertThrows(IllegalArgumentException.class, () -> sim.agregar(h, null));
+        assertThrows(NullPointerException.class, () -> sim.agregar(null, "TAC"));
+        assertTrue(sim.huecosLibres("m1", DIA).isEmpty());
+    }
+
+    @Test
+    void cp86_10UnHuecoSinTipoNoApareceEnLaConsultaPorTipo() {
+        HuecosLibresSimulado sim = new HuecosLibresSimulado();
+        Hueco sinTipo = new Hueco("h1", "m1", DIA, LocalTime.of(9, 0), LocalTime.of(9, 30));
+        Hueco tac = new Hueco("h2", "m1", DIA, LocalTime.of(10, 0), LocalTime.of(10, 30));
+        sim.agregar(sinTipo);
+        sim.agregar(tac, " TAC ");
+
+        assertEquals(java.util.List.of(tac), sim.huecosLibresPorTipo("TAC", DIA));
+        assertEquals(java.util.List.of(sinTipo, tac), sim.huecosLibres("m1", DIA));
+    }
 }
