@@ -1,6 +1,6 @@
 # Reparto de los casos de uso
 
-Ver D-008.
+Ver D-009.
 
 | CU | Nombre | Iteración | Responsable |
 |---|---|---|---|
