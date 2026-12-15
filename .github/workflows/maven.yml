@@ -4,7 +4,14 @@ on:
   push:
     branches: [ main, develop ]
   pull_request:
-    branches: [ main, develop ]
+    branches:
+      - main
+      - develop
+      # Bases provisionales de los PR encadenados de la iteración 5.
+      - feature/CU23-asignar-citas
+      - codex/CU23-asignar-citas-limpia
+      - feature/CU24-reprogramar-citas
+      - feature/CU25-cancelar-citas
 
 jobs:
   build:

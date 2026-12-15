@@ -46,19 +46,29 @@ public final class ServidorSeguimientos {
         sso.registrar("medico-demo", new UsuarioAutenticado("medico-01", "Médico", Rol.MEDICO));
         PrescripcionSeguimientos seguimientos =
                 new PrescripcionSeguimientos(pacientes, new SolicitudPruebas(pacientes));
-        HttpServer servidor = iniciar(8082, seguimientos, sso, Clock.systemDefaultZone());
-        Executors.newSingleThreadScheduledExecutor()
-                .scheduleAtFixedRate(() -> seguimientos.generarNecesidades(LocalDate.now()), 1, 1, TimeUnit.DAYS);
+        Clock reloj = Clock.systemDefaultZone();
+        HttpServer servidor = iniciar(8088, seguimientos, sso, reloj);
+        programarGeneracion(seguimientos, reloj);
         System.out.println("Servicio de seguimientos: http://127.0.0.1:" + servidor.getAddress().getPort() + RUTA);
     }
 
     static HttpServer iniciar(int puerto, PrescripcionSeguimientos seguimientos, ServicioSso sso, Clock reloj)
             throws IOException {
-        ServidorSeguimientos web = new ServidorSeguimientos(seguimientos, sso, reloj);
         HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", puerto), 0);
-        servidor.createContext(RUTA, web::atender);
+        registrar(servidor, seguimientos, sso, reloj);
         servidor.start();
         return servidor;
+    }
+
+    public static void registrar(HttpServer servidor, PrescripcionSeguimientos seguimientos, ServicioSso sso,
+            Clock reloj) {
+        ServidorSeguimientos web = new ServidorSeguimientos(seguimientos, sso, reloj);
+        servidor.createContext(RUTA, web::atender);
+    }
+
+    public static void programarGeneracion(PrescripcionSeguimientos seguimientos, Clock reloj) {
+        Executors.newSingleThreadScheduledExecutor()
+                .scheduleAtFixedRate(() -> seguimientos.generarNecesidades(LocalDate.now(reloj)), 1, 1, TimeUnit.DAYS);
     }
 
     private void atender(HttpExchange intercambio) throws IOException {

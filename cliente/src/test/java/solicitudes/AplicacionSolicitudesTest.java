@@ -128,7 +128,7 @@ class AplicacionSolicitudesTest {
         private final List<String> filtros = new ArrayList<>();
 
         ClienteControlado() {
-            super(URI.create("http://127.0.0.1:8083/solicitudes"), "medico");
+            super(URI.create("http://127.0.0.1:8087/solicitudes"), "medico");
         }
 
         @Override
