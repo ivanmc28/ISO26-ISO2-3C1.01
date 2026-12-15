@@ -536,3 +536,17 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Alternativas.** Varias preguntas configurables (no lo pide el requisito); un módulo nuevo (la ficha asigna CU09 a `it09`).
 
 **Consecuencias.** Los envíos se guardan en memoria y todavía no hay pantalla para que el personal los consulte.
+
+## D-039 · Publicar la versión 1.0.0 del producto
+
+**Fecha:** 14/12 · It. 14 · Acta: pendiente
+
+**Contexto:** Todos los casos de uso están integrados en `develop`, cuyo POM padre está en `0.4.0-SNAPSHOT`. La v0.3.0 es la última versión publicada. `agendas`, `cliente` e `it07` cambiaron de código desde la v0.3.0 sin cambiar de versión.
+
+**Decisión:** Publicar el producto como `1.0.0` en lugar de `0.4.0`, desde `release/1.0.0`. Los módulos en `-SNAPSHOT` se publican sin el sufijo. `agendas` pasa a `0.2.0`, `cliente` a `1.4.0` e `it07` a `0.3.0`.
+
+**Alternativas:** Publicar `0.4.0` y dejar la `1.0.0` para más adelante. Pendiente de registrar si el equipo valoró otras.
+
+**Motivo:** Es la primera versión que reúne todo el alcance del proyecto y se entrega al cierre de Transición (D-013). Los módulos que cambiaron suben su versión menor porque añaden funcionalidad sin romper sus contratos.
+
+**Consecuencias:** El POM padre de `develop` pasará a `1.1.0-SNAPSHOT` tras publicar. Hay que actualizar la tabla de iteraciones y el acta con el cierre.
