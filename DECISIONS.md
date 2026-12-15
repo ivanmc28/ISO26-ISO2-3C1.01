@@ -552,3 +552,17 @@ Añadir a `cliente` el cliente HTTP `informes.ClienteInformes` y la pantalla `in
 **Motivo:** Un formulario HTML permite realizar el alta desde el navegador, aprovecha el servicio Java existente y basta para enviar los datos y mostrar el resultado.
 
 **Consecuencias:** Hay que crear el formulario, conectarlo al servicio del servidor y comprobar desde el navegador el alta válida, los datos inválidos y el DNI duplicado.
+
+## D-041 · Alinear las versiones de los módulos con la release 1.0.0
+
+**Fecha:** 15/12 · It. 14 · Acta: pendiente
+
+**Contexto:** D-039 fija la publicación del producto como `1.0.0`. Según D-005, cada módulo conserva su propia versión SemVer, por lo que la release incluiría módulos en versiones `0.x` (`integracion`, `agendas`, `it03`, `it05`, `it06`, `it07`, `it09`, `it10`, `it11`, `it12` e `it13`) junto a `servidor` en `1.2.0` y `cliente` en `1.4.0`.
+
+**Decisión:** Todos los módulos se publican en la v1.0.0 con versión `1.0.0` o superior. Los módulos con versión inferior a `1.0.0` pasan a `1.0.0`. `servidor` (`1.2.0`) y `cliente` (`1.4.0`) conservan su versión. Se alinean con las nuevas versiones todas las dependencias internas entre módulos. El cambio se integra en `develop` mediante un PR `chore/` antes de crear `release/1.0.0`. D-039 queda modificada en lo referente a las versiones de `agendas` e `it07`. D-005 se mantiene: cada módulo sigue versionándose de forma independiente a partir de esta release.
+
+**Alternativas:** Mantener las versiones de los módulos fijadas en D-039. Poner todos los módulos exactamente en `1.0.0`, incluidos `servidor` y `cliente`.
+
+**Motivo:** La v1.0.0 es la primera versión que reúne todo el alcance del proyecto, así que todos sus componentes se consideran estables y con contratos públicos fijados, que es lo que indica una versión mayor `1` en SemVer. No se bajan `servidor` ni `cliente` a `1.0.0` porque ya se publicaron versiones superiores y su número retrocedería. Hacer el cambio antes de crear la rama de release respeta el procedimiento docente, que limita esa rama a quitar el `-SNAPSHOT` y a correcciones de última hora.
+
+**Consecuencias:** El PR `chore/` del paso previo modifica el `<version>` propio de once módulos y las dependencias internas que los referencian. `release/1.0.0` solo cambia el POM padre y las referencias `<parent>` de `0.4.0-SNAPSHOT` a `1.0.0`. Tras publicar, el POM padre de `develop` pasa a `1.1.0-SNAPSHOT` y los módulos conservan su versión. La Release de GitHub incluye la tabla de versiones de los módulos. Hay que registrar la decisión en el acta.
