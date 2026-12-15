@@ -100,12 +100,13 @@ public class AsignacionCitas {
         return pacientes.conPacienteAptoParaCita(
                 solicitud.getDniPaciente(),
                 () -> {
-                    Jornada jornada = jornadas.consultar(
-                            solicitante, hueco.idMedico(), hueco.fecha()
-                    ).orElseThrow(() ->
-                            new IllegalStateException("Jornada inexistente"));
-
                     synchronized (citas) {
+                        // La jornada se lee bajo el bloqueo del registro: CU26 no puede cambiarla
+                        // entre esta lectura y el registro de la cita.
+                        Jornada jornada = jornadas.consultar(
+                                solicitante, hueco.idMedico(), hueco.fecha()
+                        ).orElseThrow(() ->
+                                new IllegalStateException("Jornada inexistente"));
                         comprobarTipo.accept(hueco, solicitud.getTipoPrueba());
                         List<Hueco> disponibles = huecosLibres.huecosLibres(
                                 hueco.idMedico(), hueco.fecha());
