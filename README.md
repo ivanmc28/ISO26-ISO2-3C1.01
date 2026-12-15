@@ -22,14 +22,18 @@ Proyecto Maven multimódulo: el `pom.xml` padre (`es.uclm.esi.iso2:radiodiagnost
 | Ruta | Contenido |
 |---|---|
 | `servidor/` | Servicios HTTP de pacientes (CU20–CU22), roles y permisos (CU34) y configuración de parámetros (CU33) |
-| `cliente/` | Cliente JavaFX para pacientes (CU20–CU22), roles y permisos (CU34), configuración de parámetros (CU33), seguimientos (CU12), solicitud de pruebas (CU11), estado de solicitudes (CU13), auditoría de accesos clínicos (CU36) e informes e imágenes de pacientes (CU16) |
+| `cliente/` | Pantallas JavaFX de todos los perfiles: citas del paciente (CU01–CU04), incidencias y encuestas (CU09), historial y seguimientos del paciente (CU08, CU10), solicitudes y seguimientos del médico (CU11–CU13), informes e imágenes (CU16), estadísticas (CU19, CU41), pacientes (CU20–CU22), prioridades (CU28), informes de gestión (CU30–CU32), configuración (CU33), roles y permisos (CU34) y auditoría de accesos clínicos (CU36) |
 | `integracion/` | Interfaces y simulaciones de SSO, HCE, admisión y RIS/PACS (CU37 a CU40) |
+| `agendas/` | Consulta de agendas disponibles (CU14), agendas de los médicos por día (CU26) y listas de espera (CU27) |
 | `it03/` | Auditoría inmutable de actividades (CU35) y accesos a datos clínicos (CU36) |
+| `it05/` | Asignación, reprogramación y cancelación de citas (CU23–CU25), prioridades de las pruebas (CU28) y huecos de agenda (CU29) |
+| `it06/` | Consulta, confirmación y solicitudes de cambio o cancelación de citas del paciente (CU01–CU04) |
 | `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
-| `it07/` | Solicitud de pruebas diagnósticas (CU11), seguimientos periódicos (CU12) y consulta del estado de las solicitudes (CU13) |
-| `it09/` | Recordatorios de citas (CU05), avisos de preparación previa (CU06) y disponibilidad de informes (CU07) |
-| `it10/` | Realización e informes clínicos: consulta de informes e imágenes de sus pacientes con auditoría de accesos (CU16) |
+| `it09/` | Recordatorios de citas (CU05), avisos de preparación previa (CU06), disponibilidad de informes (CU07) e incidencias y encuestas (CU09) |
+| `it10/` | Realización e informes clínicos: creación de informes (CU15), consulta de informes e imágenes con auditoría de accesos (CU16), registro de la realización (CU17) e incidencias durante la prueba (CU18) |
+| `it11/` | Historial de pruebas realizadas (CU08) y pruebas de seguimiento del paciente (CU10) |
 | `it12/` | Informes de ocupación de agendas (CU30), tiempos de espera (CU31) y cancelaciones (CU32), con su servidor HTTP y pantallas JavaFX en `cliente/informes` |
+| `it13/` | Estadísticas de las solicitudes del médico (CU19) y estadísticas globales (CU41) |
 | `docs/` | Reparto de casos de uso, diagramas de casos de uso y pruebas documentadas |
 | `DECISIONS.md` | Registro de decisiones del proyecto |
 | `.github/` | Plantilla de issues y workflow de integración continua |
@@ -165,12 +169,14 @@ El detalle está en la página Plan de gestión de configuración de la wiki, qu
 - Iteración 0 (estructura Maven, plantilla de issues, decisiones y plan de configuración): completada según D-006.
 - Replanificación (D-006): iteraciones 1 a 13 entre el 16/11 y el 11/12; iteración 14 hasta el 14/12.
 - La versión `0.1.0` incluye las integraciones simuladas (CU37 a CU40), el alta de pacientes (CU20), la gestión de roles y permisos (CU34), la solicitud de pruebas diagnósticas (CU11) y el informe de ocupación de agendas (CU30).
-- Las versiones `0.2.0` y `0.3.0` amplían ese alcance; su contenido está en las [Releases](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/releases) del repositorio.
-- Todos los casos de uso están integrados en `develop` y se publicarán en la versión `1.0.0` (D-039).
+- Las versiones `0.2.0` y `0.3.0` están publicadas en las [Releases](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/releases) del repositorio.
+- Los 41 casos de uso están implementados y probados en `develop` y se publicarán en la versión `1.0.0` (D-039). Las notificaciones (CU05–CU07), las agendas y listas de espera (CU14, CU26, CU27), la gestión de citas por admisión (CU23–CU25, CU29), la creación de informes, la realización y las incidencias de la prueba (CU15, CU17, CU18) y la auditoría de actividades (CU35) funcionan como servicios, sin pantalla JavaFX.
+- Iteración 14: integración, despliegue y manual de usuario en curso.
 
 ## Documentación y seguimiento
 
 - [Wiki del proyecto](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki): actas, planificación, equipo y roles, plan de gestión de configuración, requisitos y casos de uso.
+- [Manual de usuario](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki/Manual-de-usuario) y [Guía de despliegue](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/wiki/Gu%C3%ADa-de-despliegue): uso de cada pantalla por perfil y cómo compilar, arrancar los servidores y abrir las pantallas JavaFX.
 - [`DECISIONS.md`](DECISIONS.md): decisiones con contexto, alternativas y consecuencias.
 - [Issues del repositorio](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/issues): un issue por caso de uso, agrupados por iteración.
 
