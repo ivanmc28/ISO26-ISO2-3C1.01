@@ -1,18 +1,21 @@
 package es.uclm.esi.iso2.citas;
 
 import es.uclm.esi.iso2.agendas.comun.Hueco;
+import es.uclm.esi.iso2.agendas.jornadas.CitasActivas;
 import es.uclm.esi.iso2.agendas.jornadas.Jornada;
 import es.uclm.esi.iso2.solicitudes.SolicitudPrueba;
 import es.uclm.esi.iso2.solicitudes.SolicitudPruebas;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Objects;
+import java.util.function.Function;
 
-public class RegistroCitasEnMemoria {
+public class RegistroCitasEnMemoria implements CitasActivas {
 
     private final Map<Long, Cita> citas = new HashMap<>();
 
@@ -121,5 +124,18 @@ public class RegistroCitasEnMemoria {
 
     public synchronized List<Cita> listar() {
         return List.copyOf(citas.values());
+    }
+
+    /** Las citas canceladas se retiran del registro: las que quedan son las activas (CU26, D-020). */
+    @Override
+    public synchronized List<Hueco> de(String idMedico, LocalDate fecha) {
+        return citas.values().stream().map(Cita::hueco)
+                .filter(h -> h.idMedico().equals(idMedico) && h.fecha().equals(fecha))
+                .toList();
+    }
+
+    @Override
+    public synchronized <T> T conCitas(String idMedico, LocalDate fecha, Function<List<Hueco>, T> operacion) {
+        return operacion.apply(de(idMedico, fecha));
     }
 }

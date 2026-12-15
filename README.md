@@ -170,7 +170,7 @@ El detalle está en la página Plan de gestión de configuración de la wiki, qu
 - Replanificación (D-006): iteraciones 1 a 13 entre el 16/11 y el 11/12; iteración 14 hasta el 14/12.
 - La versión `0.1.0` incluye las integraciones simuladas (CU37 a CU40), el alta de pacientes (CU20), la gestión de roles y permisos (CU34), la solicitud de pruebas diagnósticas (CU11) y el informe de ocupación de agendas (CU30).
 - Las versiones `0.2.0` y `0.3.0` están publicadas en las [Releases](https://github.com/ivanmc28/ISO26-ISO2-3C1.01/releases) del repositorio.
-- Los 41 casos de uso están implementados y probados en `develop`. Las notificaciones (CU05–CU07), las agendas y listas de espera (CU14, CU26, CU27), la gestión de citas por admisión (CU23–CU25, CU29), la creación de informes, la realización y las incidencias de la prueba (CU15, CU17, CU18) y la auditoría de actividades (CU35) funcionan como servicios, sin pantalla JavaFX.
+- Los 41 casos de uso están implementados y probados en `develop` y se publicarán en la versión `1.0.0` (D-039). Las notificaciones (CU05–CU07), las agendas y listas de espera (CU14, CU26, CU27), la gestión de citas por admisión (CU23–CU25, CU29), la creación de informes, la realización y las incidencias de la prueba (CU15, CU17, CU18) y la auditoría de actividades (CU35) funcionan como servicios, sin pantalla JavaFX.
 - Iteración 14: integración, despliegue y manual de usuario en curso.
 
 ## Documentación y seguimiento

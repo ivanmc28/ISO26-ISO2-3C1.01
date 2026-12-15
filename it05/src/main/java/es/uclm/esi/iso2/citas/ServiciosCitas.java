@@ -32,7 +32,20 @@ public final class ServiciosCitas {
             SolicitudPruebas solicitudes,
             ServicioJornadas jornadas,
             HuecosLibres huecosBase) {
-        this(pacientes, solicitudes, jornadas, huecosBase, null);
+        this(pacientes, solicitudes, jornadas, huecosBase, new RegistroCitasEnMemoria(), null);
+    }
+
+    /**
+     * Usa un registro de citas creado fuera para que las jornadas lo consulten (CU26, D-020):
+     * {@code new JornadasEnMemoria(registro)}.
+     */
+    public ServiciosCitas(
+            RegistroPacientes pacientes,
+            SolicitudPruebas solicitudes,
+            ServicioJornadas jornadas,
+            HuecosLibres huecosBase,
+            RegistroCitasEnMemoria registro) {
+        this(pacientes, solicitudes, jornadas, huecosBase, registro, null);
     }
 
     private ServiciosCitas(
@@ -40,17 +53,19 @@ public final class ServiciosCitas {
             SolicitudPruebas solicitudes,
             ServicioJornadas jornadas,
             HuecosLibres huecosBase,
+            RegistroCitasEnMemoria registro,
             VinculosEspera vinculosEspera) {
 
         Objects.requireNonNull(pacientes);
         Objects.requireNonNull(solicitudes);
         Objects.requireNonNull(jornadas);
         Objects.requireNonNull(huecosBase);
+        Objects.requireNonNull(registro, "registro");
 
         this.jornadas = jornadas;
 
         this.solicitudes = solicitudes;
-        this.registro = new RegistroCitasEnMemoria();
+        this.registro = registro;
         this.gestionHuecos = new GestionHuecos(jornadas, registro, huecosBase);
         this.vinculosEspera = vinculosEspera;
 
@@ -69,11 +84,25 @@ public final class ServiciosCitas {
             es.uclm.esi.iso2.integracion.admision.ServicioAdmision admision,
             es.uclm.esi.iso2.agendas.listaespera.ServicioListaEspera lista) {
 
+        return conListaEspera(pacientes, solicitudes, jornadas, huecosBase, admision, lista,
+                new RegistroCitasEnMemoria());
+    }
+
+    /** Como el anterior, con un registro de citas compartido con las jornadas (CU26, D-020). */
+    public static ServiciosCitas conListaEspera(
+            RegistroPacientes pacientes,
+            SolicitudPruebas solicitudes,
+            ServicioJornadas jornadas,
+            HuecosLibres huecosBase,
+            es.uclm.esi.iso2.integracion.admision.ServicioAdmision admision,
+            es.uclm.esi.iso2.agendas.listaespera.ServicioListaEspera lista,
+            RegistroCitasEnMemoria registro) {
+
         VinculosEspera vinculos =
                 new VinculosEspera(solicitudes, admision, lista);
 
         return new ServiciosCitas(
-                pacientes, solicitudes, jornadas, huecosBase, vinculos);
+                pacientes, solicitudes, jornadas, huecosBase, registro, vinculos);
     }
 
     public VinculosEspera vinculosEspera() {

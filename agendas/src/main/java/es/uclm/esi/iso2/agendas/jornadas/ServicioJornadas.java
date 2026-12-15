@@ -7,10 +7,17 @@ import java.util.Optional;
 
 /** CU26: gestionar las agendas de los médicos por día. */
 public interface ServicioJornadas {
-    /** Crea o reemplaza la jornada del médico en ese día. Solo administrativos. */
+    /**
+     * Crea o reemplaza la jornada del médico en ese día. Solo administrativos.
+     * Rechaza con IllegalStateException una jornada que deje citas activas fuera del horario
+     * y conserva la anterior (D-020).
+     */
     void definir(UsuarioAutenticado solicitante, Jornada jornada);
 
-    /** Devuelve true si existía la jornada. Solo administrativos. */
+    /**
+     * Devuelve true si existía la jornada. Solo administrativos.
+     * Rechaza con IllegalStateException la eliminación de una jornada con citas activas (D-020).
+     */
     boolean eliminar(UsuarioAutenticado solicitante, String idMedico, LocalDate fecha);
 
     /** Administrativos y médicos. */
